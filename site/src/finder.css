@@ -126,6 +126,38 @@
 .official .no-explain{padding:14px 16px;border-radius:4px;background:var(--paper)}
 .by-standard .interpret{padding-top:20px;border-top:1px solid var(--rule)}
 .by-standard .kicker{font-size:.98rem}
+.guide-jumps{display:flex;flex-wrap:wrap;gap:0 18px;margin:-10px 0 15px}
+.guide-jumps button{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:.92rem;font-weight:700;color:var(--accent)}
+.guide-jumps button:after{content:'';width:6px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.guide-jumps button:hover{text-decoration:underline;text-underline-offset:4px}
+.guide-item{padding:17px 0 19px;border-top:1px solid var(--line);break-inside:avoid}
+.guide-item h3{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:1.05rem;color:var(--deep)}
+.guide-item h3 span{font-size:.82rem;letter-spacing:.02em;color:var(--amber);font-variant-numeric:tabular-nums}
+.guide-item p{line-height:1.85;text-wrap:pretty}
+.guide-item[data-guide=teaching]{background:var(--wash);border-top:0;padding:18px 20px;border-radius:8px}
+.guide-item[data-guide=attainment]{border-top:0;padding-bottom:6px}
+.interpret .fine{margin:6px 0 18px}
+.by-standard article [id^=guide-]{scroll-margin-top:18px}
+.by-standard article #guide-title{scroll-margin-top:44px}
+.by-standard article #guide-teaching{scroll-margin-top:30px}
+.guide-sources,.guide-sources span{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px}
+.guide-sources{margin-top:12px;color:var(--muted);font-size:.9rem}
+.guide-sources span{gap:6px}
+.guide-sources .pdf{min-height:40px}
+.level-source{font-size:.87rem;color:var(--muted);padding-top:9px;border-top:1px dashed var(--line)}
+.level-source .pdf{display:inline;line-height:2.2}
+.level-source p{margin-top:6px}
+@media(max-width:960px){
+  .by-standard article [id^=guide-]{scroll-margin-top:74px}
+  .by-standard article #guide-title{scroll-margin-top:84px}
+  .by-standard article #guide-teaching{scroll-margin-top:78px}
+}
+@media(max-width:480px){
+  .guide-jumps{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:12px}
+  .guide-jumps button{justify-content:space-between;border-bottom:1px solid var(--line);padding:0 7px}
+  .guide-item[data-guide=teaching]{padding:15px}
+}
+@media print{.guide-jumps{display:none}}
 .by-standard .parts .small-link,.by-standard .go-to a,.by-standard .flat{min-height:44px}
 
 @media(min-width:961px){

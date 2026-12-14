@@ -151,6 +151,21 @@ for(const [key,type] of Object.entries({...readingTypes,...branches})){
   assert.deepEqual(ix.find({school:'middle'},type.name),expected.filter(t=>t.grade==='중학교'),key);
 }
 let mapped=0, links=0, pending=0, applications=0;
+const guideFields=['meaning','knowledge','thinking','teaching','attainment'];
+const sections=standards.flatMap(t=>Object.values(t.guide));
+assert.deepEqual(data.guideSources.map((src,i)=>standards.filter(t=>t.levelRef.source===i).length),[23,30,34,51,29,90]);
+assert.equal(new Set(data.guideSources.map(s=>s.url)).size,6);
+assert.equal(new Set(sections).size,standards.length*guideFields.length,'교사용 해설 중복');
+for(const t of standards){
+  assert.deepEqual(Object.keys(t.guide),guideFields,t.code);
+  assert(Number.isInteger(t.levelRef.page) && t.levelRef.page>0,t.code);
+  assert.equal(t.levelRef.source,['2국','4국','6국','9국','10','12'].findIndex(prefix=>t.code.startsWith(prefix)),t.code);
+  const previous=new Set([t.statement,t.explanation,t.desc,t.scope,...Object.values(t.review),...t.parts.map(p=>p[2])]);
+  for(const [key,paragraph] of Object.entries(t.guide)){
+    assert(!previous.has(paragraph) && paragraph.endsWith('.') && paragraph.length>=30,t.code+' '+key);
+  }
+}
+console.log('교사용 해설',standards.length,'개 · 다섯 항목',sections.length,'문단 확인');
 assert.deepEqual(standards.filter(t=>!t.ids.length).map(t=>t.code),['2국01-05']);
 for(const key of ['evidence','caution']){
   assert.equal(new Set(standards.map(t=>t.review[key])).size,257);

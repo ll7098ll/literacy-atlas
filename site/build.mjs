@@ -78,6 +78,30 @@ for(const band of ['pilots','primary','secondary','elective']){
   }
 }
 assert.equal(mapped.size,257);
+// Keep teaching guidance separate from the official text, clause glosses and review.
+const guideFields=['meaning','knowledge','thinking','teaching','attainment'];
+const guides=new Map();
+for(const band of ['pilots','primary','secondary','elective']){
+  const source='curriculum/guide-'+band+'.psv';
+  for(const line of read(source).trim().split(/\r?\n/)){
+    const [code,...fields]=line.split('|').map(v=>v.trim());
+    assert(edits[code] && !guides.has(code),source+' 중복되거나 알 수 없는 기준 '+code);
+    assert(fields.length===guideFields.length && fields.every(valid),source+' 해설 항목 확인 '+code);
+    guides.set(code,Object.fromEntries(guideFields.map((key,i)=>[key,fields[i]])));
+  }
+}
+assert.equal(guides.size,standards.length,'성취기준별 교사용 해설 누락');
+// These are page references to separate NCIC publications, not local PDF pages.
+const guideSources=file('guide-sources');
+const levelPages=new Map();
+for(const [source,{url,pages}] of guideSources.entries()){
+  assert(url.startsWith('https://www.ncic.re.kr/bbs/download.do?'),url);
+  for(const [code,page] of Object.entries(pages)){
+    assert(guides.has(code)&&!levelPages.has(code)&&Number.isInteger(page)&&page>0,code);
+    levelPages.set(code,{source,page});
+  }
+}
+assert.equal(levelPages.size,standards.length,'성취수준 쪽수 누락');
 const pages=file('note-pages'), focus=file('note-focus');
 for(const [key,g] of Object.entries(groups)){
   assert.equal(g.notes.length,pages[key].length);
@@ -91,7 +115,7 @@ const coverage=Object.fromEntries(ids.map(id=>[id,0]));
 for(const s of standards){
   const code=s.code, row=edits[code];
   assert(row && row.name && row.scope && row.review && row.parts.length>=2,code);
-  Object.assign(s,row);
+  Object.assign(s,row,{guide:guides.get(code),levelRef:levelPages.get(code)});
   s.focus=focus[code]||0;
   if(s.focus)assert(groups[s.groupKey].notes[s.focus-1],code);
   for(const [phrase,id,text] of s.parts){
@@ -186,7 +210,8 @@ for(const passage of passages){
     }
   }
 }
-const data={book,categories,skills,standards,groups,refs,areas,courses,marks,readingTypes,passages,genreGroups,readingFocus};
+const data={book,categories,skills,standards,groups,refs,areas,courses,marks,readingTypes,passages,genreGroups,readingFocus,
+  guideSources:guideSources.map(({name,url})=>({name,url}))};
 const json=JSON.stringify(data).replaceAll('<','\\u003c');
 const js=['standard-index','intro','finder','reading','reader'].map(name=>read('src/'+name+'.js')).join('\n;\n');
 new Function(js);

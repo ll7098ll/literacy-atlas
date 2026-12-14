@@ -185,12 +185,38 @@ function notes(t){
   const block=i=>`<div class="note-block"><div class="row-info"><b>공통 문단 ${i+1}</b>${pdf(...g.pages[i])}</div><p>${esc(g.notes[i])}</p></div>`;
   return `<section class="official" aria-label="교육과정 공식 근거">
     ${t.explanation?`<details open class="fold explanation"><summary>교육과정 개별 해설</summary><p>${esc(t.explanation)}</p>${pdf(t.explanationPage)}</details>`:
-      '<p class="no-explain">이 기준에는 별도의 개별 해설이 없습니다. 공통 고려 사항을 함께 확인하세요.</p>'}
+      '<p class="no-explain">교육과정에 별도 개별 해설이 없습니다. 공통 고려 사항과 아래 교사용 해설을 함께 보세요.</p>'}
     <details class="fold"><summary>적용 시 고려 사항 · ${t.grade}${db.areas.includes(t.domain)?' '+t.domain:''}<span>${g.notes.length}개 문단</span></summary>
     <p class="fine">${finder.meta(t)}에 함께 적용되는 공식 문구입니다.${t.focus?' 이 기준과 관련해 도감이 고른 문단을 먼저 실었습니다.':''}</p>
     ${t.focus?block(t.focus-1):''}${g.notes.map((n,i)=>t.focus===i+1?'':block(i)).join('')}</details>
     <p class="fine">교육부 고시 제2022-33호 [별책 5] 국어과 교육과정 · PDF 파일 기준</p>
     </section>`;
+}
+const guideHeadings={
+  meaning:'성취기준의 의미',knowledge:'관련 지식',thinking:'사고 과정과 기능',
+  teaching:'어떻게 가르칠까',attainment:'도달한 모습과 확인 근거'
+};
+function teacherGuide(t){
+  const course=db.courses.find(c=>c.grade===t.grade);
+  const {source,page}=t.levelRef;
+  const level=db.guideSources[source];
+  return `<section class="interpret" aria-labelledby="guide-title">
+    <div class="kicker">도감의 해석 · 교사용 해설</div>
+    <h2 id="guide-title" tabindex="-1">${esc(t.name)}</h2>
+    ${Object.entries(guideHeadings).map(([key,label],i)=>`
+      <section class="guide-item" data-guide="${key}">
+        <h3 id="guide-${key}" tabindex="-1"><span aria-hidden="true">${pad(i+1)}</span>${label}</h3>
+        <p>${esc(t.guide[key])}</p>
+      </section>`).join('')}
+    <p class="fine">지도 장면과 도달 모습은 교사가 참고할 예시입니다. 학생의 등급이나 최소 성취수준을 정하는 기준으로 사용하지 마세요.</p>
+    <details class="fold guide-scope"><summary>해석 범위와 교육과정 근거</summary>
+      ${t.desc?`<p>${esc(t.desc)}</p>`:''}<p>${esc(t.scope)}</p>
+      <div class="guide-sources">${[['내용 체계',groups[t.groupKey].structure],['교수·학습',course.teaching],['평가',course.assessment]].map(([label,n])=>`<span>${label} ${pdf(n)}</span>`).join('')}</div>
+      <div class="level-source">국가교육과정정보센터 · <a class="pdf" target="_blank" rel="noopener" href="${esc(level.url)}#page=${page}">${esc(level.name)} · 외부 PDF ${page}쪽${external}</a>
+        ${t.code==='9국05-07'?'<p>성취수준 자료 35쪽에는 같은 문장이 [6국05-07]로 표기되어 있습니다. 도감은 교육과정 원문의 [9국05-07]을 따릅니다.</p>':''}
+      </div>
+    </details>
+  </section>`;
 }
 function standardBody(){
   const t=records[code];
@@ -198,11 +224,16 @@ function standardBody(){
   article.innerHTML=`<article>${shortBar(finder.meta(t))}
     <div class="std-head"><h1>${code}</h1><button id="compare">${svg('M3 4h7v16H3zM14 4h7v16h-7z')}기준 비교</button></div>
     <div class="statement"><div class="row-info"><b>성취기준 원문</b>${pdf(t.page)}</div><p>${esc(t.statement)}</p></div>
+    <nav class="guide-jumps" aria-label="성취기준 상세 바로가기">
+      <button data-jump="guide-title">교사용 해설</button>
+      <button data-jump="guide-teaching">지도 방법</button>
+      <button data-jump="guide-attainment">도달 모습</button>
+      <button data-jump="guide-parts">구절 풀이</button>
+    </nav>
     ${notes(t)}
-    <div class="interpret"><div class="kicker">도감의 해석</div><h2>${esc(t.name)}</h2>
-    <p>${esc(t.desc||t.scope)}</p>${t.desc?'<p class="fine">'+esc(t.scope)+'</p>':''}</div>
+    ${teacherGuide(t)}
     ${reading.forStandard(code,finder.readingType(),schoolOf(t))}
-    ${titleRow('구절별 사고 기능')}
+    <div class="section-title"><h2 id="guide-parts" tabindex="-1">구절별 사고 기능</h2></div>
     <div class="parts">${t.parts.map(([phrase,id,why,ns,kind])=>{
       const base=`#${id}/j${ns[0]}?from=${code}`;
       const heading=ns.length?`<a href="${base}">“${esc(phrase)}”</a>`:`“${esc(phrase)}”`;
@@ -258,7 +289,8 @@ function compareStandards(){
     const other=records[$('#partner').value], common=shared(other);
     $('#comparison').innerHTML=`<p class="fine">${common.length?'두 기준에서 함께 보는 기능　'+common.map(id=>skills[id].name).join(' · '):'도감에서 직접 연결한 공통 기능이 없습니다.'} <br>강조한 구절은 공통 기능과 연결되는 부분입니다.</p>
     <div class="columns">${[t,other].map(k=>`<div><span class="meta">${finder.meta(k)}</span><h3><a class="flat" href="#${k.code}">${k.code} ${right}</a></h3>
-      <p class="compare-text">${esc(k.statement)}</p><p>${esc(k.desc||k.scope)}</p>
+      <p class="compare-text">${esc(k.statement)}</p><p>${esc(k.guide.meaning)}</p>
+      <section><b>도달한 모습과 확인 근거</b><p>${esc(k.guide.attainment)}</p></section>
       ${k.parts.map(([phrase,id,why])=>`<section><b class="${common.includes(id)?'emphasis':''}">${esc(phrase)}</b><p>${esc(why)}</p></section>`).join('')}
       <section><b>학생의 반응에서 확인할 점</b><p>${esc(k.review.evidence)}</p></section>${pdf(k.page)}</div>`).join('')}</div>`;
   };
@@ -283,6 +315,8 @@ function about(){
       <a class="flat" href="https://ll7098ll.github.io/literacy-atlas/docs/성취기준-갈래별-사고기능-점검.html" target="_blank" rel="noopener">갈래별 점검표 ${external}</a>
       <a class="flat" href="https://ll7098ll.github.io/literacy-atlas/docs/lesson-notes.pdf" target="_blank" rel="noopener">수업 예시 PDF ${external}</a>
     </p>
+    <h3>성취기준 한 편으로 수업 준비하기</h3>
+    <p>모든 성취기준에 의미, 관련 지식, 사고 과정과 기능, 지도 방법, 도달 모습과 확인 근거를 담았습니다. 원문 아래 바로가기로 원하는 대목을 열어 보세요. ‘해석 범위와 교육과정 근거’에서 내용 체계, 교수·학습, 평가의 해당 쪽을 확인할 수 있습니다. 국가교육과정정보센터의 성취수준 자료는 인터넷 연결이 필요합니다.</p>
     <h3>사고 기능으로 성취기준 읽기</h3>
     <p>36개 기능에서 학교급별 질문과 답에서 살필 점을 확인하세요. 직접 연결한 기준이 없는 경우에는 교사 응용 예시로 표시했습니다. 예문과 발문은 학년별 수준을 판정하는 자료로 검증되지 않았습니다.</p>
     <h3>같은 글을 다섯 가지 질문으로 읽으려면</h3>
@@ -310,7 +344,7 @@ const index=[...reading.searchRows,...ids.map(id=>{
   const prompts=Object.entries(s.examples).flatMap(([level,ex])=>[schools[level],ex.question,ex.check,ex.voice,ex.hint]);
   return {id,label:s.title,sub:id+' · '+categories[id[0]],main:norm([s.name,s.title,categories[id[0]]].join(' ')),fields,examples:s.examples,
     text:norm(id+s.name+s.title+categories[id[0]]+s.definition+partsOf(fields)+prompts.join(' '))};
-}),...standards.map(t=>({id:t.code,label:t.name,sub:t.code+' · '+finder.meta(t),main:norm(t.name+t.statement),text:norm([t.code,t.name,t.grade,t.domain,t.statement,t.explanation,t.desc,t.scope,t.review.evidence,t.review.caution,...t.parts.flatMap(p=>p.slice(0,3))].join(' '))}))];
+}),...standards.map(t=>({id:t.code,label:t.name,sub:t.code+' · '+finder.meta(t),main:norm(t.name+t.statement),text:norm([t.code,t.name,t.grade,t.domain,t.statement,t.explanation,t.desc,t.scope,...Object.values(t.guide),t.review.evidence,t.review.caution,...t.parts.flatMap(p=>p.slice(0,3))].join(' '))}))];
 const queries=['사실적 이해','추론적 이해','평가적 이해','감상적 읽기','비판적 읽기','창의적 읽기','초5 읽기','중2 매체','공통국어 1 읽기'];
 function find(){
   const raw=query.value.trim(), q=norm(raw), words=raw.split(/\s+/).map(norm);
@@ -589,6 +623,11 @@ document.addEventListener('click',e=>{
   }
   if(el.matches('[data-close]'))el.closest('dialog').close();
   if(el.matches('[data-copy]'))copyLink();
+  if(el.matches('[data-jump]')){
+    const heading=document.getElementById(el.dataset.jump);
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+  }
   if(el.matches('[data-term]')){query.value=el.dataset.term;find();query.focus()}
   if(el.id==='compare')compareStandards();
   if(el.id==='compare-genre')reading.compare(el.dataset.mode,el.dataset.passage,el.dataset.school);

@@ -89,6 +89,10 @@ const start=require('./render.cjs');
    assert.match(await text('.source'),/댓글/);
    await p.selectOption('#level','');await p.fill('#ref-query','K03');assert.equal(await count('.source'),1);
    await p.keyboard.press('Tab');await p.keyboard.press('/');
+   const teaching=await p.evaluate(()=>JSON.parse(document.querySelector('#atlas-data').textContent)
+     .standards.find(t=>t.code==='6국02-01').guide.teaching);
+   await p.fill('#query',teaching.slice(0,22));
+   assert.equal(await count('.hit[href="#6국02-01"]'),1);
    await p.fill('#query','[6국0201]');assert.equal(await count('.hit'),1);
    await p.keyboard.press('Enter');await p.waitForSelector('.std-head');
    await standard('6국02-01');await shot('teacher-standard');
@@ -98,8 +102,21 @@ const start=require('./render.cjs');
    await shot('teacher-decision');await click('#article .return');await standard('6국02-01');
    assert.equal(await count('.official .fold[open]'),1);
    assert(await p.isVisible('.official .fold:first-of-type[open] p'));
+   for(const id of ['guide-title','guide-teaching','guide-attainment','guide-parts']){
+     await click('[data-jump="'+id+'"]');
+     assert.equal(await p.evaluate(()=>document.activeElement.id),id);
+     assert(await p.locator('#'+id).evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().top<innerHeight));
+   }
    await click('#compare');assert.equal(await count('.columns>div'),2);
    assert((await text('#comparison')).includes('9국02-02'));
+   assert(await p.evaluate(()=>{
+     const {standards}=JSON.parse(document.querySelector('#atlas-data').textContent);
+     return ['6국02-01','9국02-02'].every((code,i)=>{
+       const {meaning,attainment}=standards.find(t=>t.code===code).guide;
+       const content=document.querySelectorAll('#comparison .columns>div')[i].textContent;
+       return content.includes(meaning)&&content.includes(attainment);
+     });
+   }));
    await shot('teacher-compare');
    await p.selectOption('#partner','4국02-02');assert((await text('#comparison')).includes('4국02-02'));
    await p.keyboard.press('Escape');
@@ -200,6 +217,13 @@ const start=require('./render.cjs');
        const hrefs=sel=>Array.from(document.querySelectorAll(sel),a=>a.getAttribute('href')).join('|');
        if(!s){
          const t=data.standards.find(t=>t.code===key);
+         const guide=Array.from(document.querySelectorAll('[data-guide]'));
+         if(guide.length!==5||guide.some((el,i)=>el.dataset.guide!==Object.keys(t.guide)[i]||
+            el.querySelector('p').textContent!==t.guide[el.dataset.guide]))invalid.push(key+' guide');
+         const course=data.courses.find(c=>c.grade===t.grade);
+         if(hrefs('.guide-sources .pdf')!==[data.groups[t.groupKey].structure,course.teaching,course.assessment]
+           .map(n=>encodeURIComponent(data.book)+'#page='+n).join('|'))invalid.push(key+' guide sources');
+         if(hrefs('.level-source .pdf')!==data.guideSources[t.levelRef.source].url+'#page='+t.levelRef.page)invalid.push(key+' level');
          const links=t.parts.flatMap(([,k,,ns])=>ns.map(n=>'#'+k+'/j'+n+'?from='+key));
          if(hrefs('.parts .go-to a')!==links.join('|'))invalid.push(key+' links');
          if(Array.from(document.querySelectorAll('.review p'),p=>p.textContent).join('|')!==
