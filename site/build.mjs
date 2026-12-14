@@ -36,10 +36,12 @@ for(const r of refs){
 }
 for(const id of ids)assert(refs.some(r=>r.codes.includes(id)),id);
 const edits=file('interpret-pilots');
+const bands=new Map(Object.keys(edits).map(code=>[code,'pilots']));
 for(const band of ['primary','secondary','elective']){
   for(const line of read('curriculum/interpret-'+band+'.psv').trim().split(/\r?\n/)){
     const [code,name,scope,...clauses]=line.split('|').map(v=>v.trim());
     assert(!edits[code],code);
+    bands.set(code,band);
     const parts=clauses.map(t=>{
       const a=t.split('/').map(v=>v.trim());
       assert.equal(a.length,3,t);
@@ -49,21 +51,30 @@ for(const band of ['primary','secondary','elective']){
   }
 }
 // One-based decision numbers are editorial cross-references in clause order.
-// A zero indicates a broader relation or a disposition with no specific decision.
+// Zero means no specific decision. A tilde marks a possible classroom application.
 const mapped=new Set();
 for(const band of ['pilots','primary','secondary','elective']){
   const lines=read('curriculum/judgment-'+band+'.txt').trim().split(/\r?\n/);
   for(const line of lines){
     const [code,...targets]=line.split('|');
     const row=edits[code];
-    assert(row && !mapped.has(code) && targets.length===row.parts.length,line);
+    assert(row && bands.get(code)===band && !mapped.has(code) && targets.length===row.parts.length,line);
     mapped.add(code);
     row.parts.forEach((part,i)=>{
-      const decisions=targets[i]==='0'?[]:targets[i].split(',').map(Number);
+      const target=targets[i];
+      assert(/^(0|~?[1-9]\d*(,[1-9]\d*)*)$/.test(target),line);
+      const decisions=target==='0'?[]:target.replace(/^~/,'').split(',').map(Number);
       assert(decisions.every(n=>Number.isInteger(n) && n>0 && skills[part[1]]?.decisions[n-1]),line);
       assert.equal(decisions.length,new Set(decisions).size);
       part.push(decisions);
+      if(target.startsWith('~'))part.push('example');
     });
+  }
+  for(const line of read('curriculum/review-'+band+'.psv').trim().split(/\r?\n/)){
+    const [code,evidence,caution,...rest]=line.split('|').map(s=>s.trim());
+    assert(bands.get(code)===band && !edits[code].review && rest.length===0,line);
+    assert(valid(evidence) && valid(caution) && evidence!==caution,code);
+    edits[code].review={evidence,caution};
   }
 }
 assert.equal(mapped.size,257);
@@ -79,7 +90,7 @@ assert(Object.keys(focus).every(c=>edits[c]));
 const coverage=Object.fromEntries(ids.map(id=>[id,0]));
 for(const s of standards){
   const code=s.code, row=edits[code];
-  assert(row && row.name && row.scope && row.parts.length>=2,code);
+  assert(row && row.name && row.scope && row.review && row.parts.length>=2,code);
   Object.assign(s,row);
   s.focus=focus[code]||0;
   if(s.focus)assert(groups[s.groupKey].notes[s.focus-1],code);
@@ -87,7 +98,8 @@ for(const s of standards){
     assert(phrase && s.statement.includes(phrase) && text && (!id||ids.includes(id)),[code,id,phrase,text].join(' '));
   }
   s.ids=[...new Set(s.parts.map(p=>p[1]).filter(Boolean))];
-  assert(s.ids.length,code);
+  // Interest in listening and speaking is an attitude, not a prescribed operation.
+  assert(s.ids.length || code==='2국01-05',code);
   for(const k of s.ids) coverage[k]++;
 }
 const marks=Object.fromEntries(standards.map(t=>[t.code,glyph(t.code)]));
@@ -104,16 +116,57 @@ for(const type of Object.values({...readingTypes,...branches})){
 }
 const genreGroups={media:'주장·보도',information:'정보·실용',literature:'문학',digital:'생활·디지털'};
 const passages=Object.keys(genreGroups).flatMap(group=>file('reading-'+group).map(p=>({...p,group})));
+const readingFocus=file('reading-focus');
+assert.deepEqual(Object.keys(readingFocus),types);
+for(const key of types){
+  const focuses=readingFocus[key];
+  assert.equal(new Set(focuses.map(f=>f.id)).size,focuses.length,key);
+  // A primary focus makes the filter unambiguous. Other judgments can
+  // still be reached through the task's full list of linked decisions.
+  assert.deepEqual(focuses.flatMap(f=>f.passages).sort(),passages.map(p=>p.id).sort(),key);
+  for(const f of focuses){
+    assert(/^[a-z]+$/.test(f.id)&&valid(f.name)&&valid(f.prompt)&&f.passages.length>=2,key);
+  }
+}
 const names=new Set(), byCode=new Map(standards.map(t=>[t.code,t]));
+const schools=['primary','middle','high'];
+const examples=file('school-examples');
+const prompts=new Set();
+function checkExamples(rows,label,related){
+  assert.deepEqual(Object.keys(rows).sort(),[...schools].sort(),label);
+  for(const school of schools){
+    const ex=rows[school], s=byCode.get(ex.code);
+    const desc=label+' '+school+' '+(ex.code||'');
+    assert(valid(ex.question)&&ex.question.includes('?')&&valid(ex.check),desc);
+    assert(!prompts.has(ex.question),desc);
+    prompts.add(ex.question);
+    if(ex.code){
+      assert(s,desc);
+      assert.equal(s.grade.startsWith('초등')?'primary':s.grade==='중학교'?'middle':'high',school,desc);
+    }
+    assert(related(ex,s),desc);
+  }
+}
+assert.deepEqual(Object.keys(examples).sort(),[...ids].sort());
+for(const id of ids){
+  checkExamples(examples[id],id,(ex,s)=>valid(ex.voice)&&valid(ex.hint)&&ex.hint.includes('?')&&
+    (s?s.ids.includes(id):!Object.hasOwn(ex,'code')));
+  skills[id].examples=examples[id];
+}
+for(const r of refs){
+  if(r.schools)assert(r.schools.length&&r.schools.every(s=>schools.includes(s)),r.id);
+}
 assert.equal(new Set(passages.map(p=>p.id)).size,passages.length);
 for(const passage of passages){
   assert(/^[a-z]+$/.test(passage.id)&&[passage.title,passage.genre,passage.text,passage.focus].every(valid),passage.id);
   if(passage.routes)assert(passage.routes.every(row=>row.length===4&&row.every(valid)),passage.id);
   if(passage.table)assert(passage.table.length>1&&passage.table.every(row=>
     row.length===passage.table[0].length && row.length>1 && row.every(valid)),passage.id);
+  checkExamples(passage.lessons,passage.id,(ex,s)=>s&&types.includes(ex.key)&&passage[ex.key].standards.includes(s.code));
   for(const key of types){
     const task=passage[key], label=passage.id+'/'+key;
     assert(task&&[task.name,task.action,task.question,task.voice,task.check].every(valid),label);
+    if(task.compareWith)assert(passages.some(p=>p!==passage&&p.id===task.compareWith),label+' 비교 작품');
     assert(!names.has(task.name),label+' '+task.name);
     names.add(task.name);
     for(const list of [task.links,task.standards,task.refs]){
@@ -133,7 +186,7 @@ for(const passage of passages){
     }
   }
 }
-const data={book,categories,skills,standards,groups,refs,areas,courses,marks,readingTypes,passages,genreGroups};
+const data={book,categories,skills,standards,groups,refs,areas,courses,marks,readingTypes,passages,genreGroups,readingFocus};
 const json=JSON.stringify(data).replaceAll('<','\\u003c');
 const js=['standard-index','intro','finder','reading','reader'].map(name=>read('src/'+name+'.js')).join('\n;\n');
 new Function(js);

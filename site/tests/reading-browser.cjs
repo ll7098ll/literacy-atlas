@@ -30,8 +30,9 @@ const start=require('./render.cjs');
     await click('.reading-links a[href="#6국02-03"]');
     await p.waitForSelector('.std-head');
     if(await p.locator('details.reading-more').count())await click('.reading-more summary');
-    await click('.reading-examples a[href="#reading/critical/chart"]');
+    await click('.reading-examples a[href="#reading/critical/chart?school=primary"]');
     assert.match(await pageTitle(),/과장/);
+    assert.equal(await p.locator('.lesson-card[data-school="primary"]').count(),1);
     await click('#catalog .reading-menu a[href*="/inferential/"]');
     assert.equal(await p.locator('.passage table').count(),1);
     assert.match(await pageTitle(),/예측/);
@@ -40,6 +41,12 @@ const start=require('./render.cjs');
     await click('.reading-refs a[href*="q=K33"]');
     assert.equal(await p.locator('.source').count(),1);
     assert.match(await p.locator('.source').innerText(),/편지윤/);
+    assert.match(p.url(),/school=primary/);
+    await click('#open-search');
+    await p.fill('#query','응답자를 같은 시간대');
+    await click('.hit[href="#reading/critical/survey?school=middle"]');
+    assert.match(await p.locator('.lesson-card').innerText(),/80명/);
+    await go('functions');
     await click('#open-search');
     await p.fill('#query','비판적 독해');
     assert.equal(await p.locator('.hit[href^="#reading/critical/"]').count(),30);
@@ -66,10 +73,24 @@ const start=require('./render.cjs');
     await p.press('#q','Enter');
     await p.waitForSelector('.row[data-code="6국02-03"]');
     assert.deepEqual(await p.locator('.row[data-code]').evaluateAll(rows=>rows.map(r=>r.dataset.code)),['6국02-03','6국02-04','6국02-05']);
+    await go('standards');
+    await p.fill('#q','추론적');
+    await p.press('#q','Enter');
+    await click('.row[data-code="12독작01-03"]');
+    assert.equal(await p.locator('.reading-examples a b').first().innerText(),'추론적 이해');
+    assert(await p.isVisible('.reading-examples a:first-child'));
     await go('reading/evaluative/survey');
     assert.match(await pageTitle(),/대표성/);
     await go('reading/evaluative');
     assert.equal(await p.locator('.reading-branches a').count(),3);
+    assert.equal(await p.locator('#reading-focus option').count(),7);
+    await p.selectOption('#reading-focus','reading/appreciative?focus=resonance');
+    assert.equal(await p.locator('.reading-list a').count(),4);
+    await click('.genre-filter a[href*="group=literature"]');
+    assert.equal(await p.locator('.reading-list a').count(),2);
+    assert(await p.isVisible('.reading-list a[href*="/sijo?"]'));
+    await p.selectOption('#reading-focus','reading/appreciative?group=literature');
+    await go('reading/appreciative?focus=invalid');
     await click('.genre-filter a[href*="group=literature"]');
     assert.equal(await p.locator('.reading-list a').count(),8);
     await click('.reading-list a[href*="/poem?"]');
@@ -77,6 +98,7 @@ const start=require('./render.cjs');
     await click('#compare-genre');
     assert.equal(await p.inputValue('#compare-passage'),'news');
     assert.equal(await p.inputValue('#compare-mode'),'appreciative');
+    assert((await p.locator('#compare-passage option').allTextContents()).some(s=>s.startsWith('같은 초점')));
     assert.equal(await p.locator('.genre-pair .compare-text').count(),2);
     await p.selectOption('#compare-mode','creative');
     await p.selectOption('#compare-passage','route');
@@ -85,6 +107,25 @@ const start=require('./render.cjs');
     await click('.genre-pair a[href$="/creative/route"]');
     assert.match(await pageTitle(),/소리 안내/);
     assert(!await p.isVisible('#modal'));
+    await go('reading/literal/survey?group=media&focus=detail&school=middle');
+    assert.equal(await p.locator('.lesson-card').count(),1);
+    assert.match(await p.locator('.lesson-card').innerText(),/80명/);
+    assert.equal(await p.locator('#article .passage').innerText(),passage);
+    assert.equal(await p.locator('.demonstration + .reading-lesson h2').innerText(),'다른 읽기 방식으로 이어 묻기');
+    assert.match(await p.locator('.lesson-card div a').innerText(),/비판적 읽기/);
+    assert.equal(await p.inputValue('#reading-focus'),'reading/literal?group=media&focus=detail&school=middle');
+    await click('.reading-lesson .lesson-schools a[href*="school=high"]');
+    assert.equal(await p.inputValue('#reading-focus'),'reading/literal?group=media&focus=detail&school=high');
+    assert.equal(await pageTitle(),'수치와 조사 대상 짝짓기');
+    assert.match(await p.locator('.lesson-card').innerText(),/10공국1-02-01/);
+    await click('.lesson-card a[href="#reading/creative/survey?group=media&school=high"]');
+    assert.match(await pageTitle(),/시범 운영/);
+    await click('#compare-genre');
+    assert.equal(await p.locator('.genre-pair h4').count(),2);
+    await click('.genre-pair a[href$="/experiment?school=high"]');
+    assert.match(await p.locator('.lesson-card').innerText(),/12독작01-03/);
+    await go('reading/literal/survey?school=invalid');
+    assert.equal(await p.locator('.lesson-card').count(),3);
     await go('standards?skill=creative');
     assert.equal(await p.inputValue('#skill'),'creative');
     await click('.row[data-code]');
@@ -110,11 +151,99 @@ const start=require('./render.cjs');
     assert.equal(await p.locator('.reading-list a').count(),6);
     assert.equal(await p.locator('.reading-branches [aria-current]').innerText(),'창의적 읽기');
     await click('.reading-list a[href*="/route?"]');
+    await click('.reading-links a[href*="focus=medium"]');
+    assert.equal(await p.locator('.reading-list a').count(),5);
+    await click('.reading-list a[href*="/route?"]');
+    await click('.reading-page .back');
+    assert.equal(await p.inputValue('#reading-focus'),'reading/creative?focus=medium');
+    await click('.reading-list a[href*="/route?"]');
     await click('#compare-genre');
     await p.selectOption('#compare-passage','chart');
     assert(await p.isVisible('.genre-pair table'));
     assert(await p.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await p.keyboard.press('Escape');
+    await click('.reading-page .back');
+    await click('#catalog .lesson-schools a[href*="school=middle"]');
+    assert.equal(await p.inputValue('#reading-focus'),'reading/creative?focus=medium&school=middle');
+    await click('.reading-list a[href*="/route?"]');
+    assert.match(await p.locator('.lesson-card').innerText(),/9국02-04/);
+    await click('.reading-questions a[href*="/critical/"]');
+    assert.match(await p.locator('.lesson-card').innerText(),/현재 질문과 같은 방식/);
+    await click('.reading-page .back');
+    assert.equal(await p.inputValue('#reading-focus'),'reading/critical?school=middle');
+    await click('#catalog .reading-heading a');
+    assert.equal(await p.inputValue('#skill'),'critical');
+    assert((await p.locator('.row[data-code]').count())>0);
+    assert.equal(await p.locator('.row[data-code]:not([data-code^="9국"])').count(),0);
+    for(const id of ['essay','play']){
+      await go('reading/appreciative/'+id);
+      await click('#compare-genre');
+      assert.equal(await p.inputValue('#compare-passage'),'poem');
+      assert.match(await p.locator('.genre-pair').innerText(),/골목 어귀/);
+      await p.keyboard.press('Escape');
+    }
+    // Check both endpoints, including many-to-many links and exact citation lookups.
+    const broken=await p.evaluate(()=>{
+      const {skills,standards,passages,readingTypes,readingFocus,refs}=JSON.parse(document.querySelector('#atlas-data').textContent);
+      const types={...readingTypes,...readingTypes.evaluative.branches};
+      const failures=[],citations=new Map();
+      const visit=hash=>{
+        history.replaceState(null,'',hash);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      };
+      const all=selector=>Array.from(document.querySelectorAll(selector));
+      const check=(label,actual,expected)=>{
+        if(JSON.stringify(actual.sort())!==JSON.stringify(expected.sort()))failures.push(label);
+      };
+      const rows=Object.keys(readingFocus).flatMap(key=>passages.map(p=>({key,p,t:p[key],hash:'#reading/'+key+'/'+p.id})));
+      for(const {key,p,t,hash} of rows){
+        visit(hash);
+        const focus=readingFocus[key].find(f=>f.passages.includes(p.id));
+        const parent=readingTypes.evaluative.branches[key]?'evaluative':key;
+        const text=s=>document.querySelector(s)?.textContent;
+        if(text('.type-guide')!==types[key].description||text('.reading-page .lead')!==t.action||
+          text('.reading-menu [aria-current] b')!==types[parent].name||
+          (parent==='evaluative'&&text('.reading-branches [aria-current]')!==types[key].name)||
+          text('.reading-links p')!==focus.prompt||
+          !document.querySelector('.reading-links a[href="#reading/'+key+'?focus='+focus.id+'"]'))failures.push(hash);
+        check(hash+' questions',all('.reading-questions a').map(a=>a.hash+' '+a.querySelector('span').textContent),
+          Object.keys(readingFocus).map(k=>'#reading/'+k+'/'+p.id+' '+p[k].question));
+        check(hash+' links',all('.reading-links > a:not([href^="#reading/"])').map(a=>a.getAttribute('href')),
+          [...t.links.map(l=>'#'+l.replace('.','/j')),...t.standards.map(c=>'#'+c)]);
+        for(const target of t.links){
+          const [id,n]=target.split('.');
+          const a=document.querySelector('.reading-links a[href="#'+id+'/j'+n+'"]');
+          if(a?.textContent.trim()!==skills[id].decisions[n-1][0])failures.push(hash+' '+target);
+        }
+        check(hash+' refs',all('.reading-links .reading-refs a').map(a=>{
+          const id=new URLSearchParams(a.hash.split('?')[1]).get('q');
+          citations.set(id,a.hash);
+          return id;
+        }),[...t.refs]);
+      }
+      for(const [id,skill] of Object.entries(skills)){
+        visit('#'+id);
+        const linked=rows.filter(r=>r.t.links.some(x=>x.startsWith(id+'.')));
+        check(id,all('.reading-examples a').map(a=>a.hash),linked.map(r=>r.hash));
+        skill.decisions.forEach((_,i)=>{
+          const target=id+'.'+(i+1);
+          check(target,all('#judge-'+(i+1)+' .reading-example').map(a=>a.hash),
+            linked.filter(r=>r.t.links.includes(target)).map(r=>r.hash));
+        });
+      }
+      for(const t of standards){
+        visit('#'+t.code);
+        const school=t.grade.startsWith('초등')?'primary':t.grade==='중학교'?'middle':'high';
+        check(t.code,all('.reading-examples a').map(a=>a.hash),
+          rows.filter(r=>r.t.standards.includes(t.code)).map(r=>r.hash+'?school='+school));
+      }
+      for(const [id,href] of citations){
+        visit(href);
+        check(id,all('.source summary strong').map(el=>el.textContent),[refs.find(r=>r.id===id).title]);
+      }
+      return failures;
+    });
+    assert.deepEqual(broken,[]);
     for(const width of [320,360,390,600,960,961,1152,1280,1440]){
       await p.setViewportSize({width,height:844});
       const invalid=await p.evaluate(()=>{
@@ -127,7 +256,7 @@ const start=require('./render.cjs');
             history.replaceState(null,'',route);
             window.dispatchEvent(new HashChangeEvent('hashchange'));
             const task=passage[key];
-            const badLayout=['html','header','#catalog','#article','.passage','.reading-questions','.reading-list','.genre-filter','.crumb'].some(s=>{
+            const badLayout=['html','header','#catalog','#article','.passage','.reading-questions','.reading-list','.genre-filter','.crumb','.reading-lesson','.lesson-schools'].some(s=>{
               const el=select(s);
               return el.scrollWidth>el.clientWidth+1;
             });
@@ -138,7 +267,24 @@ const start=require('./render.cjs');
                 select('.demonstration p').textContent!==task.check||
                 select('.reading-list [aria-current]').hash!==route||
                 select('.genre-focus').textContent!=='읽을 때'+passage.focus||
+                document.querySelectorAll('.lesson-card').length!==3||
                 document.querySelectorAll('.reading-questions a').length!==5)failures.push(route);
+          }
+        }
+        if([320,961].includes(innerWidth)){
+          for(const p of data.passages){
+            for(const [school,lesson] of Object.entries(p.lessons)){
+              const route='#reading/'+lesson.key+'/'+p.id+'?school='+school;
+              history.replaceState(null,'',route);
+              window.dispatchEvent(new HashChangeEvent('hashchange'));
+              const card=select('.lesson-card');
+              if(card.dataset.school!==school||card.scrollWidth>card.clientWidth+1||
+                 !card.textContent.includes(lesson.question)||!card.textContent.includes(lesson.check)||
+                 !card.querySelector('a[href="#'+lesson.code+'"]')||
+                 select('.reading-list [aria-current]').hash!==route||
+                 select('.reading-questions [aria-current]').hash!==route||
+                 document.querySelectorAll('.lesson-card').length!==1)failures.push(route);
+            }
           }
         }
         return failures;
@@ -146,6 +292,6 @@ const start=require('./render.cjs');
       assert.deepEqual(invalid,[],width+'px '+invalid.join(' '));
     }
     assert.deepEqual(errors,[]);
-    console.log('읽기 세부 기능 150개 · 9개 화면 폭 · 갈래 비교, 질문 전환, 검색, 기준과 문헌 연결 검증 완료');
+    console.log('읽기 세부 기능 150개 · 학교급별 발문 90개 · 9개 화면 폭 · 갈래 비교, 질문 전환, 검색, 기준과 문헌 연결 검증 완료');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -7,7 +7,7 @@ __pycache__/
 !.env.example
 *.log
 
-# Only the two files staged here go to GitHub Pages.
+# Web files staged for GitHub Pages and local test output
 /dist/
 /work/교사판-배포확인/
 /work/pdf-pages-teacher.json

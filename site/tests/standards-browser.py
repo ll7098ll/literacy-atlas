@@ -116,7 +116,9 @@ def check_search(page: Page):
     page.get_by_text("전체에서 다시 찾기", exact=False).first.click()
     assert codes(page, 1) == ["4국01-01"]
 
-    for term, start, count in [("초5 읽기", "6국02-", 5), ("중2 매체", "9국06-", 6)]:
+    for term, start, count in [("초5 읽기", "6국02-", 5), ("중2 매체", "9국06-", 6),
+                               ("고1 공통국어 1 읽기", "10공국1-02-", 2),
+                               ("고2 문학 과목", "12문학", 12), ("고3 독서와 작문", "12독작", 15)]:
         home(page)
         search(page, term)
         assert all(c.startswith(start) for c in codes(page, count))
@@ -195,14 +197,20 @@ def check_sizes(page: Page, screenshots: bool):
         page.locator(".brand").click()
         expect(page.locator("#intro-book")).to_be_visible()
         check_width(page)
-        assert page.locator("#intro-book a").evaluate_all("""links => links.every(link => {
-            const copy = link.querySelector('.book-copy').getBoundingClientRect();
-            const cta = link.querySelector('.read-page').getBoundingClientRect();
-            return copy.bottom <= cta.top + 1 && cta.bottom <= link.getBoundingClientRect().bottom + 1;
-        })"""), w
-        if w in (320, 390, 1440):
-            page.mouse.move(0, 0)
-            capture(f"intro-{w}")
+        for school, code, skill in [("primary", "6국02-01", "D3"), ("middle", "9국02-06", "F3"),
+                                    ("high", "10공국1-02-01", "G1")]:
+            page.locator(f'[data-sample="{school}"]').click()
+            expect(page.locator(".sample-left")).to_have_attribute("href", "#" + code)
+            expect(page.locator(".sample-right")).to_have_attribute("href", f"#{skill}?school={school}")
+            check_width(page)
+            if w in (320, 390, 1440):
+                page.mouse.move(0, 0)
+                capture(f"intro-{school}-{w}")
+            assert page.locator("#intro-book a").evaluate_all("""links => links.every(link => {
+                const copy = link.querySelector('.book-copy').getBoundingClientRect();
+                const cta = link.querySelector('.read-page').getBoundingClientRect();
+                return copy.bottom <= cta.top + 1 && cta.bottom <= link.getBoundingClientRect().bottom + 1;
+            })"""), (w, school)
         home(page)
         check_width(page)
         if w in (390, 1440):

@@ -48,7 +48,18 @@
 .school-line>a,.actions a,.actions button{color:var(--accent);font-weight:650;font-size:.93rem;gap:6px;min-height:44px}
 .school-line>a:hover,.actions a:hover,.actions button:hover{text-decoration:underline;text-underline-offset:4px}
 #finder a svg:not(.mark){width:17px}
+.school-tools,.school-tools nav,.school-hint{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap}
+.school-tools{justify-content:space-between;margin-top:10px}
+.school-tools p,.school-hint{font-size:.92rem}
+.school-hint{width:100%;gap:0 12px;font-size:.875rem}
+.school-tools a,.school-hint a,.sectitle a{
+  display:inline-flex;align-items:center;gap:5px;min-height:44px;
+  font-size:.91rem;color:var(--accent);font-weight:650;
+}
+.school-tools a:hover,.school-hint a:hover,.sectitle a:hover{text-decoration:underline;text-underline-offset:4px}
 .sectitle{gap:14px;margin:clamp(20px,2.7vh,28px) 0 12px;align-items:baseline}
+.school-tools+.sectitle{margin-top:10px}
+.sectitle a{margin-left:auto}
 .sectitle h2{font-size:1.31rem;letter-spacing:-.05em}
 .sectitle p{font-size:.875rem;color:var(--muted)}
 #finder table{border-collapse:collapse;table-layout:fixed;width:100%;border-top:1.5px solid #738e8d;border-bottom:1px solid var(--rule)}
@@ -171,7 +182,9 @@
   .school-line small{font-size:.82rem}
   .school-line>a{position:absolute;right:0;bottom:calc(100% + 62px);font-size:.875rem}
   #finder table,.matrix-help{display:none}
-  .sectitle{margin:20px 0 10px;display:block}
+  .sectitle{margin:20px 0 10px;gap:6px;flex-wrap:wrap}
+  .school-tools{margin-top:14px}
+  .school-tools p,.school-hint,.sectitle a{font-size:.86rem}
   .sectitle h2{font-size:1.19rem}
   .sectitle p{margin-top:4px}
   #finder .mobile{display:block}

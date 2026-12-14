@@ -9,7 +9,8 @@
 | 위치 | 제공하는 내용 |
 | --- | --- |
 | GitHub 저장소 | 원고와 소스, 기획 문서, 과거 시안, [오프라인 묶음](../문해력-도감.zip), 커밋 이력을 누구나 볼 수 있다. |
-| GitHub Pages | [교사판 HTML](https://ll7098ll.github.io/literacy-atlas/)과 [교육과정 PDF](https://ll7098ll.github.io/literacy-atlas/%5B별책5%5D%20국어과%20교육과정.pdf) 두 파일을 제공한다. 검색 데이터와 해설은 HTML에 포함된다. |
+| GitHub Pages | [교사판](https://ll7098ll.github.io/literacy-atlas/)과 [교육과정 PDF](https://ll7098ll.github.io/literacy-atlas/%5B별책5%5D%20국어과%20교육과정.pdf), [성취기준별 검토표](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html), [갈래별 점검표](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-갈래별-사고기능-점검.html), [수업 예시 PDF](https://ll7098ll.github.io/literacy-atlas/docs/lesson-notes.pdf) 총 다섯 파일을 제공한다. |
+| 오프라인 ZIP과 `npm start` | [오프라인 파일 목록](../site/release.json)의 `index.html`과 교육과정 PDF만 제공한다. 검색과 해설은 HTML에 포함된다. ‘도감 안내’의 추가 자료는 웹 주소로 연결된다. |
 
 페이지 경로에서 원고 파일이 열리지 않아도 공개 저장소에서는 열 수 있다. 학생 식별 정보, 개인 메모, 인증 키를 커밋하지 않는다. 폴더를 통째로 업로드할 필요가 없다.
 
@@ -27,17 +28,20 @@ git status --short
 ```
 
 1. `npm run release`는 빌드와 기본 검사를 거쳐 `문해력-도감.zip`을 갱신하고, 압축을 다시 풀어 원본 두 파일과 대조한다. 브라우저 검사는 [준비 방법](maintenance.md)을 따라 별도로 실행한다.
-2. `npm run stage`는 웹 배포 전에 돌아가는 명령이다. 빌드와 기본 검사를 다시 실행하고 [배포 목록](../site/release.json)에 있는 파일만 `dist/`에 복사한다. [복사 도구](../site/stage.mjs)는 예상하지 못한 항목이 있으면 중단한다. 이 단계에서는 웹사이트가 바뀌지 않는다.
+2. `npm run stage`는 빌드와 기본 검사를 실행하고 [웹 배포 목록](../site/pages.mjs)에 있는 다섯 파일만 `dist/`에 복사한다. [복사 도구](../site/stage.mjs)는 `dist/`나 `dist/docs/`에 목록 밖의 항목이 있으면 중단한다. 검토표에서 도감과 교육과정으로 연결되는 상대 경로를 유지하려면 `docs/` 구조를 그대로 둔다. 이 단계에서는 웹사이트가 바뀌지 않는다.
 3. 수정한 원고, 코드, 문서와 갱신된 `index.html`, `문해력-도감.zip`을 선택해 커밋하고 `main`에 반영한다. `dist/`는 빌드 때 생성하므로 커밋하지 않는다.
 4. [배포 실행 기록](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml)에서 해당 커밋의 **build**와 **deploy**가 모두 성공했는지 확인한다. 같은 판을 다시 배포하려면 **Run workflow**에서 `main`을 선택한다.
 
 ## 배포 확인
 
-같은 커밋을 체크아웃한 폴더에서 `npm run verify:live`를 실행한다. [확인 스크립트](../site/verify-live.mjs)는 홈페이지와 PDF의 응답 형식과 SHA-256을 로컬 파일과 대조하고 Pages의 README와 원본 JSON 경로가 404인지 확인한다.
+같은 커밋을 체크아웃한 폴더에서 `npm run verify:live`를 실행한다. [확인 스크립트](../site/verify-live.mjs)는 웹 배포 파일 다섯 개의 응답 형식과 SHA-256을 로컬 파일과 대조한다. Pages의 README, 편집 안내 원본, 교육과정 JSON 경로에서는 404 응답을 확인한다.
 
 - [6국02-01](https://ll7098ll.github.io/literacy-atlas/#6국02-01)에서 **기준 비교**를 열어 중학교 요약 기준을 확인한다.
 - [9국02-02](https://ll7098ll.github.io/literacy-atlas/#9국02-02)에서 공통 고려 사항의 PDF 53쪽 링크를 연다. 브라우저에 따라 PDF를 내려받아 열 수도 있다.
 - [읽기 예문](https://ll7098ll.github.io/literacy-atlas/#reading/literal/survey)에서 질문을 바꾸고 새로고침해 선택한 화면이 유지되는지 확인한다.
+- **도감 안내 → 교사용 자료**에서 수업 예시 PDF를 열고 두 검토표의 검색과 이동을 확인한다. [9국01-04 검토 기록](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html#9국01-04)에서 ‘도감에서 해설 보기’를 누르면 같은 기준이 열려야 한다.
+
+검토표의 내장 데이터와 인쇄용 PDF는 `npm run release`로 갱신되지 않는다. 원고가 바뀌면 두 검토표가 어느 시점의 내용을 보여 주는지 표시하고, 인쇄용 예문의 본문과 학교급별 질문도 최신 원고와 대조한다.
 
 ## 실패와 복구
 

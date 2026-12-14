@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: 원문과 검색 검증 후 HTML과 PDF 준비
+      - name: 원문과 검색 검증 후 도감과 교사용 자료 준비
         run: npm run stage
       - name: 저장소의 HTML과 빌드 결과 대조
         run: git diff --exit-code --quiet -- index.html

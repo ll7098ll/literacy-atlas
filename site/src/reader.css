@@ -56,6 +56,22 @@ h1{font-size:clamp(1.7rem,2.45vw,2.55rem);font-weight:800;line-height:1.38;lette
 .knowledge,.statement,.voices section,.error,.compare-text,.no-explain{background:var(--wash);border-radius:9px;padding:21px 24px}
 .knowledge h2{font-size:1rem;color:var(--accent);margin-bottom:6px}
 .knowledge p{font-size:.99rem;line-height:1.78}
+.review p+h2{margin-top:16px}
+.school-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0;border-bottom:1px solid var(--line)}
+.school-nav a{display:flex;justify-content:center;align-items:center;min-height:44px;color:var(--muted);font-size:.93rem;font-weight:650}
+.school-nav a:hover{background:var(--wash);color:var(--accent)}
+.school-nav [aria-current]{box-shadow:inset 0 -3px var(--accent);color:var(--deep);font-weight:800}
+.school-nav small{margin-left:6px;font-weight:550}
+.school-examples{margin:28px 0;scroll-margin-top:72px}
+.bodycopy>.school-examples:first-child{margin-top:0}
+.school-examples .school-nav{margin:8px 0 0}
+.school-example{padding:15px 0 18px;border-bottom:1px solid var(--line);break-inside:avoid}
+.school-example>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-bottom:4px}
+.school-example h3{color:var(--deep)}
+.school-example .flat{font-size:.85rem;font-weight:550;min-height:32px}
+.school-example p{color:var(--ink);font-weight:600;line-height:1.7}
+.school-example p+p{color:var(--copy);font-size:.93rem;font-weight:450;margin-top:5px}
+.school-example b{font-size:.85rem;color:#88501b;margin-right:6px}
 .section-title{justify-content:space-between;gap:10px;margin:33px 0 15px}
 .bodycopy>.section-title:first-child{margin-top:0}
 .decisions,.relations,.parts,.standards-for,#sources{border-top:1px solid #bcd1cc}
@@ -123,7 +139,7 @@ details[open]>summary:after{transform:rotate(225deg);margin-top:4px}
 .fold p+p,.fold p+.pdf,.note-block{margin-top:14px}
 .note-block+.note-block{padding-top:14px;border-top:1px dashed var(--line)}
 .same-skill,.ref-links,.out,.suggest{flex-wrap:wrap;gap:8px 20px}
-.ref-tools input{grid-column:1/-1}.ref-count{margin:12px 0}
+.ref-count{margin:12px 0}
 .source summary strong,.source summary .meta{display:block;overflow-wrap:anywhere}.source summary .meta{margin-top:5px}
 .source dd{line-height:1.78;color:var(--copy);margin-bottom:12px}
 .source dt{font-weight:700;font-size:.93rem;color:var(--accent);margin-bottom:4px}
@@ -138,7 +154,9 @@ dialog.compare{width:min(1030px,94vw)}
 .columns .pdf{margin:16px 0}
 .compare-text{padding:16px;margin:10px 0 14px;color:var(--ink);font-weight:620}
 .emphasis{background:#f7e9ce;color:#73451a}
-#partner{margin-top:8px}
+.partner-tools{display:grid;grid-template-columns:1fr 3fr;gap:12px}
+.partner-tools label{font-weight:650;font-size:.92rem;min-width:0}
+.partner-tools select{display:block;margin-top:6px;font-weight:450;text-overflow:ellipsis}
 .explain p+h3{margin-top:20px}
 #search{margin:10vh auto auto;overflow:hidden}
 #results{max-height:calc(79dvh - 72px);padding:10px 20px 22px}
@@ -214,6 +232,10 @@ dialog.compare{width:min(1030px,94vw)}
  .suggest strong{width:100%}
  #query{font-size:1rem}.next{gap:15px;font-size:.92rem}
  .ref-tools select{padding:6px;font-size:.89rem}
+ .school-nav{gap:0}
+ .school-nav a{font-size:.87rem;letter-spacing:-.045em}
+ .school-nav small{margin-left:4px}
+ .partner-tools{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:480px){
  .bar{gap:4px;padding:0 11px}.bar nav{margin-left:auto;gap:14px;font-size:.875rem}
@@ -228,6 +250,8 @@ dialog.compare{width:min(1030px,94vw)}
  .skill-group{grid-template-columns:1fr 1fr;gap:4px 10px}.skill-group a{flex-direction:row;justify-content:flex-start;gap:9px;font-size:.88rem;padding:6px 9px;min-height:50px}
  .skill-group a .mark{width:24px;height:24px}
  .tabs a{font-size:.76rem}
+ .school-nav a{font-size:.8rem}
+ .school-nav small{margin-left:2px;font-size:.7rem}
  .crumb{font-size:.79rem;gap:5px}
 }
 @media(max-height:530px){.bar{height:55px}:root{--head:56px}}
@@ -235,4 +259,5 @@ dialog.compare{width:min(1030px,94vw)}
  body,html,main,#article,article{display:block!important;height:auto;overflow:visible;padding:0}
  header,#catalog,.tabs,.copy,.back,.next,#compare,#notice{display:none!important}
  .decision,.parts>div,.knowledge,.voices section,.growth li,.error{break-inside:avoid}
+ .school-nav{display:none}
 }

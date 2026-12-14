@@ -1,16 +1,18 @@
 // Both pages of the sample are real links. The drawing is only the binding.
 function createIntro(db, index, {esc, svg, icon, right, records}) {
   const arrow=svg('M3 12h17m-7-7 7 7-7 7');
-  const sample=records['6국02-01'];
-  const [phrase,skill]=sample.parts[0];
-  const line=esc(sample.statement).replace(esc(phrase),'<mark>'+esc(phrase)+'</mark>');
-  const title=`<p class="intro-edition">국어 교사를 위한 교육과정 해설</p>
+  const samples={
+    primary:['6국02-01','글 요약','글의 짜임을 살려 요약하려면 무엇을 남겨야 할까?'],
+    middle:['9국02-06','자료 대조','같은 사건을 다룬 두 기사에서 각각 무엇을 강조할까?'],
+    high:['10공국1-02-01','논증 평가','제시한 근거로 결론을 어디까지 뒷받침할 수 있을까?']
+  };
+  const title=`<p class="intro-edition">초·중·고 국어 교사를 위한 교육과정 해설</p>
     <h1>문해력 도감</h1>
     <p class="intro-summary">성취기준을 한 구절씩 읽으며<br>학생에게 필요한 사고 기능을 살펴보세요.</p>`;
-  const examples='<span>검색 예시</span>'+['초5 읽기','중2 매체','6국02-01'].map((q,i)=>
+  const examples='<span>검색 예시</span>'+['초5 읽기','중2 매체','고등 문학'].map((q,i)=>
     `<button id="example-${i}" type="button">${q}</button>`).join('');
 
-  const book=`<svg class="binding" viewBox="0 0 640 400" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="none">
+  const binding=`<svg class="binding" viewBox="0 0 640 400" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="none">
     <defs>
       <linearGradient id="leaf" x2="1" y2="0">
         <stop stop-color="#faf8f1"/><stop offset=".08" stop-color="#fffef9"/>
@@ -38,19 +40,32 @@ function createIntro(db, index, {esc, svg, icon, right, records}) {
     <path d="M534 24Q548 22 564 26V100L549 91L534 100Z" fill="#aa7c42" opacity=".15"/>
     <path d="M531 23Q546 21 561 25V94L546 84L531 94Z" fill="#c48737"/>
     <path d="M534 25V88L546 80L558 88V26" stroke="#e4b879" stroke-width="1.2"/>
-  </svg>
+  </svg>`;
+  function bookFor(requested){
+    const school=Object.hasOwn(samples,requested)?requested:'primary';
+    const [code,,question]=samples[school], sample=records[code];
+    const [phrase,skill]=school==='high'?sample.parts.find(p=>p[1]==='G1'):sample.parts[0];
+    const excerpt=school==='high';
+    const text=excerpt?sample.statement.slice(0,sample.statement.indexOf(phrase)+phrase.length)+' …':sample.statement;
+    const line=esc(text).replace(esc(phrase),'<mark>'+esc(phrase)+'</mark>');
+    return `<div class="sample-picker" role="group" aria-label="학교급별 수업 예시">
+      ${Object.entries(samples).map(([key,[,topic]])=>
+        `<button type="button" data-sample="${key}" aria-pressed="${school===key}">${index.schools[key]}<small>${topic}</small></button>`).join('')}
+    </div>
+    <div class="sample-spread" aria-live="polite">${binding}
   <a class="sample-left" href="#${sample.code}" aria-label="${sample.code} 성취기준 해설 보기">
-    <span class="leaf-label">성취기준</span>
+    <span class="leaf-label">성취기준${excerpt?' 발췌':''}</span>
     <strong>${sample.code}</strong>
     <span class="book-copy">${line}</span>
     <span class="read-page">해설 보기 ${arrow}</span>
   </a>
-  <a class="sample-right" href="#${skill}" aria-label="사고 기능 ${esc(db.skills[skill].title)} 보기">
+  <a class="sample-right" href="#${skill}?school=${school}" aria-label="${index.schools[school]} 사고 기능 ${esc(db.skills[skill].title)} 보기">
     <span class="leaf-label">사고 기능</span>
     <strong>${esc(db.skills[skill].name)}</strong>
-    <span class="book-copy">글의 짜임을 살려<br>요약하려면 무엇을<br>남겨야 할까?</span>
+    <span class="book-copy">${question}</span>
     <span class="read-page">기능 보기 ${arrow}</span>
-  </a>`;
+  </a></div>`;
+  }
 
   const grades={primary:'1~2 · 3~4 · 5~6학년',middle:'1~3학년',high:'공통국어 · 선택 과목'};
   const schoolLinks=Object.keys(grades).map(key=>{
@@ -74,5 +89,5 @@ function createIntro(db, index, {esc, svg, icon, right, records}) {
       <a href="#functions">사고 기능 전체 보기 ${right}</a></div>
     <div class="intro-links">${understanding}</div>
   </section>`;
-  return {title, examples, book, directory};
+  return {title, examples, bookFor, directory};
 }

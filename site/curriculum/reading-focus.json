@@ -1,0 +1,42 @@
+{
+  "literal": [
+    {"id":"detail","name":"대상과 정보 짝짓기","prompt":"수치나 위치, 시점이 누구 또는 무엇에 관한 것인지 어느 말에서 확인할 수 있을까?","passages":["survey","chart","news","sijo","novel"]},
+    {"id":"source","name":"말의 출처 구분하기","prompt":"이 말은 누구에게서 나왔을까? 글에 어떤 표시가 되어 있을까?","passages":["sources","interview","dialogue","comments","chat","review"]},
+    {"id":"structure","name":"문장과 문단의 역할 가리기","prompt":"각 부분은 무엇을 말하고, 바로 앞뒤의 내용과 어떻게 이어질까?","passages":["editorial","argument","explanation","theme","science"]},
+    {"id":"condition","name":"조건과 적용 범위 확인하기","prompt":"글에 나온 조건마다 어떤 결과나 규칙이 짝을 이룰까? 예외가 있다면 어디까지 적용될까?","passages":["notice","experiment","rules","fable"]},
+    {"id":"order","name":"시간과 순서 되짚기","prompt":"앞과 뒤를 가르는 표시를 따라가면 어떤 순서로 놓일까?","passages":["manual","biography","story","essay","route"]},
+    {"id":"form","name":"표현과 형식 구분하기","prompt":"같은 부분과 다른 부분을 어떤 말이나 형식으로 구별해 놓았을까?","passages":["ad","poem","play","film","mail"]}
+  ],
+  "inferential": [
+    {"id":"assumption","name":"숨은 전제와 관점 찾기","prompt":"글쓴이나 말한 사람이 무엇을 당연하게 여겼다고 보면 두 말이 이어질까?","passages":["survey","editorial","argument","chat","review"]},
+    {"id":"bridge","name":"생략된 정보 복원하기","prompt":"직접 밝히지 않은 사람이나 장소, 시각, 사건을 어떤 앞뒤 단서로 짐작할 수 있을까?","passages":["sources","notice","dialogue","sijo","film"]},
+    {"id":"meaning","name":"문맥에서 뜻과 주제 찾기","prompt":"다른 표현이나 사례와 연결하면 어떤 뜻이나 공통된 생각이 드러날까?","passages":["explanation","theme","poem","essay","fable"]},
+    {"id":"intention","name":"속마음과 의도 짐작하기","prompt":"말과 행동, 표현 방식에서 어떤 마음이나 목적을 짐작할 수 있을까?","passages":["ad","interview","story","play","mail"]},
+    {"id":"cause","name":"원인과 계기 추적하기","prompt":"결과를 거슬러 올라가면 무엇이 까닭이나 계기가 되었을까?","passages":["news","experiment","biography","comments"]},
+    {"id":"prediction","name":"조건에서 결과까지 내다보기","prompt":"새로운 상황에 앞에서 찾은 조건을 적용하면 어떤 결과가 가능할까?","passages":["chart","manual","science","rules","novel","route"]}
+  ],
+  "appreciative": [
+    {"id":"memory","name":"경험과 장면 떠올리기","prompt":"어떤 경험이나 장면이 떠올랐고, 그 때문에 이 대목은 어떻게 느껴졌을까?","passages":["survey","chart","experiment","biography","review"]},
+    {"id":"shift","name":"반응이 달라진 순간 찾기","prompt":"어떤 말이나 장면을 만난 뒤 처음의 느낌이 달라졌을까? 그대로라면 어떤 대목이 그 느낌을 이어 주었을까?","passages":["sources","interview","story","fable","comments","route","novel"]},
+    {"id":"empathy","name":"다른 처지에 공감하기","prompt":"누구의 자리에 서 보았을 때 어느 대목이 새롭게 다가올까?","passages":["notice","dialogue","chat","argument"]},
+    {"id":"resonance","name":"소리와 침묵의 여운 느끼기","prompt":"소리를 떠올리거나 잠시 멈추어 읽어 보면 어떤 느낌이 오래 남을까?","passages":["manual","play","sijo","film"]},
+    {"id":"mixed","name":"엇갈리는 감정 살피기","prompt":"같은 대목에서 내 안에 두 마음이 겹치거나 독자마다 느낌이 달라질 수 있는 까닭은 무엇일까?","passages":["editorial","theme","rules","poem","mail"]},
+    {"id":"discovery","name":"익숙한 것 새롭게 느끼기","prompt":"평소에 지나쳤던 것이 어느 표현 때문에 낯설거나 특별하게 느껴졌을까?","passages":["ad","news","explanation","science","essay"]}
+  ],
+  "critical": [
+    {"id":"support","name":"근거의 관련성과 충분성 따지기","prompt":"제시된 근거만으로 결론의 어느 부분까지 말할 수 있을까?","passages":["survey","argument","experiment","chat","review","route","explanation"]},
+    {"id":"credibility","name":"출처와 전달의 정확성 검토하기","prompt":"처음에 누가 어디까지 밝혔을까? 다른 사람이 옮기거나 해석한 내용과 견주면 어떤 차이가 있을까?","passages":["sources","news","theme","comments","mail"]},
+    {"id":"fairness","name":"관점과 공정성 살피기","prompt":"누구의 목소리가 더 크게 들리고, 누구의 사정은 빠져 있을까?","passages":["editorial","interview","biography","rules","dialogue","fable"]},
+    {"id":"expression","name":"표현의 효과 판단하기","prompt":"말이나 형식을 바꾸면 생기는 차이가 글의 목적과 어울릴까?","passages":["chart","science","poem","sijo"]},
+    {"id":"audience","name":"독자와 매체에 맞는지 따지기","prompt":"이 표현을 접하는 상황에서 독자나 관객이 필요한 단서를 놓치지 않을까?","passages":["ad","notice","manual","play"]},
+    {"id":"interpretation","name":"해석이 성립하는 범위 가리기","prompt":"이 해석을 뒷받침하는 대목과 다른 해석도 가능한 대목은 어디일까?","passages":["story","essay","novel","film"]}
+  ],
+  "creative": [
+    {"id":"alternative","name":"조건을 지킨 대안 설계하기","prompt":"무엇을 그대로 지켜야 할까? 미처 해결하지 못한 문제를 어떻게 풀 수 있을까?","passages":["survey","argument","rules","dialogue","mail"]},
+    {"id":"question","name":"새로운 질문 만들기","prompt":"글이 답하지 않은 것 가운데 무엇을 더 묻고 싶으며, 왜 그럴까?","passages":["editorial","interview","comments","chat","review"]},
+    {"id":"medium","name":"다른 매체로 옮기기","prompt":"보거나 듣는 방식이 달라질 때 놓치기 쉬운 뜻을 어떻게 살릴까?","passages":["sources","ad","manual","play","route"]},
+    {"id":"organize","name":"정보를 새 형식으로 엮기","prompt":"무엇을 먼저 보여 주고 어떤 정보를 한데 묶어야 독자가 쓰기 쉬울까?","passages":["chart","news","notice","experiment","science"]},
+    {"id":"perspective","name":"시점과 관점 바꾸기","prompt":"이야기를 들려주는 사람이나 단서를 드러내는 때를 바꾸면 어떤 장면과 느낌이 새로 살아날까?","passages":["biography","story","essay","film"]},
+    {"id":"extend","name":"원리와 표현을 살려 확장하기","prompt":"앞에서 발견한 원리나 표현을 이어받아 어떤 새 사례나 장면을 만들 수 있을까?","passages":["explanation","theme","poem","sijo","fable","novel"]}
+  ]
+}

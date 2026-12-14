@@ -27,6 +27,24 @@ const start=require('./render.cjs');
    await click('.sample-left');await standard('6국02-01');
    await click('.brand');await click('.sample-right');
    assert.equal(await text('#article h1'),'글의 구조와 요지 찾기');
+   for(const [school,standardCode,skill,other] of [
+     ['middle','9국02-06','F3','10공국2-02-02'],
+     ['high','10공국1-02-01','G1','9국02-05'],
+     ['primary','6국02-01','D3','9국02-02']
+   ]){
+     await click('.brand');await click('[data-sample="'+school+'"]');
+     await click('.sample-right');
+     assert.equal(await count('.school-example[data-school="'+school+'"]'),1);
+     assert.equal(await count('#tile-'+skill+'[aria-current]'),1);
+     await p.goBack();await click('.sample-left');await standard(standardCode);
+     await click('#compare');
+     assert.equal(await p.inputValue('#partner'),other);
+     for(const [level,n] of [['primary',87],['middle',51],['high',119]]){
+       await p.selectOption('#partner-school',level);
+       assert.equal(await count('#partner option'),n-Number(level===school));
+     }
+     await p.keyboard.press('Escape');
+   }
    await click('.brand');await click('.level-link[href$="school=high"]');
    assert.equal(await count(cells),12);
    await click('.brand');await click('.comprehension-link');
@@ -51,7 +69,7 @@ const start=require('./render.cjs');
    await click('#article .tabs a[href$="/growth"]');
    assert.equal(await count('.growth li'),3);assert.equal(await count('.error'),2);
    await click('#article .tabs a[href$="/links"]');
-   assert.equal(await count('.standards-for>a'),38);
+   assert.equal(await count('.standards-for>a'),37);
    await click('.standards-for a[href="#6국02-02"]');
    await standard('6국02-02');
    await p.goBack();await p.waitForSelector('.standards-for');
@@ -59,6 +77,13 @@ const start=require('./render.cjs');
    await click('#article .tabs a[href$="/research"]');
    assert.equal(await count('.source'),28);
    await p.selectOption('#source-set','all');assert.equal(await count('.source'),80);
+   for(const school of ['primary','middle','high']){
+     await p.selectOption('#ref-school',school);
+     const expected=await p.evaluate(level=>JSON.parse(document.querySelector('#atlas-data').textContent).refs
+       .filter(r=>r.schools?.includes(level)).length,school);
+     assert.equal(await count('.source'),expected);
+   }
+   await p.selectOption('#ref-school','');
    await p.selectOption('#level','초록');assert.equal(await count('.source'),55);
    await p.fill('#ref-query','K40');assert.equal(await count('.source'),1);
    assert.match(await text('.source'),/댓글/);
@@ -103,6 +128,9 @@ const start=require('./render.cjs');
    await click('#clear');assert.equal(await count(rows),29);
    await click('#nav-f');
    await click('#open-search');await p.fill('#query','zzzz');assert.equal(await count('.hit'),0);
+   for(const [q,n] of [['초5 읽기',5],['중2 매체',6],['고2 독서와 작문',15]]){
+     await p.fill('#query',q);assert.equal(await count('.hit'),n,q);
+   }
    // Compare search result sets, including each branch of 평가적 이해.
    const readingHits=async term=>{
      await p.fill('#query',term);
@@ -169,11 +197,57 @@ const start=require('./render.cjs');
          ||view==='research'&&!document.querySelector('.source')))invalid.push(id);
        if(!s&&(document.querySelectorAll('.parts h3').length<2||
           document.querySelector('.row[aria-current]')?.dataset.code!==key))invalid.push(id);
+       const hrefs=sel=>Array.from(document.querySelectorAll(sel),a=>a.getAttribute('href')).join('|');
+       if(!s){
+         const t=data.standards.find(t=>t.code===key);
+         const links=t.parts.flatMap(([,k,,ns])=>ns.map(n=>'#'+k+'/j'+n+'?from='+key));
+         if(hrefs('.parts .go-to a')!==links.join('|'))invalid.push(key+' links');
+         if(Array.from(document.querySelectorAll('.review p'),p=>p.textContent).join('|')!==
+            [t.review.evidence,t.review.caution].join('|'))invalid.push(key+' review');
+       }else if(!view){
+         s.decisions.forEach((_,i)=>{
+           const expected=data.standards.filter(t=>t.parts.some(([,k,,ns])=>k===key&&ns.includes(i+1)));
+           if(hrefs('#judge-'+(i+1)+' .decision-links a')!==expected.map(t=>'#'+t.code).join('|'))
+             invalid.push(key+' reverse '+(i+1));
+         });
+       }
      }
      return {size:views.length,invalid};
    });
    assert.deepEqual(audit,{size:437,invalid:[]});assert.deepEqual(errors,[]);
    console.log('All 437 reading views rendered without errors');
+   for(const width of [320,1280]){
+     await p.setViewportSize({width,height:844});
+     const failures=await p.evaluate(()=>{
+       const data=JSON.parse(document.querySelector('#atlas-data').textContent),bad=[];
+       const $=s=>document.querySelector(s);
+       const levels=new Map(data.courses.map(c=>[c.grade,c.grade.startsWith('초등')?'primary':c.grade==='중학교'?'middle':'high']));
+       for(const [id,s] of Object.entries(data.skills))for(const [school,ex] of Object.entries(s.examples)){
+         const expected=data.standards.filter(t=>levels.get(t.grade)===school&&t.ids.includes(id)).map(t=>t.code);
+         for(const [part,field] of [['','check'],['/voice','voice'],['/growth','hint'],['/links','']]){
+           const route='#'+id+part+'?school='+school;
+           history.replaceState(null,'',route);window.dispatchEvent(new HashChangeEvent('hashchange'));
+           if($('#article').scrollWidth>$('#article').clientWidth+1)bad.push(route);
+           if(field){
+             const el=$('.school-example');
+             if(el.dataset.school!==school||!el.textContent.includes(ex.question)||!el.textContent.includes(ex[field])||
+               (ex.code?!el.querySelector('a[href="#'+ex.code+'"]'):!el.textContent.includes('응용 예시')))bad.push(route);
+           }else{
+             const codes=Array.from(document.querySelectorAll('.standards-for a'),a=>a.getAttribute('href').slice(1));
+             if(codes.sort().join()!==expected.sort().join()||!codes.length&&!$('.empty a'))bad.push(route);
+           }
+         }
+       }
+       return bad;
+     });
+     assert.deepEqual(failures,[],width+'px '+failures.join(' '));
+   }
+   await goto('G1/voice?school=high');await shot('teacher-school-high');
+   await click('#article .school-nav a[href*="school=middle"]');
+   assert.equal(await count('.school-example[data-school="middle"]'),1);
+   assert.equal(await text('#article .tabs [aria-current]'),'사고구술');
+   assert.deepEqual(errors,[]);
+   console.log('Verified 108 school examples across four tabs on desktop and mobile');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 

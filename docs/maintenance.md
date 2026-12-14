@@ -31,14 +31,15 @@ Node.js 22 이상과 npm을 준비하고 `package.json`이 있는 폴더에서 �
 
 ## 원고 편집
 
-아래 파일은 모두 [site/curriculum](../site/curriculum/)에 있다.
+편집 원고의 기본 경로는 [site/curriculum](../site/curriculum/)이다. 화면 코드는 `site/src/`, 검토표는 `docs/`에 있다.
 
 ### 성취기준 한 건의 구절과 판단 연결하기
 
 1. [official.json](../site/curriculum/official.json)의 `standards`에서 코드와 `statement`를 찾는다. 구절은 띄어쓰기까지 이 원문과 맞춘다. 교사의 해석은 아래 편집 파일에 쓴다.
 2. 시범 기준 13개는 [interpret-pilots.json](../site/curriculum/interpret-pilots.json)의 `parts`에 `[원문 구절, 기능 코드, 해석]` 순서로 저장한다. 나머지 244개는 `interpret-primary.psv`, `interpret-secondary.psv`, `interpret-elective.psv`에 한 줄씩 있다. 같은 코드를 두 곳에 등록할 수 없다.
-3. PSV 한 줄은 `코드|표제어|해석 범위|기능/구절/해석|기능/구절/해석` 순서다. 구절을 두 개 이상 적고 구절별 해석은 8자 이상 쓴다. 구분자인 `|`와 `/`를 구절 필드 안에 쓰지 않는다. 기능을 지정하지 않는 구절은 기능 자리에 `-`를 쓴다. 기준 하나에 기능이 적어도 하나는 있어야 한다.
-4. 같은 분류의 `judgment-*.txt`에서 구절과 같은 순서로 세부 판단 번호를 맞춘다. 번호는 각 기능의 `decisions`에서 **1부터** 센다. 여러 번호는 쉼표로 구분하고 개별 판단 연결을 보류하면 `0`을 쓴다.
+3. PSV 한 줄은 `코드|표제어|해석 범위|기능/구절/해석|기능/구절/해석` 순서다. 구절을 원문 순서대로 두 개 이상 적고 구절별 해석은 8자 이상 쓴다. 구분자인 `|`와 `/`를 구절 필드 안에 쓰지 않는다. 기능을 지정하지 않는 구절은 기능 자리에 `-`를 쓴다. 듣기와 말하기에 대한 흥미를 다루는 `2국01-05`는 두 구절 모두 태도와 그 맥락을 풀이한다.
+4. 같은 분류의 `judgment-*.txt`에서 구절과 같은 순서로 세부 판단 번호를 맞춘다. 번호는 각 기능의 `decisions`에서 **1부터** 센다. 여러 번호는 쉼표로 구분한다. 특정 판단을 지정하지 않으면 `0`을 쓴다. 수업 상황에서만 가능한 적용 예는 `~3,4`처럼 앞에 물결표를 붙인다. 이 표시는 기준과 기능 양쪽에서 보인다.
+5. 같은 분류의 [review-pilots.psv](../site/curriculum/review-pilots.psv) 또는 `review-primary.psv`, `review-secondary.psv`, `review-elective.psv`에 `코드|학생의 반응에서 확인할 점|해석할 때 유의할 점`을 기록한다. 교사가 관찰할 수 있는 구체적 발화나 행동을 들고, 어떤 반응만으로는 판단하기 어려운지 적는다. 두 설명은 서로 달라야 하며 각 열은 기준마다 15자 이상으로 중복 없이 쓴다. 공식 해설과 공통 고려 사항은 별도 데이터로 유지한다.
 
 예를 들어 [judgment-pilots.txt](../site/curriculum/judgment-pilots.txt)의 한 줄은 다음과 같다.
 
@@ -48,20 +49,67 @@ Node.js 22 이상과 npm을 준비하고 `package.json`이 있는 폴더에서 �
 
 첫 구절 ‘글의 구조를 고려하며’는 [teacher-d3.json](../site/curriculum/teacher-d3.json)의 D3 네 번째 판단 ‘관계의 방향과 범위 판단하기’로 연결된다. 두 번째 구절은 D3의 1번과 3번, 세 번째는 6번과 8번에 연결된다. `#6국02-01`에서 첫 구절을 눌러 해당 판단이 강조되는지 확인한다.
 
+판단 번호가 없는 경우에는 기능 코드 유무에 따라 화면 표시가 달라진다. 현재 623구절을 다음과 같이 대조할 수 있다.
+
+| 기능과 판단 번호 | 화면에서 확인할 예 | 구절 수 | 판단 연결 수 |
+| --- | --- | ---: | ---: |
+| 기능과 번호를 함께 지정 | `6국02-01` 첫 구절에서 D3의 4번으로 이동 | 589 | 966 |
+| 번호 묶음 앞에 `~` 표시 | `6국02-05`의 두 구절에 ‘적용 예’ 표시 | 10 | 15 |
+| 기능을 지정하고 번호는 `0` | `2국06-01` 첫 구절에 ‘관련 기능’과 S4 표시 | 1 | 0 |
+| 기능 없이 번호는 `0` | `2국01-05`의 두 구절에 ‘구절 해석만’ 표시 | 23 | 0 |
+
+### 검토표와 대조하기
+
+두 검토표는 작성 시점의 데이터를 각각 담은 HTML이다. 저장소를 내려받아 `docs/`에서 열면 기준별 도감과 PDF 링크도 따라갈 수 있다. **`npm test`는 두 검토표를 갱신하거나 대조하지 않는다.** 원고를 고친 뒤에는 같은 기준 코드나 예문으로 변경 전후를 비교한다.
+
+- [성취기준별 사고 기능 검토표](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html)에서 구절과 판단 번호, 관찰 예시, 유의점을 살핀다. ‘교체·추가·정리·유지’는 기준마다 중복을 뺀 기능과 판단 조합의 변화다. 같은 번호를 유지하면서 해석만 고친 경우도 ‘유지’로 센다.
+- [갈래별 사고 기능과 성취기준 점검표](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-갈래별-사고기능-점검.html)에서 ‘미지정 구절 포함’을 선택하면 판단 번호를 붙이지 않은 21개 기준의 24구절을 찾을 수 있다. 갈래별 예문과 사고 기능 탭에서 같은 판단을 어떤 질문에 쓰는지도 확인한다.
+
+### 학교급별 수업 예시와 후속 질문 수정하기
+
+학교급 키는 초등학교 `primary`, 중학교 `middle`, 고등학교 `high`다. 첫 화면의 책은 `#home?sample=high`, 기능 해설은 `#G1/voice?school=high`처럼 주소로 선택할 수 있다. 첫 화면 책에 나오는 세 질문은 [intro.js](../site/src/intro.js)의 `samples`에서 따로 편집한다.
+
+- [school-examples.json](../site/curriculum/school-examples.json)에 기능별로 세 학교급의 수업 질문(`question`), 답에서 살필 점(`check`), 교사 사고구술(`voice`), 보조 질문(`hint`)을 함께 둔다. 해당 학교급에 기능을 직접 연결한 기준이 있으면 그중 수업 예시에 맞는 `code`를 넣는다. 직접 연결한 기준이 없는 경우에는 이 필드를 생략하면 ‘교사 응용 예시’로 표시된다.
+- 읽기 예문의 `lessons`에 학교급마다 `question`, `check`, 읽기 방식 `key`, 기준 `code`를 기록한다. 기준은 해당 학교급에 속하고 그 예문의 `[key].standards`에도 있어야 한다. 검사에서는 학교급, 갈래 묶음, 읽기 방식의 60가지 조합에 빠진 예가 없는지 확인한다.
+- 기능별 예시 108개와 읽기 후속 질문 90개의 `question`에는 물음표가 있어야 하며 두 자료를 통틀어 같은 질문을 반복할 수 없다. 학교급별 기능 예시의 `check`, `voice`, `hint`도 각 필드에서 중복을 피하고 `hint`에는 물음표를 넣는다.
+- 예를 들어 `#reading/critical/survey?school=middle`에서 중학교의 질문이 ‘현재 질문과 같은 방식’으로 나타나는지 확인한다. 이 예문의 `lessons.middle`은 `critical`과 `9국02-05`를 가리킨다. 학교급을 바꾸면 해당 발문을 우선 표시하며, 예문마다 다섯 방식의 기본 질문은 계속 볼 수 있다.
+
 ### 기능 해설과 읽기 예문 수정하기
 
 - 기능 해설은 `teacher-abc.json`, `teacher-dhs.json`, `teacher-d3.json`, `teacher-efg.json`에 나뉜다. D3는 단독 파일에 있다. `decisions`를 삽입하거나 재정렬할 때는 기존 번호를 쓰는 **모든 기준의 `judgment-*.txt`와 읽기 예문의 `links`**를 함께 점검한다.
 - [reading-types.json](../site/curriculum/reading-types.json)에 유형 이름과 검색 별칭이 있다. 예문은 [주장·보도](../site/curriculum/reading-media.json), [정보·실용](../site/curriculum/reading-information.json), [문학](../site/curriculum/reading-literature.json), [생활·디지털](../site/curriculum/reading-digital.json) 파일에서 편집한다. 예문 `id`는 영문 소문자만 허용하며 공유 주소에도 쓰인다. `genre`, `title`, `text`, 읽을 때 살필 점인 `focus`를 함께 쓴다. 비교 화면에서 처음 보여 줄 짝은 `reading.js`의 `compare` 함수에서 정한다.
 - 예문 하나에 사실(`literal`), 추론(`inferential`), 감상(`appreciative`), 비판(`critical`), 창의(`creative`) 다섯 항목을 둔다. `evaluative`는 감상·비판·창의를 묶는 상위 분류로만 쓴다. 평가적 이해로 검색했을 때 한 기준에 여러 갈래의 판단이 연결되어도 한 번만 센다.
+- [reading-focus.json](../site/curriculum/reading-focus.json)에서 읽기 방식별로 여섯 가지 사고 초점을 관리한다. `name`은 좁혀 보기 목록에, 물음표로 끝나는 `prompt`는 ‘다른 갈래에서도 묻기’에 표시된다. 초점마다 예문이 두 편 이상 필요하다. 예문을 추가하면 다섯 읽기 방식 각각에서 해당하는 초점 한 곳의 `passages`에 예문 ID를 넣는다. 빌드가 중복과 누락을 검사한다.
+- 질문이나 되묻기에서 도감의 다른 작품을 함께 읽도록 했다면 해당 항목의 `compareWith`에 그 예문의 ID를 넣는다. 이 값은 `reading.js`의 기본 짝보다 우선한다. 예를 들어 수필과 희곡의 감상 항목에는 `"compareWith": "poem"`을 지정해 ‘갈래 비교’를 열 때 시 「골목 어귀」를 먼저 보여 준다.
 - 다섯 항목은 기능명(`name`), 행동(`action`), 질문(`question`), 사고구술(`voice`), 되묻기(`check`)를 각각 갖는다. 각 필드의 값은 150개 질문 전체에서 중복되지 않아야 한다. 질문에는 물음표를 넣는다.
 - `links`에는 기능과 판단 번호(`D1.5`), `standards`에는 기준 코드(`4국02-04`), `refs`에는 문헌 번호(`P02`)를 배열로 담는다. 세 배열 모두 하나 이상의 값이 필요하다. 성취기준 검색의 읽기 유형은 각 질문의 `standards`에서 계산한다.
+- 기능명이나 초점 질문을 바꾸면 [읽기 이해 대조표](../읽기-이해-세부기능-근거와-적용.md)도 함께 갱신한다. 기본 검사는 대조표의 예문 링크와 초점 질문, 각 질문의 판단과 관련 기준에 공통으로 등장하는 기능, 문헌의 관련 기능 또는 공통 근거를 확인한다. 같은 기능 안에서도 판단이 다를 수 있으므로 질문·교사 시범·되묻기가 실제로 같은 판단을 다루는지 원고를 읽어 확인한다.
+
+### 문헌과 연구 대상 확인하기
+
 - [research.json](../site/curriculum/research.json)의 문헌 번호와 HTTPS 주소는 각각 고유해야 한다. 기능 코드(`codes`)는 공백으로 구분하고, 확인 범위(`level`), 연구 방법(`method`), 결과(`result`), 한계(`limit`)를 구분해 기록한다. 외부 주소가 실제로 열리는지는 별도로 확인한다.
+- 문헌의 `schools`에는 연구 대상·교재·지침의 학교급을 확인한 경우에만 해당 키를 배열로 담는다. 해외 학년 표기는 국내 학년 구간과 겹치는 범위로 분류한다. 학교급을 특정하기 어려운 문헌은 분류를 생략하고 전체 목록에서 열람한다.
 
 ### 교육과정 원문과 PDF 쪽수 대조하기
 
 일반적인 해설 수정에는 이 단계가 필요 없다. 빌드는 루트의 `[별책5] 국어과 교육과정.pdf`와 `official.json`의 SHA-256 값을 대조한다. 불일치하면 파일의 판본과 손상 여부를 먼저 확인한다.
 
-원문을 다시 추출해야 할 때는 기존 JSON을 비교용으로 보관한다. Python 3에서 `python -m pip install pypdf`로 추출 도구를 준비한 뒤 아래 명령을 순서대로 실행한다.
+**현재 판본은 파일을 덮어쓰지 않고 대조할 수 있다.** `pypdf` 6.14.2의 기본 추출 결과로는 [extract.py](../site/curriculum/extract.py)의 기준 상자 순서 검사가 실패했다. PyMuPDF 1.28.2로 쪽별 텍스트를 읽고 같은 함수에 전달하면 저장된 원문 전체와 일치한다. Python 3에서 `python -m pip install pypdf pymupdf`로 두 모듈을 준비한다. `extract.py`가 불러오는 `pypdf`도 필요하다.
+
+프로젝트 루트에서 `python -B -X utf8`을 실행하고 아래 코드를 입력한다. 원문 전체가 일치하면 ‘원문 대조 일치’가 출력된다.
+
+```python
+import json, sys, pymupdf
+sys.path.insert(0, 'site/curriculum')
+from extract import PDF, HERE, extract
+doc = pymupdf.open(PDF)
+actual = extract([page.get_text() for page in doc])
+doc.close()
+expected = json.loads((HERE / 'official.json').read_text(encoding='utf-8'))
+print('원문 대조 일치' if actual == expected else '원문 대조 불일치')
+```
+
+기존 JSON을 다시 생성해야 할 때만 비교용 사본을 보관하고 아래 명령을 터미널에서 한 줄씩 실행한다. 추출 검사가 실패하면 해당 단계에서 멈추고 쪽별 줄바꿈과 코드 순서를 확인한다.
 
 ```sh
 python -X utf8 site/curriculum/extract.py
@@ -73,14 +121,16 @@ npm test
 
 ## 검사 범위와 추가 점검
 
-`npm test`는 빌드 후 [teacher.cjs](../site/tests/teacher.cjs)와 [standard-index.cjs](../site/tests/standard-index.cjs)를 실행한다. 원문 일치, 구절과 판단의 연결, 분류별 건수, 코드 변형 및 검색 결과를 확인한다. 예문 수나 문헌 수를 의도적으로 바꾸면 변경 전후 차이를 확인하고 테스트의 기대값과 화면 안내, README를 함께 갱신한다.
+`npm test`는 빌드 후 [teacher.cjs](../site/tests/teacher.cjs)와 [standard-index.cjs](../site/tests/standard-index.cjs)를 실행한다. HTML의 원문과 `official.json`의 일치 여부, 구절과 판단의 연결, 분류별 건수, 코드 변형 및 검색 결과를 확인한다. 예문 수나 문헌 수를 의도적으로 바꾸면 변경 전후 차이를 확인하고 테스트의 기대값과 화면 안내, README를 함께 갱신한다.
+
+검색을 수정했다면 `고1`·`고2`·`고3`이 모두 고등학교 기준 119개를 찾고 `고1 공통`은 29개, `고3 선택`은 90개를 찾는지 확인한다. 고등학교 학년 표기는 학교급을 고르는 약칭이다. `고1 문학`에는 공통 과목의 문학 영역과 선택 과목 ‘문학’이 함께 포함된다.
 
 브라우저 검사는 기존 `index.html`을 열므로 먼저 `npm test`를 실행한다. 기본 브라우저는 Microsoft Edge다.
 
 | 명령 | 준비 및 확인 범위 |
 | --- | --- |
-| `npm run test:browser` | Node.js용 Playwright로 탐색·비교·키보드·모바일 복귀와 해설 437개 화면을 검사한다. |
-| `npm run test:reading` | 같은 환경에서 읽기 세부 기능 150개와 질문 전환, 갈래 비교, 기준과 문헌 연결을 검사한다. |
+| `npm run test:browser` | Node.js용 Playwright로 탐색·비교·키보드·모바일 복귀와 해설 437개 화면, 학교급별 108개 예시의 핵심 판단·사고구술·형성과 적용·성취기준 탭을 검사한다. |
+| `npm run test:reading` | 같은 환경에서 읽기 세부 기능 150개와 학교급별 질문 90개, 질문 전환, 갈래 비교, 9개 화면 폭을 검사한다. 읽기 질문과 세부 판단·성취기준 사이의 양방향 링크 및 문헌 번호별 검색 결과도 대조한다. |
 | `npm run test:standards` | Python용 Playwright와 Edge로 오프라인에서 36칸과 선택 과목 9개, 검색·복귀와 13개 화면 폭을 검사한다. |
 | `npm run release` | `npm test` 후 Python 3으로 ZIP을 다시 만들고 임시 폴더에 풀어 두 파일의 내용이 일치하는지 확인한다. 브라우저 검사는 별도로 실행한다. |
 

@@ -19,7 +19,7 @@ function createFinder(db, { $, esc, svg, icon, right, select, records, mobile, n
       if (value && value !== 'all') p.set(key, value);
     }
     if (skill) p.set('skill', skill);
-    if (list && !scope.area && !scope.grade && !scope.track && !skill) p.set('list','1');
+    if (list && !scope.area && !scope.grade && !scope.track && !scope.kind && !skill) p.set('list','1');
     return '#'+(code || 'standards')+(p.size ? '?'+p : '');
   }
   const link = (scope, text, label='', list=false) =>
@@ -36,17 +36,28 @@ function createFinder(db, { $, esc, svg, icon, right, select, records, mobile, n
       scope = ix.normalizeScope({grade:c.prefix, area:requested.domain});
       term = ''; skill = '';
     }
-    const home = !requested && !params.has('list') && !scope.grade && !scope.track && !scope.area && !skill && !term;
-    const matches = home ? [] : ix.find(scope,term);
+    const home = !requested && !params.has('list') && !scope.grade && !scope.track && !scope.kind && !scope.area && !skill && !term;
+    const {matches,process} = home ? {matches:[]} : ix.search(scope,term);
     const rows = skill ? matches.filter(k=>relatedIds(k).includes(skill)) : matches;
     const selected = requested && rows.includes(requested) ? requested : null;
-    view = {intro:id==='home', home, scope, skill, term, matches, rows, selected, current:selected || rows[0]};
+    view = {intro:id==='home', introSchool:params.get('sample')||'', home, scope, skill, term, process, matches, rows, selected, current:selected || rows[0]};
     return view;
   }
 
   function overview(school) {
     const ranged = atSchool(school), base = ranged.filter(c=>!c.elective);
     const electives = ranged.filter(c=>c.elective), scope = schoolScope(school);
+    const schoolHelp = {
+      primary:'1~2학년, 3~4학년, 5~6학년으로 나누어 기준을 살펴보세요.',
+      middle:'중학교 1~3학년은 한 학년군입니다. 수업할 영역을 골라 보세요.',
+      high:'고등학교는 학년 대신 공통국어 1·2와 선택 과목으로 기준을 찾습니다.'
+    };
+    const teaching = school==='all'?'':`<div class="school-tools">
+      <p>${schoolHelp[school]}</p>
+      <nav aria-label="${schools[school]} 수업 예시">
+        <a href="#reading/literal?school=${school}">읽기 이해 ${right}</a>
+        <a href="#functions?school=${school}">사고 기능 ${right}</a>
+      </nav></div>`;
     const tabs = Object.entries(schools).map(([key,label])=>
       `<a href="${url({scope:schoolScope(key)})}"${key===school?' aria-current="page"':''}>${label} <small>${sum(atSchool(key))}</small></a>`
     ).join('');
@@ -76,7 +87,8 @@ function createFinder(db, { $, esc, svg, icon, right, select, records, mobile, n
     const mobileGroups=base.map(c=>`<section class="tiles">
       <h3>${link({grade:c.prefix},nameOf(c)+'<small>전체 '+total(c)+'개</small>'+right)}</h3>${tiles(c)}
     </section>`).join('');
-    const tracksHtml=electives.length?`<div class="sectitle"><h2>고등학교 선택 과목</h2><p>유형 또는 과목을 선택하세요.</p></div>
+    const kindLink=(kind,count)=>link({school:'high',kind},'전체 '+count+'개 '+right, '고등학교 '+(kind==='common'?'공통':'선택')+' 과목 전체 '+count+'개');
+    const tracksHtml=electives.length?`<div class="sectitle"><h2>고등학교 선택 과목</h2>${kindLink('elective',sum(electives))}</div>
       <div class="trackgrid">${tracks.map(track=>{
         const cs=electives.filter(c=>c.track===track);
         return `<section class="track">
@@ -88,13 +100,16 @@ function createFinder(db, { $, esc, svg, icon, right, select, records, mobile, n
       <nav class="tabs" aria-label="학교급">${tabs}</nav>
       ${link(scope,(school==='all'?'전체':schools[school])+' 목록 '+arrow,'',true)}
     </div>
-    <div class="sectitle"><h2>학년(군)·영역별 찾기</h2><p class="matrix-help">학년군과 영역이 만나는 숫자를 누르면 해당 기준이 열립니다.</p></div>
+    ${teaching}
+    <div class="sectitle">${school==='high'
+      ?'<h2>고등학교 공통 과목</h2>'+kindLink('common',sum(base))
+      :'<h2>학년(군)·영역별 찾기</h2><p class="matrix-help">학년군과 영역이 만나는 숫자를 누르면 해당 기준이 열립니다.</p>'}</div>
     <table aria-label="국어와 공통국어 학년군 및 영역별 성취기준 수">
       <thead><tr><th scope="col">학교급</th><th scope="col">학년(군)·과목</th>${head}<th scope="col">계</th></tr></thead>
       ${matrix}
     </table>
     <div class="mobile">
-      ${base.length>1?'<details><summary>영역별로 여러 학년 보기</summary>'+tiles(null)+'</details>':''}
+      ${base.length>1?'<details><summary>'+(school==='high'?'영역별로 공통국어 1·2 함께 보기':'영역별로 여러 학년 보기')+'</summary>'+tiles(null)+'</details>':''}
       ${mobileGroups}
     </div>
     ${tracksHtml}`;
@@ -108,12 +123,26 @@ function createFinder(db, { $, esc, svg, icon, right, select, records, mobile, n
       .map(id=>[id,filtersById[id].name+(readingFilters[id]?' 예시':'')+' ('+(counts.get(id)||0)+')']);
     const filters = available.length ? select('skill','관련 사고 기능으로 좁히기',available,skill,'사고 기능 전체') : '';
     const label=term && scope.school==='all' && !scope.area ? '검색 결과' : scopeText(scope);
+    let hint='';
+    const areaCount=rows.filter(t=>t.domain==='문학').length;
+    const courseCount=rows.filter(t=>t.grade==='문학').length;
+    if(/문\s*학$/.test(term)&&areaCount&&courseCount&&areaCount+courseCount===rows.length){
+      const school=rows.every(t=>byGrade.get(t.grade).school==='high')?'high':'all';
+      const areaUrl=url({scope:{school,area:'문학'},skill});
+      const courseUrl=url({scope:{grade:byGrade.get('문학').prefix},skill});
+      hint=`${ix.isHighYear(term)?'학년 구분 없이 ':''}두 범위에서 찾았습니다.
+        <a href="${esc(areaUrl)}">문학 영역 ${areaCount}개 ${right}</a>
+        <a href="${esc(courseUrl)}">고등학교 선택 과목 문학 ${courseCount}개 ${right}</a>`;
+    }else if(ix.isHighYear(term)){
+      hint=`고등학교는 학년을 구분하지 않고 과목별로 검색합니다. ${link({school:'high'},'과목 고르기 '+right)}`;
+    }
     let html = `<div class="browse">
       <h2>${label} <span id="total">${rows.length}개</span></h2>
       <div class="actions">${filters}
         <a href="${url({scope:schoolScope(scope.school)})}">${svg('M3 4h18v16H3zM3 10h18M3 15h18M10 4v16')}조건 변경</a>
         <a href="#standards" id="reset">전체 초기화</a>
       </div>
+      ${hint?`<p class="school-hint">${hint}</p>`:''}
     </div>`;
     if (!rows.length) {
       const scoped=scope.school!=='all'||scope.area||skill;
@@ -139,14 +168,14 @@ function createFinder(db, { $, esc, svg, icon, right, select, records, mobile, n
     const {home,scope,term,rows,selected}=view;
     const title=home||!rows.length||(mobile.matches&&!selected)?'h1':'div';
     $('#finder-title').innerHTML=view.intro?intro.title:`<${title}>성취기준 찾기</${title}>`;
-    for(const [id,content] of [['intro-examples',intro.examples],['intro-book',intro.book]]){
+    for(const [id,content] of [['intro-examples',intro.examples],['intro-book',view.intro?intro.bookFor(view.introSchool):'']]){
       const box=$('#'+id);
       box.hidden=!view.intro;
       box.innerHTML=view.intro?content:'';
     }
     const context=scopeText(scope);
     input.value=term;
-    input.placeholder=scope.school==='all'&&!scope.area?'코드, 원문, 학년·영역 검색':'선택한 범위에서 코드·원문 검색';
+    input.placeholder=scope.school==='all'&&!scope.area?'코드, 원문, 학년·과목·영역 검색':'선택한 범위에서 코드·원문 검색';
     input.setAttribute('aria-label',context+'에서 성취기준 검색');
     clear.hidden=!term;
     choices.innerHTML=view.intro?intro.directory:home?overview(scope.school):results();
@@ -179,8 +208,10 @@ function createFinder(db, { $, esc, svg, icon, right, select, records, mobile, n
     }
   };
   return {
-    read, render, meta, input,
-    readingType:()=>readingFilters[view.skill]?view.skill:'',
+    read, render, meta, input, schools,
+    schoolOf:t=>byGrade.get(t.grade).school,
+    findStandards:query=>ix.find({},query),
+    readingType:()=>readingFilters[view.skill]?view.skill:view.process||'',
     listUrl:()=>url({scope:view.scope,skill:view.skill,list:true}),
     detailUrl:code=>url({scope:view.scope,skill:view.skill,code,list:true})
   };

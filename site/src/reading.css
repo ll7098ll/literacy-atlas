@@ -27,9 +27,25 @@
 .genre-filter [aria-current]{color:var(--deep);background:#d9eae5;box-shadow:inset 0 0 0 1px #9fc7bd}
 .reading-fold summary{width:fit-content;cursor:pointer;color:var(--accent);font-size:.88rem;font-weight:650;padding:7px 0}
 .reading-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.reading-heading h3{font-size:.95rem}
+#reading-focus{flex:1;max-width:19rem;min-height:38px;font-weight:650;font-size:.87rem;color:var(--deep);text-overflow:ellipsis}
+#catalog .reading-heading{margin:4px 0 9px;flex-wrap:nowrap}
+#catalog .reading-heading .flat{flex:none}
 .reading-heading .flat,.index-title .flat{font-size:.85rem;min-height:40px}
 .reading-list{border-top:1px solid #b9cfca}
+.reading-list h3{background:#e7efec;padding:8px;color:var(--deep);font-size:.85rem}
+#catalog .lesson-schools{margin:4px 0}
+.reading-lesson{margin:24px 0 26px}
+.reading-lesson h2{font-size:1.1rem;margin-bottom:8px}
+.lesson-card{padding:12px 0;border-bottom:1px solid var(--line)}
+.lesson-card>div{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.lesson-card h3{color:var(--deep)}
+.lesson-card>div span,.lesson-card .flat{font-size:.87rem;line-height:1.55;color:var(--accent)}
+.lesson-card>div span{font-weight:600}
+.lesson-card p{margin:6px 0;line-height:1.72}
+.lesson-card p+p{font-size:.945rem}
+.lesson-card p b{color:#865420;margin-right:6px}
+.reading-lesson .fine{margin-top:10px}
+.genre-pair h4{margin:14px 0 4px;color:var(--deep);font-size:.94rem}
 .reading-list a,.reading-questions a,.reading-examples a{
   display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);
   padding:12px 8px;line-height:1.55;
@@ -51,6 +67,7 @@
 .genre-tools label{color:var(--muted);font-size:.9rem;font-weight:650}
 .genre-tools select{display:block;margin-top:5px;color:var(--ink);font-weight:500;text-overflow:ellipsis}
 .genre-pair .flat{margin-top:10px}
+.genre-pair small{color:var(--accent);font-weight:650}
 .genre-pair blockquote{color:var(--copy);line-height:1.8}
 .genre-pair .passage{padding:16px;margin:18px 0}
 .reading-page h1{margin:9px 0 13px;font-size:clamp(1.5rem,2vw,2.15rem);letter-spacing:-.052em}
@@ -160,9 +177,10 @@
   .reading-menu b{font-size:.81rem}
   .passage table{font-size:.78rem}
   .passage th,.passage td{padding:4px 2px}
-  .reading-heading h3,.reading-heading .flat{font-size:.8rem}
+  .reading-heading .flat,#reading-focus{font-size:.77rem}
+  #reading-focus{padding-inline:5px}
 }
 @media print{
   .reading-menu,.reading-heading>span,#compare-genre{display:none}
-  .demonstration,.passage,.reading-questions{break-inside:avoid}
+  .demonstration,.passage,.reading-questions,.lesson-card{break-inside:avoid}
 }
