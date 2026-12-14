@@ -1,0 +1,13 @@
+{
+  "name": "literacy-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "build": "node site/build.mjs",
+    "start": "node site/serve.mjs",
+    "test": "node site/tests/search.cjs && node site/build.mjs && node site/tests/links.cjs",
+    "test:browser": "node site/tests/render.cjs && node site/tests/product.cjs && node site/tests/map.cjs && node site/tests/goals.cjs && node site/tests/curriculum.cjs && node site/tests/thinking.cjs",
+    "build:guide": "node site/curriculum/print.cjs"
+  }
+}

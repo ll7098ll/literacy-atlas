@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="학생의 말과 성취기준으로 국어 수업 자료를 찾고 읽기, 쓰기, 사고 기능을 연결하는 교사용 문해력 도감">
+<title>문해력 도감 · 국어 수업 자료</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232451d6' d='M1 5Q10 3 15 8V30Q8 25 1 26M31 5Q22 3 17 8V30Q24 25 31 26'/%3E%3Cpath fill='%23ffcf33' d='M22 2H28V15L25 12L22 15Z'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<a class="skip" href="#atlasMap">본문으로 건너뛰기</a>
+<div id="app">
+<header>
+  <a class="brand" href="#" data-action="home" aria-label="문해력 도감 홈">
+    <svg width="43" height="42" viewBox="0 0 48 44" fill="none" aria-hidden="true">
+      <path d="M2 8Q14 5 23 12V40Q14 34 2 36ZM46 8Q34 5 25 12V40Q34 34 46 36Z" fill="#224ac1" stroke="#224ac1" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M4 5Q14 3 23 10V37Q14 30 4 32ZM44 5Q34 3 25 10V37Q34 30 44 32Z" fill="#3768f0"/>
+      <path d="M8 13Q13 13 18 16M8 19Q13 19 16 21" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M32 5Q36 3 41 4V22L36.5 18L32 22Z" fill="#ffcf3d"/>
+    </svg>문해력 도감
+  </a>
+  <div class="mode-tabs" role="navigation" aria-label="도감 보기">
+    <button data-action="map"><i data-icon="map"></i>성장 지도</button>
+    <button data-action="catalog"><i data-icon="grid"></i>자료 찾기</button>
+    <button data-action="curriculum" aria-haspopup="dialog"><i data-icon="k"></i>교육과정</button>
+  </div>
+  <form id="search" role="search">
+    <button type="submit" aria-label="검색" data-icon="search"></button>
+    <input type="text" id="query" inputmode="search" autocomplete="off" spellcheck="false" placeholder="학생이 한 말, 성취기준, 수업 자료 검색" aria-label="통합 검색" maxlength="150">
+    <button hidden type="button" data-action="clear" aria-label="검색어 지우기" data-icon="x"></button>
+    <kbd>Ctrl K</kbd>
+  </form>
+  <nav aria-label="나의 자료">
+    <button data-action="library" aria-label="자료 서가" title="자료 서가"><i data-icon="library"></i><span>자료 서가</span></button>
+    <button data-action="saved" aria-label="책갈피" title="책갈피"><i data-icon="bookmark"></i><span>책갈피</span><b id="savedCount">0</b></button>
+    <button data-action="help" aria-label="도감 사용법" title="도감 사용법" data-icon="help"></button>
+  </nav>
+</header>
+<div id="atlasMap" tabindex="-1" role="main" aria-label="문해력 성장 지도" hidden></div>
+<div id="suggest"></div>
+<main>
+  <aside id="sidebar" aria-label="자료 찾기 조건"></aside>
+  <section id="catalog" aria-label="검색 결과">
+    <div id="toolbar"></div>
+    <div id="results" tabindex="-1"></div>
+  </section>
+  <article id="detail" tabindex="-1" aria-label="자료 상세"></article>
+</main>
+</div>
+<dialog id="popup" aria-labelledby="popTitle"></dialog>
+<dialog id="drawer" aria-label="자료 찾기 조건"></dialog>
+<div id="toast" role="status"></div>
+<div id="announcer" class="sr" aria-live="polite"></div>
+<noscript>문해력 도감을 탐색하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

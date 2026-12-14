@@ -1,0 +1,122 @@
+.gg-graph {
+  --gg-blue: #255bdb;
+  --gg-navy: #182941;
+  --gg-border: #d9e3f2;
+  margin-block: 18px 16px;
+  color: var(--gg-navy);
+  line-height: 1.5;
+  font-weight: 500;
+  text-align: left;
+}
+.gg-heading, .gg-more summary, .gg-revisit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.gg-heading {justify-content: space-between; margin-bottom: 10px}
+.gg-heading strong {font-size: 15px; font-weight: 750}
+.gg-heading span, .gg-hint {color: #5c6d86; font-size: 12px}
+.gg-path {display: flex; flex-direction: column-reverse}
+.gg-row {display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px}
+.gg-graph .gg-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 45px;
+  border: 1px solid var(--gg-border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  color: var(--gg-navy);
+  background: white;
+  font-size: 13.5px;
+  font-weight: 600;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.gg-graph .gg-target {background: #edf4ff; border-color: #b4cdfb}
+.gg-node b {
+  color: var(--gg-blue);
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+.gg-node svg, .gg-more svg {color: #7188ad; margin-left: auto}
+.gg-cell {position:relative}
+.gg-cell .gg-node {height:100%;padding-bottom:29px}
+.gg-cell .th-code {position:absolute;left:43px;bottom:2px;padding:5px 0;letter-spacing:0}
+.gg-row:has(.gg-cell + .gg-cell) .gg-node {
+  display: block;
+  padding: 9px 9px 29px;
+  font-size:13px;
+}
+.gg-row:has(.gg-cell + .gg-cell) .th-code {left:10px}
+.gg-row:has(.gg-cell + .gg-cell) b {display: block; margin-bottom: 3px}
+.gg-row:has(.gg-cell + .gg-cell) .gg-node svg {position: absolute; top: 11px; right: 10px}
+.gg-graph .gg-node:hover, .gg-graph .gg-node:focus-visible {
+  border-color: var(--gg-blue);
+  color: var(--gg-blue);
+  background: #f4f8ff;
+}
+.gg-join {
+  position: relative;
+  color: var(--gg-blue);
+  height: 36px;
+}
+.gg-join svg {position: absolute; inset: 0; width: 100%; height: 100%}
+.gg-join path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.gg-next {color: #0a746f}
+.gg-next path {stroke-dasharray: 4 3}
+.gg-join i {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top: 0;
+  border-bottom: 7px solid currentColor;
+}
+.gg-join span {
+  position: absolute;
+  left: calc(50% + 9px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 0 3px;
+  background: white;
+  font-weight: 650;
+  font-size: 11.5px;
+}
+.gg-fork span, .gg-merge span {left: 50%; transform: translate(-50%, -50%); line-height: 1.2}
+.gg-fork span {top: 25%}
+.gg-merge span {top: 75%}
+.gg-separate {display: grid; gap: 7px}
+.gg-path + .gg-separate {margin-top: 12px}
+.gg-revisit {margin-top: 10px; color: #875319; font-size: 12px; font-weight: 600}
+.gg-graph .gg-more {margin-top: 12px; border-top: 1px solid var(--gg-border)}
+.gg-graph .gg-more summary {padding: 12px 2px; font-size: 13.5px; font-weight: 650}
+.gg-more summary b {font-size: 12px; color: var(--gg-blue)}
+.gg-graph .gg-cross {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+  padding: 9px 7px;
+  border-top: 1px solid #eef2f8;
+  font-weight: 500;
+  font-size: 13px;
+}
+.gg-cross small {display: block; color: #5c6d86; font-size: 12px; margin-bottom: 2px}
+.gg-cross b {font-size: 12px; color: var(--gg-blue); margin-right: 7px}
+.gg-cross:hover {background: #f5f8ff}
+.gg-graph a:focus-visible,.gg-graph button:focus-visible {outline-offset: 0}

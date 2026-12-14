@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문해력 도감 · 국어 수업 자료 찾기</title>
+<style>
+:root{--navy:#152746;--blue:#2147d6;--gray:#5a6579;--rule:#dce0e7;--ink:#182841;--mute:#f2f5f9;--paper:#f9f8f3;--lemon:#ffdf4f}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);background:#fff;font:15px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.032em;word-break:keep-all;overflow-wrap:anywhere}
+button,a,input,select{font:inherit;letter-spacing:inherit;color:inherit}
+button,a,summary{cursor:pointer}button{padding:0;background:transparent;border:none;text-align:left}a{text-underline-offset:4px}
+button:hover,a:hover{color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #cf530f;outline-offset:-2px}
+h1,h2,h3,h4,p{margin:0}svg{display:block;flex-shrink:0}button svg,a svg{pointer-events:none}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1800px;margin:auto}
+header{display:grid;grid-template-columns:minmax(196px,18%) minmax(320px,1fr) auto;align-items:center;gap:24px;padding:20px 2.2%;border-bottom:2px solid var(--navy)}
+#brand{display:inline-flex;align-items:center;gap:11px;font-size:25px;letter-spacing:-.08em;font-weight:900;line-height:1}
+#brand svg{width:43px}
+#search{display:flex;align-items:center;border:1.6px solid var(--navy);border-radius:9px;gap:12px;padding:0 13px;max-width:765px;background:#fff}
+#search:focus-within{box-shadow:0 0 0 3px #cedaff}
+#q{width:100%;min-width:0;padding:11px 0;background:transparent;border:none;outline:none;font-size:16px}
+#q::placeholder{color:#637187}
+.key{font-size:12px;border-radius:4px;padding:0 6px;border:1px solid var(--rule);background:var(--mute);color:var(--gray);white-space:nowrap}
+.headerlinks,.smallrow,.btn,.segment,.tag,.type,.pick,.footer{display:flex;align-items:center;gap:7px}
+.headerlinks{gap:20px;font-weight:650;font-size:14px}.headerlinks button{display:flex;align-items:center;gap:7px;min-height:42px}
+.headerlinks button[aria-pressed=true]{color:var(--blue)}
+#picks{padding:11px 2.2%;background:#f6f7fb;display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--rule);font-size:14px}
+#picks strong{color:var(--blue);padding-right:7px;font-weight:750}#picks button{display:flex;align-items:center;gap:6px}#picks button:hover{text-decoration:underline}
+#picks button::before{content:"↗";color:var(--blue);font-size:15px;font-weight:bold}
+main{display:grid;grid-template-columns:clamp(192px,17%,264px) minmax(358px,37%) minmax(0,1fr);min-height:0;flex:1}
+aside,#items,#peek{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cbd3e1 transparent;overscroll-behavior:contain}
+aside{border-right:1px solid var(--rule);padding:24px clamp(12px,1.4vw,25px)}
+.muted,small,.meta{font-size:13px;color:var(--gray);font-weight:500}
+h3{font-size:17px;font-weight:780;letter-spacing:-.05em}
+h4{font-size:14px;font-weight:700}
+.asidehead{justify-content:space-between;margin-bottom:17px}
+#reset{font-size:13px;color:var(--gray);text-decoration:underline;text-underline-offset:4px}
+.facet{display:flex;flex-direction:column;gap:2px}
+.facet button,.tally{display:flex;min-height:36px;align-items:center;width:100%;text-align:left;padding:6px 10px;border-radius:5px;font-weight:500;font-size:14px;gap:8px}
+.facet .num,.tally .num{margin-left:auto;font-size:13px;color:var(--gray);font-variant-numeric:tabular-nums}
+.facet button:hover,.tally:hover{background:#f5f7fc}
+.facet button[aria-pressed=true],.tally[aria-pressed=true]{color:#193fc4;background:#e8eeff;font-weight:750}
+.facet button[aria-pressed=true] .num,.tally[aria-pressed=true] .num{color:var(--blue)}
+aside hr{border:0;border-top:1px solid var(--rule);margin:17px 0}
+aside h4{margin:0 0 8px 8px}
+aside select{border:1px solid #c4ccda;border-radius:5px;width:100%;font-size:14px;background:#fff;min-height:38px;padding:6px}
+#helper{font-size:12px;color:var(--gray);line-height:1.65;margin:17px 6px}
+#column{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--rule)}
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:76px;padding:15px 24px;border-bottom:1px solid var(--rule)}
+.listhead h1{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:21px;letter-spacing:-.055em}
+.listhead strong{font-size:17px;color:var(--blue);font-weight:740}
+#order{font-size:13px;font-weight:550;border:0;background:#fff;padding:7px 0}
+#items{flex:1}
+.item{display:grid;grid-template-columns:55px minmax(0,1fr) 17px;gap:15px;align-items:center;padding:18px 20px 18px 24px;position:relative;border-bottom:1px solid #e8ebf0;width:100%}
+.item .mark{width:53px;height:53px}
+.item b{font-size:16.5px;line-height:1.48;letter-spacing:-.05em;display:block;font-weight:700}
+.item .meta{margin-top:5px;display:block;line-height:1.55;font-size:12.5px;letter-spacing:-.012em}
+.item[aria-current=true]{background:#fff5b8;box-shadow:inset 4px 0 0 var(--navy)}
+.item:hover{background:#f2f5fe;color:var(--navy)}
+.item .arrow{color:#8994a7}.item[aria-current=true] .arrow{color:var(--navy)}
+.item .shape{display:grid;align-items:center;justify-items:center;gap:2px;width:50px;height:54px;border:2px solid var(--navy);border-radius:4px;box-shadow:3px 3px var(--navy);font-weight:800;color:var(--navy);font-size:16px;line-height:1.1;background:var(--lemon)}
+.item .shape small{font-size:11px;line-height:1.2;color:var(--navy)}
+.item .shape.r{background:#a6e8cf}.item .shape.s{background:#bedbff}.item .shape.w{background:#ffc4b6}
+#peek{padding:25px clamp(22px,2.6vw,53px) 46px;background:var(--paper)}
+#peek .crumb{display:flex;align-items:center;justify-content:space-between;color:var(--blue);font-size:13px;font-weight:750;gap:10px;margin-bottom:9px}
+#peek h2{font-size:clamp(23px,2.05vw,34px);font-weight:800;line-height:1.36;letter-spacing:-.065em}
+#peek .summary{margin-top:9px;color:#46556e;font-size:14px}
+#peek h3{margin:20px 0 9px}
+#peek h4{font-size:15px;margin:16px 0 5px}
+#peek p{line-height:1.73;white-space:pre-line}
+#peek .serif,.pool p{font-family:"MaruBuri","MaruBuri Regular","Noto Serif KR","Batang",serif}
+#peek .serif{font-size:18px;line-height:1.85}
+#peek a:hover{text-decoration:underline}
+#peek .source{font-size:13px;color:var(--gray);line-height:1.7;margin-top:18px;display:block}
+#peek .paper{padding:20px 22px;background:white;border:1px solid #d6d7d7;border-radius:3px;margin:14px 0 16px;box-shadow:0 3px 0 #e0ded7}
+.chosen{display:flex;align-items:center;gap:12px;margin:20px 0 10px;border-top:1.5px solid var(--navy);padding-top:13px;font-size:14px;font-weight:680}
+.chosen button{margin-left:auto;text-decoration:underline;text-underline-offset:4px;color:var(--blue);font-size:13px}
+.chosen b{font-size:17px}
+.chosen em{font-style:normal;background:var(--navy);color:#fff;font-size:11px;letter-spacing:.01em;padding:3px 7px;border-radius:2px}
+.pool{position:relative;overflow:hidden;border:1.5px solid #162f64;background:#bfeaff;border-radius:4px;margin:11px 0 13px;min-height:186px;padding:18px 21px 21px;isolation:isolate}
+.pool h4{margin:0 0 9px!important;font-size:clamp(18px,1.65vw,27px)!important;color:#122e68;font-weight:900;letter-spacing:-.07em;line-height:1.3}
+.pool .sign{width:70%;position:relative;z-index:1}
+.pool p{font-size:15px;font-weight:600;letter-spacing:-.045em;color:#122a53}
+.pool svg{width:36%;max-width:215px;height:auto;position:absolute;right:-2%;bottom:0;z-index:0}
+.pool mark{color:inherit;background:linear-gradient(0deg,#ffeb61 40%,transparent 40%);font-weight:800}
+.pool .ripples{position:absolute;bottom:-3px;left:0;width:100%;height:13px;z-index:2;background:radial-gradient(13px 9px at 12px 10px,#2b6adb 84%,transparent 90%) repeat-x;background-size:24px 14px}
+.island{line-height:1.7;padding:10px 0;border-bottom:1px dotted #bec1c3}
+.island small{display:block;margin-bottom:3px;font-size:13px;color:var(--blue);font-weight:700}
+#peek .example{padding:0 0 0 14px;border-left:3px solid var(--blue);margin:16px 0 19px}
+.example small{display:block;font-size:12px;color:var(--blue);font-weight:720}
+.example b{display:block;font-size:17px;margin:5px 0}
+#peek .example p{margin-top:4px;font-size:14px}
+#peek .act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:13px 0}
+#peek .btn{min-height:40px;border:1px solid #abb6ca;border-radius:6px;padding:9px 13px;font-size:14px;text-decoration:none;font-weight:650;background:#fff;justify-content:center;line-height:1.5}
+#peek .btn.primary{background:var(--blue);color:white;border-color:var(--blue)}
+#peek .btn:hover{box-shadow:0 0 0 2px #a1b7ff;text-decoration:none}
+#peek .br{border-top:1px solid #c8cace;margin:18px 0}
+#peek .jump{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 0;border-bottom:1px solid #dadddf;font-weight:640;font-size:15px}
+.jump small{display:block;font-size:12px;margin-bottom:2px}
+.jump .mark{width:36px;height:36px;margin-right:5px}
+.jump span:first-of-type{flex:1}
+#peek details{border-bottom:1px solid #dadddf;padding:11px 0}
+#peek details p{margin:6px 0 10px;font-size:14px}
+#peek summary{font-size:15px;font-weight:700}
+#peek .minirow{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
+.minirow button{text-decoration:underline;color:var(--blue);font-size:14px;text-underline-offset:4px;min-height:32px}
+.pin{border:1px solid #c1c6ce;padding:7px 10px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink);font-size:13px;font-weight:550;background:#fff}
+.pin[aria-pressed=true]{background:var(--lemon);border-color:var(--navy)}
+#clearPin{margin:12px 0}
+#showfilter,#backlist,#cancel{display:none}
+#prev{color:var(--blue);font-weight:650;font-size:14px;text-decoration:underline;margin-bottom:16px;text-underline-offset:4px}
+#terms{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px}
+#terms button{border-bottom:1px solid var(--blue);color:var(--blue);font-size:13px;margin:10px 5px 6px}
+#nothing{padding:33px 24px;line-height:1.8}
+#nothing p{margin-top:8px}
+#nothing button{display:block;color:var(--blue);text-decoration:underline;margin-top:12px}
+.wall main{grid-template-columns:clamp(190px,17%,264px) 1fr}
+.wall #peek{display:none}
+.wall #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));align-content:start}
+.wall .item{display:flex;flex-direction:column;gap:8px;text-align:center;border-right:1px solid var(--rule);align-items:center;justify-content:flex-start;padding:23px 9px}
+.wall .item b{font-size:15px;max-width:165px}.wall .item .mark{width:72px;height:72px}
+.wall .arrow{display:none}
+.pathway{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:10px 0 15px}
+.pathway button{padding:9px 0;border-top:2px solid #8b9aba;position:relative;font-weight:700;min-height:65px;font-size:14px;display:flex;align-items:flex-start;flex-direction:column}
+.pathway button:not(:last-child):after{content:'→';position:absolute;top:6px;right:1px;color:#657c9e}
+.pathway button small{display:block;margin-bottom:4px;font-size:12px;color:var(--blue)}
+.pathway button[aria-current=true]{border-color:var(--blue);cursor:default}
+.pathway button[aria-current=true] b{background:linear-gradient(0deg,#ffe96e 40%,transparent 40%)}
+.pathway button:hover b{text-decoration:underline}
+@media(max-width:1100px){
+ header{padding:14px 18px;gap:13px;grid-template-columns:180px minmax(200px,1fr) auto}
+ .headerlinks{gap:12px;font-size:13px}#picks{gap:16px}#brand{font-size:22px}
+ #peek{padding:20px}#peek .pool p{font-size:14px}.item{gap:11px;padding:16px}
+ main{grid-template-columns:184px minmax(316px,35%) minmax(0,1fr)}
+ .listhead{padding:15px}.item b{font-size:15.5px}.item .meta{font-size:12px}
+}
+@media(max-width:950px){
+ main,.wall main{grid-template-columns:minmax(0,1fr)}
+ aside{display:none}
+ .filtering aside{display:block;position:fixed;inset:0;z-index:8;padding:25px 6%;background:#fff}
+ #showfilter,#cancel{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-weight:700}
+ #cancel{position:sticky;bottom:0;background:var(--blue);color:#fff;width:100%;padding:12px;justify-content:center;border-radius:5px}
+ #backlist{display:block;font-weight:700;margin-bottom:13px}
+ #peek{display:none}
+ .narrow #column{display:none}.narrow #peek{display:block}
+ .narrow #picks,.narrow #search{display:none}
+ .narrow header{grid-template-columns:1fr auto}
+ #picks{padding:10px 16px;gap:8px 15px;overflow-x:auto;flex-wrap:nowrap;font-size:13px}
+ #picks>*{white-space:nowrap}#picks strong{display:none}
+ .item{padding:14px 24px}.item b{font-size:17px}
+ .listhead{min-height:61px;padding:10px 18px}.listhead h1{font-size:18px}.listhead strong{font-size:15px}
+ .listhead>div{display:flex;gap:20px;align-items:center}
+ #peek{padding:18px 6% 40px}
+ #peek .pool p{font-size:16px}
+ #peek .btn{min-height:44px}
+}
+@media(max-width:730px){
+ header{grid-template-columns:1fr auto;padding:13px 16px;gap:9px 6px}#brand{font-size:21px;gap:6px}#brand svg{width:34px}
+ #search{grid-column:1/-1;grid-row:2;padding:0 10px;gap:7px}
+ #q{font-size:15px;padding:10px 0}.key{display:none}
+ .headerlinks{font-size:13px;gap:12px}.headerlinks button{min-height:37px;gap:3px}
+ .wall #items{grid-template-columns:repeat(auto-fit,minmax(143px,1fr))}
+ #peek{padding:18px 18px 36px}.item{padding:13px 15px;gap:10px;grid-template-columns:47px 1fr 16px}.item .mark{width:45px;height:45px}
+ .item .shape{width:41px;height:46px}.item b{font-size:16px}
+ #peek .pool p{font-size:14px}.pool{padding:14px 13px 15px}.pool .sign{width:77%}.pool svg{right:-6%;width:32%}
+ #peek h2{font-size:23px}.chosen{gap:8px}.chosen b{font-size:15px}.chosen em{font-size:11px}
+ #peek .btn{padding:8px 10px}.listhead>div{gap:8px}#order{max-width:82px}
+}
+@media(max-width:390px){#brand{font-size:18px}.headerlinks{font-size:12px;gap:9px}.headerlinks svg{display:none}#order{max-width:73px}.listhead{padding:10px 12px}.listhead h1{font-size:16px}.listhead strong{font-size:13px}#showfilter{font-size:13px}.pool .sign{width:100%}.pool h4{padding-right:45px}.pool svg{display:block;width:49px;right:0;top:0}.pool p{padding-top:6px}#peek .btn{font-size:13px}}
+</style></head>
+<body>
+<div id="app">
+<header>
+<button id="brand" aria-label="문해력 도감 첫 화면">
+<svg viewBox="0 0 50 43" aria-hidden="true"><path d="M2 4Q12 1 23 7V38Q14 32 2 35Z" fill="#2147d6"/><path d="M26 7Q37 1 48 4V35Q35 32 26 38Z" fill="#2147d6"/><path d="M8 11L17 13M8 17L17 19M8 23L17 25" stroke="white" stroke-width="2.6"/><path d="M31 4L40 2V19L35 15L31 19Z" fill="#ffdb37"/></svg>문해력 도감</button>
+<label id="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="M15 15L22 22"/></svg><input id="q" type="search" aria-label="모든 자료 검색" placeholder="학생이 한 말, 성취기준, 수업 자료 검색" autocomplete="off"><span class="key">Ctrl K</span></label>
+<div class="headerlinks"><button id="wall" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M2 2H8V8H2ZM12 2H18V8H12ZM2 12H8V18H2ZM12 12H18V18H12Z"/></svg><span>그림 색인</span></button><button id="saved" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M4 2H16V18L10 14L4 18Z"/></svg>책갈피 <span id="amount">0</span></button></div>
+</header>
+<div id="picks"><strong>이렇게 찾아보세요</strong><button>강습반도 후문</button><button>4국04-04</button><button>요약</button><button>기사 30분</button><button>꽃이 꼬치</button></div>
+<main>
+<aside id="facets" aria-label="검색 조건">
+<div class="smallrow asidehead"><h3>찾기 조건</h3><button id="reset">초기화</button></div>
+<div id="types" class="facet"></div>
+<hr>
+<h4><label for="grade">학년군 · 과목</label></h4>
+<select id="grade"></select>
+<hr>
+<h4>국어과 영역</h4>
+<div id="domains" class="facet"></div>
+<div id="helper">2022 개정 국어과 기준 중 95개를 선별했습니다. 제목은 탐색용으로 줄였습니다.</div>
+<button id="cancel">결과 보기</button>
+</aside>
+<section id="column" aria-label="검색 결과">
+<div class="listhead"><h1 id="typeName" aria-live="polite"></h1><div><button id="showfilter">필터</button><select id="order" aria-label="정렬 기준"><option value="best">추천순</option><option value="code">코드순</option><option value="name">가나다순</option></select></div></div>
+<div id="terms"></div>
+<div id="items"></div>
+</section>
+<section id="peek" aria-label="선택한 자료 미리보기" tabindex="-1"></section>
+</main></div>
+<script type="application/json" id="dataset"><!--DATA--></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),D=JSON.parse($('dataset').textContent);
+const h=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const norm=x=>String(x??'').normalize('NFC').toLowerCase().replace(/[^a-z0-9가-힣ㄱ-ㅎ]/g,'');
+const one=x=>[...new Set(x)];
+const kinds={all:'모든 자료',k:'성취기준',s:'사고 기능',r:'읽기 사례',w:'쓰기 과제',l:'통합 수업'};
+const level={'2국':'초등 1~2학년','4국':'초등 3~4학년','6국':'초등 5~6학년','9국':'중학교','10공국1':'공통국어 1','10공국2':'공통국어 2','12독작':'독서와 작문'};
+const group=code=>Object.keys(level).find(p=>code.startsWith(p));
+const domains=['듣기·말하기','읽기','쓰기','문법','문학','매체','독서와 작문'];
+const priority=['4국04-04','4국02-02','6국02-01','4국01-01','6국06-02','2국04-02','6국03-05','9국03-08','6국05-03'];
+const alias={
+ 'rJ09':'강습반도 후문 어린이 수영장 안내문 공지 예외 조건 지시어 다만 접속어 보호자',
+ 'sC4':'다 취소 전부 취소 조건 예외 공지 다만', 'sB3':'꽃이 꼬치 받아쓰기 소리대로 받침',
+ 'lL1':'꽃이 꼬치 받아쓰기 틀려요','sD3':'요약 간추리기 중심 문장 요지 중심생각 독해',
+ 'k4국01-01':'요약 말하기','k4국02-02':'요약 중심문장','k6국02-01':'요약','k9국02-02':'요약',
+ 'sF2':'뉴스 기사 두 편 조사 하나 근거','lL3':'두 기사 같은 자료 보도 제목 잔반 급식',
+ 'sD2':'추론 읽기이해 독해','sE4':'퇴고 고쳐쓰기','lL4':'비가 오면 전부 취소 공연 비교',
+ 'rJ15':'기사 뉴스 신뢰성','wJ09':'수영장 보호자 문자 공지 안내문 쓰기'
+};
+const R=new Map(), A=[];
+function add(kind,id,title,meta,raw,standards,terms=[],more=''){
+ const key=kind+id;
+ const obj={kind,id,key,title,meta,raw,standards,visible:norm([id,title,meta,...terms,alias[key]].join(' ')),body:norm(more)};
+ R.set(key,obj);A.push(obj);
+}
+for(const s of D.standards)add('k',s.code,s.title,[s.code,level[group(s.code)],s.domain].join('　·　'),s,[s.code],s.aliases,[s.summary,s.prompt].join(' '));
+for(const a of D.skills)add('s',a.id,a.title,a.id+'　·　'+a.concepts,a,one([...a.links_to_korean,...a.additional_standards]),[a.student_response,a.observable],Object.values(a).join(' '));
+for(const j of D.read)add('r',j.id,j.text_title,j.id+'　·　'+j.title+'　·　읽기',j,j.standards,[j.genre,j.student_response,j.organization],j.text+j.purpose+j.feedback+j.reading_route.map(s=>s.task).join(' '));
+for(const w of D.write)add('w',w.genre_case,w.name,w.genre_case+'　·　쓰기 6단계',w,w.standards,[w.draft,w.purpose],w.revision+w.stages.map(s=>s.title+s.question+s.observed_difficulty).join(' '));
+for(const l of D.lessons)add('l',l.id,l.title,l.id+'　·　'+l.length+'분　·　통합 수업',l,one(l.goals.flatMap(g=>R.get('s'+g.slice(0,2)).standards)),[l.goal],l.prep+l.questions.join(' ')+l.blocks.map(b=>b.text).join(' '));
+const saved=new Set();
+try{for(const k of JSON.parse(localStorage.getItem('kr-atlas-ux-favs')||'[]'))if(R.has(k))saved.add(k)}catch{}
+const start=()=>({q:'',fixed:false,type:'k',domain:'',grade:'',order:'best',book:false,wall:false,pick:'k4국04-04',stack:[],detail:false});
+let st=start(),list=[],wasFilter=null;
+const narrow=()=>window.matchMedia('(max-width:950px)').matches;
+const orderScore=item=>{const i=priority.indexOf(item.id);return i<0?0:40-i};
+function score(x){
+ const raw=st.q.trim(),text=norm(raw);
+ if(!text)return orderScore(x);
+ if(text===norm(x.id))return 20000;
+ if(x.standards.some(s=>norm(s)===text))return x.kind==='l'?650:x.kind==='s'?950:1200;
+ const tokens=raw.toLowerCase().replace(/(\d+)\s+분/g,'$1분').split(/\s+/).map(norm).filter(Boolean);
+ if(!tokens.length)return -1;
+ let result=0;
+ if(norm(x.title).includes(text))result+=350;
+ if(x.visible.includes(text))result+=75;
+ if(x.kind==='k'&&norm(x.id).startsWith(text))result+=400;
+ for(const t of tokens){
+  if(norm(x.title).includes(t))result+=70;
+  else if(x.visible.includes(t))result+=35;
+  else if(x.body.includes(t))result+=10;
+  else if(t.length>=3&&/[이가은는을를도에]$/.test(t)&&(x.visible+x.body).includes(t.slice(0,-1)))result+=4;
+  else if(x.visible.includes(text)||x.body.includes(text))result+=3;
+  else return -1
+ }
+ if(x.kind==='k'&&['요약','간추리기'].includes(text))result+=180;
+ if(x.kind==='r'&&norm(x.raw.student_response).includes(text))result+=150;
+ if(x.key==='rJ09'&&text.includes('강습반')&&text.includes('후문'))result+=200;
+ if(x.key==='sB3'&&text.includes('꼬치'))result+=200;
+ return result+orderScore(x)/10
+}
+const side=(data,key,filter)=>Object.keys(data).map(v=>'<button type="button" data-'+key+'="'+h(v)+'" aria-pressed="'+(st[key]===v)+'">'+h(data[v])+'<span class="num">'+filter(v)+'</span></button>').join('');
+const match=(x,dom=st.domain)=>!st.grade&&!dom||x.standards.some(k=>(!st.grade||group(k)===st.grade)&&(!dom||R.get('k'+k).raw.domain===dom));
+const arrow='<svg class="arrow" width="15" height="18" viewBox="0 0 15 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 3L10 9L4 15"/></svg>';
+const flag='<svg aria-hidden="true" width="15" height="16" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 2H15V18L9 14L3 18Z"/></svg>';
+const icon=x=>x.kind==='k'?x.raw.mark:'<span aria-hidden="true" class="shape '+x.kind+'"><small>'+({r:'읽기',w:'쓰기',s:'기능',l:'수업'})[x.kind]+'</small>'+x.id+'</span>';
+function drawList(keep=false){
+ const old=keep?$('items').scrollTop:0;
+ const found=A.filter(x=>!st.book||saved.has(x.key)).map(x=>({x,n:score(x)})).filter(z=>z.n>=0);
+ const ofKind=(x,t)=>t==='all'||x.kind===t;
+ const raw=found.filter(e=>ofKind(e.x,st.type));
+ list=raw.filter(e=>match(e.x)).sort((a,b)=>st.order==='name'?a.x.title.localeCompare(b.x.title,'ko'):st.order==='code'?a.x.id.localeCompare(b.x.id,'ko',{numeric:true}):b.n-a.n).map(e=>e.x);
+ if(!list.some(x=>x.key===st.pick)){st.pick=list[0]?.key||'';st.stack=[];st.detail=false}
+ $('types').innerHTML=side(kinds,'type',v=>found.filter(e=>ofKind(e.x,v)&&match(e.x)).length);
+ $('domains').innerHTML=side({'':'전체 영역',...Object.fromEntries(domains.map(k=>[k,k]))},'domain',v=>raw.filter(e=>match(e.x,v)).length);
+ $('grade').value=st.grade;$('order').value=st.order;
+ $('helper').textContent=st.type==='k'?'2022 개정 국어과에서 선별한 95개 기준입니다. 제목과 질문은 수업용으로 편집했습니다.':'학년과 영역은 연결된 성취기준으로 좁힙니다. 통합 수업은 수업 목표의 관련 기능을 거쳐 찾습니다.';
+ $('typeName').innerHTML=(st.book?'책갈피':st.type==='all'&&st.q?'검색 결과':kinds[st.type])+' <strong>'+list.length+'</strong>';
+ $('terms').innerHTML=['grade','domain'].filter(v=>st[v]).map(v=>'<button data-drop="'+v+'">'+h(level[st[v]]||st[v])+' ×</button>').join('');
+ $('showfilter').textContent=st.domain||st.grade?'필터 적용 중':'필터';
+ $('cancel').textContent='결과 '+list.length+'개 보기';
+ $('saved').setAttribute('aria-pressed',String(st.book));$('amount').textContent=saved.size;
+ $('wall').setAttribute('aria-pressed',String(st.wall));$('wall').querySelector('span').textContent=st.wall?'목록 보기':'그림 색인';
+ $('order').firstElementChild.textContent=st.q?'관련도순':'추천순';
+ $('items').innerHTML=list.length?list.map(x=>'<button class="item" data-pick="'+x.key+'" aria-current="'+(st.pick===x.key)+'">'+icon(x)+'<span><b>'+h(x.title)+'</b><span class="meta">'+h(x.meta)+'</span></span>'+arrow+'</button>').join(''):'<div id="nothing"><h3>'+(st.book&&!saved.size?'아직 담은 자료가 없어요.':'일치하는 자료가 없어요.')+'</h3><p>'+(st.book&&!saved.size?'수업에 쓸 기준이나 활동지를 열고 책갈피를 눌러 보세요.':'다른 자료 유형을 포함하거나 선택한 조건을 줄여 보세요.')+'</p>'+(found.length?'<button data-remove>모든 유형에서 '+found.length+'개 보기</button>':'')+'<button data-home>전체 목록으로 돌아가기</button></div>';
+ $('items').scrollTop=old;
+ $('app').classList.toggle('wall',st.wall);$('app').classList.toggle('narrow',st.detail&&!st.wall);
+ drawDetail()
+}
+const jump=(key,label)=>{const x=R.get(key);if(!x)throw Error('Unknown '+key);return '<button class="jump" data-next="'+key+'">'+(x.kind==='k'?x.raw.mark:'')+'<span><small>'+h(label||x.meta)+'</small>'+h(x.title)+'</span>'+arrow+'</button>'};
+const foot=(kind,id)=>'<a target="_blank" rel="noopener" class="source" href="02-자료배치표.html#'+kind+'/'+encodeURIComponent(id)+'">기존 자료 배치표에서 원고와 연결 보기 ↗</a>';
+const dl='<svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M10 2V13M5 8L10 13L15 8M3 13V18H17V13"/></svg>';
+function pdf(file,page,label,main=false){
+ const urls={a:'자료/literacy-activities.pdf',g:'자료/literacy-pck.pdf',w:'outputs/writing-workbook.pdf',t:'outputs/writing-teaching.pdf'};
+ return '<a target="_blank" rel="noopener" class="btn '+(main?'primary':'')+'" href="'+urls[file]+'#page='+page+'">'+dl+h(label)+' ↗</a>'
+}
+function files(j){return '<div class="act">'+pdf('a',j.worksheet_page,'학생용 '+j.worksheet_page+'쪽',true)+pdf('g',j.guide_page,'교사용 '+j.guide_page+'쪽')+'</div>'}
+const part=(lab,title,body)=>'<div class="example"><small>'+h(lab)+'</small><b>'+h(title)+'</b><p>'+h(body)+'</p></div>';
+const block=(title,body)=>'<div class="island"><small>'+h(title)+'</small><p>'+h(body)+'</p></div>';
+const fold=(title,body)=>'<details><summary>'+h(title)+'</summary>'+body+'</details>';
+const mini=keys=>'<div class="minirow">'+keys.map(k=>'<button data-next="'+k+'">'+h(R.get(k).id+' '+R.get(k).title)+'</button>').join('')+'</div>';
+const poolArt='<svg aria-hidden="true" viewBox="0 0 182 182" fill="none"><g stroke="#182e54" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"><path d="M34 59C29 47 23 55 20 43C18 34 27 30 35 32C36 9 67 8 69 30C83 23 94 41 82 49L55 51" fill="white" stroke="none"/><path d="M135 11V25M127 18H142M106 33V42M101 38H111"/><path d="M139 167V65C139 38 168 38 168 65V167" stroke="#224782" stroke-width="11"/><path d="M139 167V65C139 38 168 38 168 65V167" stroke="white" stroke-width="5"/><path d="M144 81H166M143 106H166M143 130H166" stroke="#224782" stroke-width="8"/><path d="M144 81H166M143 106H166M143 130H166" stroke="white" stroke-width="3"/><g transform="rotate(-23 82 105)"><circle cx="82" cy="105" r="53" stroke="#12448e" stroke-width="2" stroke-dasharray="3 3"/><circle cx="82" cy="105" r="47" fill="#fffdf5"/><circle cx="82" cy="105" r="21" fill="#bfeaff"/><path d="M66 61Q82 55 98 61L90 85Q82 82 74 85ZM126 89Q132 105 126 121L102 113Q105 105 102 97ZM66 149Q82 155 98 149L90 125Q82 128 74 125ZM38 89Q32 105 38 121L62 113Q59 105 62 97Z" fill="#ff734d"/><path d="M46 80Q50 73 57 70" stroke="white" stroke-width="4"/></g><path d="M0 169Q30 147 51 161T107 155T181 155V189H0Z" fill="#52bafa" stroke="none"/><path d="M36 174Q51 166 62 173M119 160Q135 148 150 156M9 84V104M0 94H17" stroke="#fff" stroke-width="4"/></g></svg>';
+function pathway(id,active){
+ const b=D.bridges[id],keys=['r'+id,'w'+id,'r'+b.far.target];
+ return '<h3>이 글에서 이어 가기</h3><div class="pathway">'+keys.map((k,i)=>'<button '+(k===active?'aria-current="true" disabled':'data-next="'+k+'"')+'><small>'+['읽기','같은 글로 쓰기','다른 글에 적용'][i]+'</small><b>'+h(R.get(k).title)+'</b></button>').join('')+'</div>'+fold('두 글에 공통으로 쓰는 사고 · '+b.far.keep,block('읽을 때',b.read)+block('쓸 때',b.write)+block('다른 글에서',b.far.task)+block('확인할 점',b.far.criterion))
+}
+function reading(j,short=false){
+ const isPool=j.id==='J09';
+ let paper=isPool?'<div class="pool"><div class="sign"><h4>수영장 출입구 보수 안내</h4><p>7월 3일부터 5일까지 정문을 닫습니다. 이 기간에는 후문을 이용하세요. <mark>단, 어린이 강습반은 옆 건물 로비에 모여</mark> 선생님과 함께 입장합니다.</p></div>'+poolArt+'<div class="ripples"></div></div>':'<div class="paper"><p class="serif">'+h(j.text)+'</p></div>';
+ let text=paper+part('이렇게 답했다면','“'+j.student_response+'”',j.feedback)+files(j);
+ if(short)return text;
+ text+=fold('읽기 전부터 읽은 뒤까지 · 네 가지 질문',j.reading_route.map(s=>block(s.phase+'  /  '+s.operation,s.task)+mini(['s'+s.skill])).join(''));
+ text+=fold('해설과 다른 글에서 확인할 점',block('해석 예시',j.interpretation)+block('다음 과제',j.transfer));
+ text+=pathway(j.id,'r'+j.id)+'<h4>읽기 사례에 연결한 기준</h4>'+mini(j.standards.map(k=>'k'+k));
+ return text
+}
+function write(w,short=false){
+ let text='<div class="act">'+pdf('w',w.workbook_page,'학생 쓰기 '+w.workbook_page+'~'+(w.workbook_page+1)+'쪽',true)+pdf('t',w.guide_page,'교사 쓰기 '+w.guide_page+'~'+(w.guide_page+2)+'쪽')+'</div>';
+ text+=block('초고',w.draft)+block('수정본 예시',w.revision)+part('독자의 반응으로 확인하기',w.stages[4].question,w.revision_reason);
+ if(!short)text+=w.stages.map(s=>fold(s.order+'　'+s.title,block('결정할 일',s.question)+block('세부 행동',s.actions.join(' → '))+block('교사 시범',s.teacher_move)+block('학생 반응',s.observed_difficulty)+block('다시 묻기',s.feedback)+block('관찰할 점',s.criterion)+mini(s.related_skills.map(k=>'s'+k)))).join('')+block('다시 볼 곳',w.review.trigger_and_action)+pathway(w.genre_case,'w'+w.genre_case)+'<h4>쓰기 과제에 연결한 기준</h4>'+mini(w.standards.map(k=>'k'+k));
+ return text
+}
+function standard(a){
+ const rd=D.read.filter(r=>r.standards.includes(a.code)),wr=D.write.filter(w=>w.standards.includes(a.code)),ex=D.examples.find(e=>e.code===a.code);
+ const direct=[...rd.map(r=>'r'+r.id),...wr.map(w=>'w'+w.genre_case)];
+ let out='<p class="summary">기준 요약　'+h(a.summary)+'</p>';
+ if(direct.length){
+  const top=R.get(direct[0]);
+  out+='<div class="chosen"><em>직접 연결</em><b>'+h(top.title)+'</b><button data-next="'+top.key+'">'+(top.kind==='r'?'읽기 4단계':'쓰기 6단계')+' →</button></div>';
+  out+=top.kind==='r'?reading(top.raw,true):write(top.raw,true);
+  if(top.kind==='r'&&!direct.includes('w'+top.raw.id))out+=jump('w'+top.raw.id,'같은 글로 쓰기 · 쓰기 기준 '+R.get('w'+top.raw.id).standards.join(' / '));
+  out+=direct.slice(1).map(k=>jump(k,'직접 연결 · '+R.get(k).meta)).join('');
+ }else{
+  const act=R.get('s'+a.related_skills[0]).raw;
+  out+=part('이 기준에서 해 볼 질문',a.prompt,'연결된 기능에서 짧은 활동을 골랐습니다.');
+  out+='<div class="chosen"><em>기능을 통한 연습</em><b>'+act.skill+' '+h(act.title)+'</b></div>';
+  out+='<div class="paper"><p class="serif">'+h(act.material)+'</p></div>'+block('첫 질문',act.question)+block('되묻기',act.probe)+'<div class="act">'+pdf('g',act.guide_page,'교사용 '+act.guide_page+'쪽',true)+'</div>';
+ }
+ if(ex)out+=block('쓰기 기준의 별도 적용 예',ex.teaching_example)+jump('w'+ex.case,'해당 소재를 활용한 다른 과제');
+ if(direct.length)out+=block('이 기준에서 해 볼 질문',a.prompt);
+ out+='<h3>관련 사고 기능</h3>'+mini(a.related_skills.map(k=>'s'+k));
+ out+='<a class="source" href="'+h(a.url||a.source.url)+'" target="_blank" rel="noopener">기준 출전 · '+h(a.source.label)+' ↗</a>';
+ return out
+}
+function content(x){
+ const a=x.raw;
+ if(x.kind==='k')return standard(a);
+ if(x.kind==='r')return reading(a);
+ if(x.kind==='w')return '<p class="summary">쓰기 기준　'+h(a.standards.join(' / '))+'</p><p class="summary">'+h(a.task)+'</p>'+write(a);
+ if(x.kind==='s')return '<p class="summary">'+h(a.observable)+'</p><div class="paper"><p class="serif">'+h(a.material)+'</p></div>'+block('첫 질문',a.question)+part('학생의 답과 다음 발문','“'+a.student_response+'”',a.probe)+a.adaptations.map((v,i)=>block('도움 '+(i+1),v)).join('')+'<div class="act">'+pdf('g',a.guide_page,'교사용 '+a.guide_page+'쪽',true)+'</div>'+fold('새 글에서 확인하기',block('과제',a.transfer)+block('관찰 근거',a.evidence))+a.units.map(l=>jump('l'+l,'관련 통합 수업 · '+R.get('l'+l).raw.length+'분')).join('')+a.genre_steps.map(j=>jump('r'+j.case,'이 기능을 연습하는 읽기 '+j.step+'단계')).join('')+mini(x.standards.map(k=>'k'+k));
+ return '<p class="summary">'+h(a.goal)+'</p>'+files(a)+block('준비와 공개 순서',a.prep)+a.steps.map(step=>fold(step.time+'　'+step.focus,'<p>'+h(step.move)+'</p>')).join('')+block('확인할 점',a.check)+block('다음 발문',a.feedback)+block('새 글에서',a.transfer)+mini(one(a.goals.map(k=>'s'+k.slice(0,2))))
+}
+function here(){return R.get(st.stack.at(-1)?.key||st.pick)}
+function drawDetail(){
+ const x=here(),box=$('peek');
+ if(!x){box.innerHTML='<h2>검색 조건을 바꿔 보세요.</h2><p class="summary">학생이 한 말에서 중요한 낱말 두 개만 남겨도 됩니다.</p>';return}
+ box.innerHTML='<button id="backlist" data-back>← 결과 목록</button>'+(st.stack.length?'<button id="prev" data-prev>← '+h(R.get(st.stack.at(-1).from).title)+'</button>':'')+
+ '<div class="crumb"><span>'+h(x.meta)+'</span><button class="pin" data-pin="'+x.key+'" aria-pressed="'+saved.has(x.key)+'">'+flag+(saved.has(x.key)?'담았어요':'책갈피')+'</button></div><h2>'+h(x.title)+'</h2>'+content(x)+foot(x.kind,x.id);
+ box.scrollTop=0;
+}
+function moveTo(key){
+ const x=here();if(!x||key===x.key)return;
+ const was=st.stack.findIndex(e=>e.key===key);
+ if(key===st.pick)st.stack=[];
+ else if(was>=0)st.stack=st.stack.slice(0,was+1);
+ else st.stack.push({from:x.key,key,scroll:$('peek').scrollTop});
+ drawDetail();$('peek').focus({preventScroll:true})
+}
+function update(){st.pick='';st.detail=false;st.stack=[];drawList()}
+function clearAll(){st=start();$('q').value='';drawList()}
+function search(q){
+ st.q=q;if(!st.fixed)st.type='all';st.order='best';st.book=false;st.wall=false;st.returnWall=false;
+ $('q').value=q;update()
+}
+function last(){
+ if($('app').classList.contains('filtering')){closeFilter();return}
+ if(st.stack.length){const e=st.stack.pop();drawDetail();$('peek').scrollTop=e.scroll}
+ else closeDetail()
+}
+function closeDetail(){
+ st.detail=false;st.stack=[];st.wall=!!st.returnWall;st.returnWall=false;
+ drawList(true);const hit=$('items').querySelector('[aria-current=true]');if(hit){hit.focus({preventScroll:true});hit.scrollIntoView({block:'nearest'})}
+}
+function closeFilter(){$('app').classList.remove('filtering');$('showfilter').focus()}
+function choose(id){
+ const old=$('items').scrollTop;
+ st.pick=id;st.stack=[];st.detail=true;st.returnWall=st.wall;st.wall=false;drawList(true);
+ if(st.returnWall)$('items').querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});
+ else $('items').scrollTop=old;
+ if(narrow())$('peek').focus({preventScroll:true});else $('items').querySelector('[aria-current=true]')?.focus({preventScroll:true})
+}
+$('grade').innerHTML='<option value="">전체 학년군</option>'+Object.entries(level).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+$('grade').onchange=()=>{st.grade=$('grade').value;update()};
+$('order').onchange=()=>{st.order=$('order').value;update()};
+$('q').oninput=e=>search(e.target.value);
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&st.pick)choose(st.pick)};
+$('picks').onclick=e=>{const b=e.target.closest('button');if(b){st=start();search(b.textContent)}};
+$('showfilter').onclick=()=>{$('app').classList.add('filtering');$('reset').focus()};
+$('cancel').onclick=closeFilter;
+$('brand').onclick=$('reset').onclick=clearAll;
+$('wall').onclick=()=>{if(st.wall){st.wall=false;st.detail=false;drawList();$('items').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})}else{st.type='k';st.wall=true;st.detail=false;st.stack=[];st.book=false;drawList()}};
+$('saved').onclick=()=>{const to=!st.book;st=start();st.book=to;st.type=to?'all':'k';$('q').value='';update()};
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button');if(!btn)return;const b=btn.dataset;
+ if('pick'in b)choose(b.pick);
+ if('type'in b){st.type=b.type;st.fixed=true;st.wall=false;update();$('types').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
+ if('domain'in b){st.domain=b.domain;update();$('domains').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
+ if('drop'in b){st[b.drop]='';update()}
+ if('prev'in b)last();
+ if('back'in b)closeDetail();
+ if('next'in b)moveTo(b.next);
+ if('remove'in b){const q=st.q;st=start();search(q)}
+ if('home'in b)clearAll();
+ if('pin'in b){
+  const k=b.pin;if(saved.has(k))saved.delete(k);else saved.add(k);
+  try{localStorage.setItem('kr-atlas-ux-favs',JSON.stringify([...saved]))}catch{}
+  if(st.book){drawList(true);return}
+  $('amount').textContent=saved.size;btn.setAttribute('aria-pressed',String(saved.has(k)));btn.innerHTML=flag+(saved.has(k)?'담았어요':'책갈피')
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.isComposing){if(e.target===$('q'))return;last()}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(narrow())closeDetail();$('q').focus();$('q').select()}
+ if(e.key==='Tab'&&$('app').classList.contains('filtering')){
+ if(e.target===$('cancel')&&!e.shiftKey){$('reset').focus();e.preventDefault()}
+ if(e.target===$('reset')&&e.shiftKey){$('cancel').focus();e.preventDefault()}
+ }
+});
+drawList();
+</script>
+</body>
+</html>

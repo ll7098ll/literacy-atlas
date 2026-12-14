@@ -1,0 +1,12 @@
+{
+  "ra":["자료/literacy-activities.pdf","읽기·통합 활동지",25],
+  "wb":["outputs/writing-workbook.pdf","쓰기 활동지",42],
+  "tp":["outputs/transfer-practice.pdf","읽기·쓰기 전이 활동지",42],
+  "pck":["자료/literacy-pck.pdf","수업 설계편",77],
+  "wt":["outputs/writing-teaching.pdf","쓰기 지도편",84],
+  "rw":["outputs/reading-writing.pdf","읽기와 쓰기 연결",65],
+  "research":["자료/literacy-research.pdf","문해력 사전 조사서",21],
+  "goals":["자료/literacy-goals.pdf","학습 목표 분석서",30],
+  "national":["[별책5] 국어과 교육과정.pdf","국어과 교육과정 원문",222],
+  "activities":["outputs/curriculum-activities.pdf","성취기준별 수업 활동",92]
+}
