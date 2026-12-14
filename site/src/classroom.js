@@ -153,6 +153,19 @@
 
   function activity(kind, id) {
     const { d, rw } = window.ATLAS;
+    if((kind==='inquiry' && id?.code==='4국01-01')||(kind==='k' && id==='4국01-01')){
+      const task=window.atlasSearch.byKey.get('k/4국01-01').raw;
+      const question=kind==='k'?task.prompt:id.question;
+      return {title:'안내 방송',type:'듣기',frames:[
+        frame('듣고 말하기',question,[panel('방송을 듣고 기억에 남은 말을 적어 보세요.')],{gate:true,next:'방송 대본 공개'}),
+        frame('다시 확인하기',question,[panel(task.material,'방송 대본')],{previousNote:0})
+      ]};
+    }
+    if(kind==='inquiry' && id?.passage && id?.question){
+      return {title:'함께 생각하기',type:'국어',frames:[
+        frame('질문',id.question,[panel(id.passage)])
+      ]};
+    }
     if (kind === 'k') {
       const task=window.atlasSearch.byKey.get('k/'+id)?.raw;
       if (id==='4국02-03') {

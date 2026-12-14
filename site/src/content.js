@@ -10,7 +10,7 @@
   const papers=(...buttons)=>`<div class="papers">${buttons.join('')}</div>`;
   const readingDocs=j=>papers(paper('ra',j.worksheet_page),paper('pck',j.guide_page));
   const writingDocs=w=>papers(paper('wb',w.workbook_page,w.workbook_page+1),paper('wt',w.guide_page,w.guide_page+2));
-  const learner=(kind,id,step=1)=>`<button data-class="${kind}/${id}" data-n="${step}" class="btn project">${icon('l',17)}학생 화면</button>`;
+  const learner=(kind,id,step=1,label='학생 화면')=>`<button data-class="${kind}/${id}" data-n="${step}" class="btn project">${icon('l',17)}${label}</button>`;
   const row=(key,info,step=0,title='')=>`<a href="#item=${encodeURIComponent(key)}&step=${step}" data-jump="${key}" data-to="${step}" class="next-row"><span><small>${esc(info)}</small><b>${esc(title||byKey.get(key).title)}</b></span>${icon('right',18)}</a>`;
   // Each phrase is taken verbatim from the passage. Multiple spans use |.
   const clues={
@@ -60,9 +60,19 @@
     ...T.genre_cases.filter(r=>r.standards.includes(k.code)).map(r=>'r/'+r.id),
     ...W.cases.filter(w=>w.standards.includes(k.code)).map(w=>'w/'+w.genre_case)
   ];
-  function standard(x,n,query,origin){
+  function standard(x,n,query,origin,part){
     const k=x.raw, keys=direct(k), active=byKey.get(keys[n-1]||keys[0]);
-    const initial=window.Curriculum.heading(k)+window.Thinking.standard(k,origin||query?.trim())+window.Curriculum.activity(k,learner('k',k.code));
+    const focus=origin||query?.trim().toUpperCase(), rows=window.Inquiry.parts(k);
+    const skill=(part!==''&&rows[part]?.skill)||k.thinking.find(t=>[t.skill,t.goal].includes(focus))?.skill||rows[0].skill;
+    const pilot=window.ATLAS.pilots[k.code];
+    const summary=pilot?pair('이 기준에서 할 판단',pilot.think):'';
+    const separate=pilot||!rows.some(r=>r.skill===skill);
+    const initial='<div class="nc-standard'+(separate?'':' nc-example')+'">'+window.Inquiry.teaching(k,skill,part,true)+'</div>'+
+      '<div class="iq-actions">'+window.Inquiry.compare(k.code)+window.Curriculum.allButton()+'</div>'+
+      summary+window.Thinking.standard(k,focus)+
+      fold('교육과정 원문과 공식 근거',window.Curriculum.heading(k))+
+      '<section class="nc-example">'+fold('전체 활동 발문과 관찰 예시',quote('학생에게 묻기',k.prompt)+pair('관찰 예시',k.check))+
+      '<div class="papers">'+(separate?learner('k',k.code,1,'전체 활동 학생 화면'):'')+paper('activities',k.guidePage,'활동집 '+k.guidePage+'쪽')+'</div></section>';
     const practice=W.korean_examples.filter(e=>e.code===k.code);
     let html='';
     if(active){
@@ -174,13 +184,13 @@
   }
   function comparison(k){
     const primary=direct(k.raw).map(key=>byKey.get(key));
-    const outputs={'4국02-02':'예를 덜어 내고 문단의 중심 생각을 담은 한 문장','6국02-01':'물 고임의 원인과 결과를 이어 쓴 두 문장','4국01-01':'들은 말에서 중요한 내용만 골라 다시 말한 요지'};
+    const outputs={'4국02-02':'예를 덜어 내고 문단의 중심 생각을 담은 한 문장','6국02-01':'공을 반납할 사람과 대여 기록을 잇는 한 문장','4국01-01':'들은 말에서 중요한 내용만 골라 다시 말한 요지'};
     return `<div class="comparison">${mark(k)}<small>${esc(k.sub)}</small><h3>${esc(k.title)}</h3>${pair('성취기준 원문',k.raw.statement)}${window.Thinking.standard(k.raw,'',true)}${pair('활동 자료',k.raw.material)}${quote('교사의 질문',k.raw.prompt)}
        ${pair('관찰 예시',k.raw.check)}${pair('연결 자료의 결과물 예시',outputs[k.id])}
        ${section(primary.length?'직접 연결 자료':'관련 기능을 통한 연습',links(primary.length?primary.map(x=>x.key):k.raw.related_skills.map(s=>'s/'+s)))}
        ${jump(k.key,'이 기준 열기')}</div>`;
   }
   const render={k:standard,r:read,w:write,l:lesson,t:transfer,o:observe};
-  window.AtlasContent={comparison,render:(x,n,q,origin)=>(render[x.kind]||window.renderEvidence)(x,n,q,origin),learner};
+  window.AtlasContent={comparison,render:(x,n,q,origin,part)=>(render[x.kind]||window.renderEvidence)(x,n,q,origin,part),learner};
 })();
 

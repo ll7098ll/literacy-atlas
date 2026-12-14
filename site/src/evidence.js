@@ -115,7 +115,7 @@
     const c = d.teaching.cards.find(c => c.skill === item.id);
     const active = nStep(step, c.subgoals.length);
     const objectivesHtml = objectives(c, active);
-    const ops = d.reading_writing_operations.flatMap((op, i) =>
+    const ops = window.ATLAS.rw.operations.flatMap((op, i) =>
       [...op.read_goals, ...op.write_goals].some(id => c.subgoals.includes(id)) ? ['b/OP' + (i + 1)] : []);
     const tasks = d.worked_tasks.flatMap((x, i) =>
       x.sequence.some(id => c.subgoals.includes(id)) ? ['a/TASK' + (i + 1)] : []);
@@ -141,7 +141,10 @@
       (tasks.length ? section('과제 분석', links(tasks)) : '');
     const indexed=new Set(window.atlasSearch.bySkill.get(item.id).map(r=>r.standard.code));
     const extra=item.standards.filter(code=>!indexed.has(code));
-    return objectivesFirst + (active?'':window.Thinking.skillPanel(item.id,origin)) + activity + skillPractice(c) +
+    const lens=window.ATLAS.lenses[item.id];
+    const lead='<div class="iq-decision">'+pair('학생이 하는 판단',lens.decision)+
+      window.Inquiry.button(item.id,'성취기준에서 이 판단 보기',origin)+'</div>';
+    return lead + objectivesFirst + (active?'':window.Thinking.skillPanel(item.id,origin)) + activity + skillPractice(c) +
       (active ? '' : objectivesHtml) + fold('왜 이렇게 가르치나요?', meaning) +
       (related ? fold('관련 기능과 과제', related) : '') +
       window.Thinking.index(item.id) +
@@ -154,7 +157,7 @@
     const side = (heading, text, ids) => '<div>' + section(heading, para(text)) + goalLinks(ids) + '</div>';
     return '<div class="ev-duo">' + side('읽을 때', b.read, b.read_goals) +
       side('쓸 때', b.write, b.write_goals) + '</div>' +
-      quote('다른 과제에서 확인하기', b.probe) + paperLink('goals', 25) +
+      quote('다른 과제에서 확인하기', b.probe) + (['O09','O10'].includes(b.id)?paperLink('rw',6):paperLink('goals', 25)) +
       fold('두 활동을 잇는 근거와 한계', elements(window.ATLAS.rw.evidence, e => section(e.name, citation(e.text))) +
         paperLink('rw', 3, 3, '읽기와 쓰기 연결 3쪽'));
   }

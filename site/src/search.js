@@ -103,8 +103,19 @@
   for (const k of standards) {
     for (const [skill, entries] of Object.entries(Object.groupBy(k.thinking,m=>m.skill))) {
       bySkill.get(skill).push({standard:k,entries});
-      for (const entry of entries) if (entry.goal) byGoal.get(entry.goal).links.push({standard:k,entry});
+      for (const entry of entries) if (entry.goal) {
+        const goal=byGoal.get(entry.goal);
+        const link={standard:k,entry};
+        goal.links.push(link);
+        if (goal.example.code===k.code) Object.assign(goal,link);
+      }
     }
+  }
+  // Use the same reverse index for counts, filtering and the detail view.
+  // Only the selected goal's own links count when a goal is the filter.
+  function aligned(id) {
+    if (bySkill.has(id)) return bySkill.get(id);
+    return byGoal.get(id)?.links.map(({standard,entry})=>({standard,entries:[entry]})) || [];
   }
   const facets = new Map(standards.map(s => [s.code, {
     grade: s.grade, area: s.domain
@@ -116,24 +127,49 @@
 
   // Alternate phrases teachers may use, independent of the source's terminology.
   const aliases = {
+    's/A1': ['말소리 구별', '음절 나누기', '소리 합치기', '음운 인식'],
+    's/A2': ['말과 글 연결', '읽는 곳 짚기'],
+    's/A3': ['어휘 확장', '개념 분류', '낱말 묶기'],
+    's/A4': ['사건 순서', '관점 바꾸기', '인물의 입장', '공감하며 듣기'],
+    's/B1': ['자음 모음', '소릿값', '글자 소리'],
     's/B2': ['자모 조립', '받침 위치', '한글 해득', '한글 해독'],
     's/B3': ['꽃이 꼬치', '발음대로 적어요', '소리대로 써요', '받아쓰기', '소리 나는 대로', '받침', '꽃이를 꼬치로 써요'],
     's/B4': ['받아쓰기 빠뜨려요', '노란 꽃이 핀다', '받아쓰기 누락'],
     's/C1': ['낱말 뜻', '어휘력'],
     's/C2': ['끊어 읽기', '유창성', '들으면 알아요'],
-    's/C4': ['전부 취소', '예외를 놓쳐요', '다만', '조건과 안내', '조건과 예외', '다 취소'],
+    's/C3': ['누가 무엇을', '문장 성분', '조사와 어순'],
+    's/C4': ['전부 취소', '예외를 놓쳐요', '다만', '조건과 안내', '조건과 예외', '다 취소', '예외 판단'],
     's/D1': ['지시어', '이 기간', '5일은 끝난 뒤예요'],
-    's/D2': ['독해', '마음 짐작하기', '추측'],
-    's/D3': ['요약', '중심 문장', '중심 생각', '독해', '글의 짜임'],
+    's/D2': ['독해', '마음 짐작하기', '추측', '추론', '행간 읽기', '숨은 뜻', '근거로 짐작하기'],
+    's/D3': ['요약', '중심 문장', '중심 생각', '독해', '글의 짜임', '중심 내용', '핵심 찾기', '요지 찾기', '선별과 조직',
+      '예시만 말해요', '요약을 못해요', '예를 다 옮겨 적었어요', '어떻게 요약하죠', '중심 생각을 못 찾아요'],
+    's/D4': ['표현 효과', '비유', '어감 비교'],
+    's/E1': ['한 문장 쓰기', '문장 만들기'],
     's/E2': ['글 순서', '장소가 빠져요'],
+    's/E3': ['문단 쓰기', '뒷받침 문장', '초고 쓰기'],
     's/E4': ['퇴고', '고쳐쓰기'],
-    's/F2': ['기사 두 편의 근거가 몇 건인가요', '기사 두 편', '두 기사', '두 군데서 따로 조사했어요', '원자료', '같은 출처'],
-    's/G1': ['캠페인이 성공했어요', '원인과 결과', '인과관계'],
-    's/H3': ['로비에 모인 다음엔 꼭 후문으로 가요'],
+    's/F1': ['자료 선택', '자료 선별', '자료 찾기'],
+    's/F2': ['기사 두 편의 근거가 몇 건인가요', '기사 두 편', '두 기사', '두 군데서 따로 조사했어요', '원자료', '같은 출처', '출처를 구별 못 해요'],
+    's/F3': ['단위 비교', '자료 비교', '집계 기준', '두 숫자가 달라요'],
+    's/F4': ['주제 통합', '자료 종합', '여러 글 엮기'],
+    's/G1': ['캠페인이 성공했어요', '원인과 결과', '인과관계', '논증 평가', '주장과 근거', '숨은 전제'],
+    's/G2': ['반론', '반박', '주장 수정'],
+    's/G3': ['가설 검증', '탐구 설계'],
+    's/G4': ['시점 바꾸기', '다시 쓰기', '재창작'],
+    's/H1': ['읽기 목적', '배경지식', '목적 설정'],
+    's/H2': ['이해 점검', '어디서 막혔는지', '메타인지'],
+    's/H3': ['로비에 모인 다음엔 꼭 후문으로 가요', '전략 조절', '다시 확인하기'],
+    's/H4': ['전이', '다른 글에 적용', '새 상황에 적용'],
+    's/S1': ['읽기 동기', '독서 습관', '독서 흥미'],
+    's/S2': ['독자 소통', '내 글 나누기'],
+    's/S3': ['인용', '출처 표시', '협업', '공동 집필'],
+    's/S4': ['복합양식', '글과 그림', '그림과 글'],
     'k/4국01-01': ['요약', '들은 말 요약'],
     'k/4국02-02': ['요약', '중심문장', '문단 요약'],
     'k/6국02-01': ['요약', '구조 요약'],
     'k/9국02-02': ['요약'],
+    'k/9국01-04': ['공감하는 대화', '공감하며 대화하기'],
+    'k/9국06-04': ['촬영과 공개', '사진 공개 동의'],
     'k/4국04-04': ['조건과 예외', '지시어', '접속어'],
     'r/J09': ['강습반도 후문', '강습반도 후문에 모여요', '강습반 아이가 후문으로 갔어요', '강습반도 후문으로 가면 돼요', '강습반이 후문으로 가도 되나요', '수영장 안내문', '수영장 공지', '단', '지시어', '접속어', '다만'],
     'w/J09': ['보호자 문자', '보호자 안내문', '학부모 문자', '수영장 안내문 쓰기'],
@@ -219,7 +255,8 @@
     add('s', s.id, s.title, join(s.id, s.concepts), s, [...baseCodes,...activityCodes], {
       tags: ['사고 기능', d.areas.find(a => a.id === s.area).title, pages('교사용', s.guide_page)],
       prompts: [s.student_response, s.observable, s.question, s.probe],
-      extra: [...d.subgoals.filter(g => g.skill === s.id), ...bySkill.get(s.id).flatMap(link=>link.entries)], codes: s.subgoals,
+      extra: [...d.subgoals.filter(g => g.skill === s.id), ...s.subgoals.map(id=>byGoal.get(id).summary),
+        ...bySkill.get(s.id).flatMap(link=>link.entries)], codes: s.subgoals,
       links: [...s.units, ...s.genre_steps.map(step => step.case)]
     });
   }
@@ -266,11 +303,10 @@
       via: '반응별 활동', tags: ['관찰', '학생 반응', '되묻기'], prompts: [o.question, o.branches.map(b => b.label)]
     });
   });
-  d.reading_writing_operations.forEach((op, i) => {
+  rw.operations.forEach(op => {
     const goals = [...op.read_goals, ...op.write_goals];
-    const operation = rw.operations.find(row => row.name === op.name);
-    add('b', 'OP' + (i + 1), op.name, join('읽기·쓰기', operation?.id), op, skillCodes(goals), {
-      via: '읽기·쓰기 목표', tags: ['사고 작용'], prompts: [op.probe], links: goals, codes: operation ? [operation.id] : []
+    add('b', 'OP' + Number(op.id.slice(1)), op.name, join('읽기·쓰기', op.id), op, skillCodes(goals), {
+      via: '읽기·쓰기 목표', tags: ['사고 작용', '사고 기능'], prompts: [op.probe], links: goals, codes: [op.id]
     });
   });
   d.worked_tasks.forEach((task, i) => {
@@ -385,5 +421,5 @@
     if (kind === 'i' && /^ccss(ela)?$/.test(text)) return 3;
     return 0;
   }
-  window.atlasSearch = { items, byKey, search, grades, areas, matches, stepFor, bySkill, byGoal };
+  window.atlasSearch = { items, byKey, search, grades, areas, matches, stepFor, bySkill, byGoal, aligned };
 })();

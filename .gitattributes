@@ -1,0 +1,8 @@
+# Keep the generated page identical across Windows and Linux builds.
+/index.html text eol=lf
+/site/src/*.js text eol=lf
+/site/src/*.css text eol=lf
+/site/src/teacher.html text eol=lf
+*.pdf binary
+*.png binary
+*.zip binary

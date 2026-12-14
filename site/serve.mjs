@@ -5,8 +5,7 @@ import {fileURLToPath} from 'node:url';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 process.chdir(root);
-const books=JSON.parse(readFileSync('site/books.json','utf8'));
-const files=new Set(['index.html', ...Object.values(books).map(b=>b[0])]);
+const files=new Set(JSON.parse(readFileSync('site/release.json','utf8')));
 const port=Number(process.env.PORT || 4178);
 const server=createServer((req,res)=>{
   let path;

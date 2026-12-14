@@ -1,0 +1,241 @@
+/* The standards directory shares the teacher edition's palette and icon set. */
+[hidden], .by-standard #open-search, .by-function #curriculum-book {display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#finder:focus,#choices:focus,#catalog:focus{outline:none}
+#curriculum-book{margin-left:auto;min-height:44px;color:var(--muted)}
+#about,.copy,.close,#compare{min-height:44px}
+.by-standard{
+  --rule:#b4c9c6;
+  --dir-width:min(1184px,91%);
+  height:auto;overflow:visible;font-variant-numeric:tabular-nums;
+}
+.by-standard .bar,.by-standard main{width:var(--dir-width);padding-inline:0;border:none}
+.by-standard main{
+  display:grid;
+  grid-template-columns:41% minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  min-height:540px;
+}
+.home main{display:block;height:auto;padding-bottom:48px}
+#finder{grid-column:1/-1;letter-spacing:-.035em}
+#finder .mobile{display:none}
+.search-line,#standard-search,.school-line,.school-line>a,.sectitle,.track a,.browse,.actions,.actions a,.actions button,.row-meta{
+  display:flex;align-items:center;
+}
+.search-line{justify-content:space-between;gap:22px;padding:clamp(20px,3.6vh,36px) 0 20px}
+#finder-title>*{font-size:clamp(1.65rem,2.45vw,2.125rem);font-weight:800;line-height:1.35;letter-spacing:-.065em}
+#standard-search{
+  width:min(48%,488px);height:50px;padding-left:15px;gap:10px;
+  border:1px solid #94aba9;background:white;border-radius:6px;color:var(--accent);
+}
+#standard-search:focus-within{box-shadow:0 0 0 2px var(--accent);border-color:transparent}
+#q{height:100%;min-width:0;flex:1;outline:none;border:0;background:none;font-size:1rem;color:var(--ink);padding:0}
+#q::-webkit-search-cancel-button{display:none}
+#q::placeholder{color:#566c70}
+#clear{min-width:44px;min-height:44px}
+#standard-search button[type=submit]{
+  border-radius:0 5px 5px 0;height:100%;padding-inline:18px;color:white;
+  background:var(--accent);font-size:.94rem;font-weight:700;
+}
+#standard-search button[type=submit]:hover{background:#044943}
+#finder :focus-visible{outline-color:#a95719;outline-offset:-3px}
+#finder button[type=submit]:focus-visible{outline-color:white;outline-offset:-5px}
+.school-line,.browse{justify-content:space-between;border-bottom:1px solid var(--rule)}
+.school-line .tabs{margin:0;border:none;gap:36px;position:relative;z-index:auto}
+.school-line .tabs a{display:flex;align-items:center;gap:8px;min-height:54px;font-size:1.06rem;padding:0}
+.school-line small,.track small{font-size:.875rem;color:var(--muted);letter-spacing:0;font-weight:500}
+.school-line [aria-current] small,.school-line .tabs a:hover{color:var(--accent);font-weight:750}
+.school-line>a,.actions a,.actions button{color:var(--accent);font-weight:650;font-size:.93rem;gap:6px;min-height:44px}
+.school-line>a:hover,.actions a:hover,.actions button:hover{text-decoration:underline;text-underline-offset:4px}
+#finder a svg:not(.mark){width:17px}
+.sectitle{gap:14px;margin:clamp(20px,2.7vh,28px) 0 12px;align-items:baseline}
+.sectitle h2{font-size:1.31rem;letter-spacing:-.05em}
+.sectitle p{font-size:.875rem;color:var(--muted)}
+#finder table{border-collapse:collapse;table-layout:fixed;width:100%;border-top:1.5px solid #738e8d;border-bottom:1px solid var(--rule)}
+#finder th,#finder td{padding:0;text-align:center}
+#finder thead th{background:var(--paper);height:50px;font-size:.94rem;color:#304b52}
+#finder thead th:first-child{width:12%}
+#finder thead th:nth-child(2){width:14%}
+#finder thead th:last-child{width:9%}
+#finder th[scope=rowgroup]{border-right:1px solid var(--line);background:#fafbfb}
+#finder tbody th{font-size:1rem;font-weight:620}
+#finder tbody tr{border-top:1px solid var(--line)}
+#finder tbody tr:first-child{border-top-color:var(--rule)}
+#finder table a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:clamp(44px,5vh,51px)}
+#finder .mark{height:21px;width:21px;color:var(--accent)}
+#finder td a{font-size:1.06rem;font-weight:620;letter-spacing:0;color:var(--accent)}
+#finder td:last-child a{font-size:.94rem;font-weight:650;color:#415c62}
+#finder tbody tr:hover{background:#f6f9f8}
+#finder table a:hover,.track a:hover,.tiles a:hover{background:var(--wash);text-decoration:underline;text-underline-offset:4px}
+#finder td a:hover,#finder td a:focus-visible{background:var(--accent);color:white}
+.trackgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.track{border-top:1.5px solid #738e8d}
+.track a{min-height:46px;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.track h3 a{background:var(--paper);font-size:1rem}
+.track h3 svg{margin-left:auto;color:var(--accent)}
+.track b{margin-left:auto;font-size:.94rem;color:var(--accent);font-weight:650}
+#finder .track>a svg{width:14px;color:var(--muted)}
+
+/* Matching results stay next to the official wording. */
+.browse{gap:4px 16px;padding-bottom:12px;flex-wrap:wrap}
+.browse h2{font-size:1.16rem}
+#total{display:inline-block;margin-left:8px;font-size:1rem;font-weight:700;color:var(--accent)}
+.actions{gap:0 20px;flex-wrap:wrap}
+.actions a,.actions button{font-size:.89rem}
+#skill{width:auto;max-width:225px;min-height:44px;font-size:.9rem;color:var(--copy);padding:5px 10px}
+.no-results{padding:48px 0}
+.no-results p{margin:9px 0 16px}
+.by-standard #catalog{
+  display:block;width:100%;padding:0;background:#f8faf9;
+  border-left:0;border-right:1px solid var(--line);
+}
+.row{
+  display:grid;grid-template-columns:37px minmax(0,1fr);gap:14px;align-items:start;
+  padding:17px 18px;border-bottom:1px solid var(--line);line-height:1.65;font-size:.98rem;
+}
+.row:hover{background:#f0f5f3}
+.row[aria-current]{box-shadow:inset 4px 0 var(--accent);background:#e5f1ed}
+.row .mark{width:37px;height:37px;margin-top:4px;stroke:#142648;stroke-width:2.5}
+.row-meta{flex-wrap:wrap;gap:2px 12px;color:var(--muted);font-size:.84rem;margin-bottom:4px}
+.row-meta b{font-size:.95rem;letter-spacing:0;color:var(--accent)}
+.by-standard article{padding:20px 6px 60px clamp(25px,3vw,48px);max-width:none}
+.by-standard .crumb{min-height:44px}
+.by-standard .copy{width:44px}
+.by-standard .std-head{margin:4px 0 10px}
+.by-standard .std-head h1{font-size:clamp(1.35rem,1.8vw,1.63rem)}
+.by-standard .statement{border-radius:0;padding:0 0 22px;background:white}
+.by-standard .statement .row-info{margin-bottom:4px}
+.statement p{color:var(--ink);font-size:clamp(1.25rem,1.55vw,1.45rem);line-height:1.65;font-weight:670;letter-spacing:-.043em}
+.official .fine{margin:12px 0 23px;font-size:.835rem}
+.official .explanation p{font-size:1rem;line-height:1.8}
+.official .fold .pdf{margin-top:6px;min-height:44px}
+.official .fold[open]{padding-bottom:10px}
+.official .fold summary{padding-block:15px;min-height:48px}
+.official .fold summary span{white-space:nowrap}
+.official .no-explain{padding:14px 16px;border-radius:4px;background:var(--paper)}
+.by-standard .interpret{padding-top:20px;border-top:1px solid var(--rule)}
+.by-standard .kicker{font-size:.98rem}
+.by-standard .parts .small-link,.by-standard .go-to a,.by-standard .flat{min-height:44px}
+
+@media(min-width:961px){
+  .by-function .bar{width:min(1184px,91%);padding-inline:0}
+}
+@media(min-width:961px) and (max-width:1100px){
+  .by-function .bar{width:94%}
+}
+@media(max-width:1100px){
+  .by-standard{--dir-width:94%}
+  #finder table a{gap:5px}
+  .row{padding:15px 14px;gap:10px}
+  .trackgrid{gap:16px}
+  .actions{gap:0 15px}
+  .browse h2{font-size:1.09rem}
+  #finder table .mark{width:18px}
+}
+@media(max-width:960px){
+  .by-standard{--dir-width:92%}
+  .by-standard.is-list header{position:sticky;top:0}
+  .by-standard.is-list main :is(a,button,input,select,summary){scroll-margin-top:calc(var(--head) + 5px)}
+  .by-standard:not(.is-list) .crumb{position:sticky;top:0;z-index:1;background:white;border-bottom:1px solid var(--line)}
+  .by-standard:not(.is-list) article :is(a,button,summary){scroll-margin-top:60px}
+  .by-standard #about{margin-left:auto}
+  .by-standard main{display:block;height:auto;min-height:0}
+  .by-standard:not(.is-list) #catalog,.by-standard:not(.is-list) #finder,#curriculum-book{display:none}
+  .by-standard #catalog,.by-standard #article{overflow:visible;border:none}
+  .by-standard article{padding:12px 0 50px;margin:auto;max-width:760px}
+  .by-standard .search-line{padding:22px 0 14px}
+  #standard-search{width:56%}
+  .school-line .tabs{gap:22px}
+  .school-line .tabs a{font-size:.98rem}
+  #finder table .mark{display:none}
+  #finder thead th,#finder tbody th{font-size:.9rem}
+  .track a{padding-inline:9px;font-size:.94rem}
+  .track>a svg{display:none}
+  .browse{padding:5px 0 8px}
+  .by-standard .bar nav{margin-left:0}
+  .by-standard .bar{gap:24px}
+}
+@media(max-width:740px){
+  .by-standard{--dir-width:calc(100% - 36px)}
+  .by-standard .bar{gap:14px}
+  .by-standard .bar nav{margin-left:auto}
+  .by-standard #about{margin-left:0}
+  .by-standard .search-line{display:block;padding:20px 0 10px}
+  #finder-title>*{font-size:1.55rem;margin-bottom:15px}
+  #standard-search{width:100%;height:48px;padding-left:12px;gap:6px}
+  #standard-search button[type=submit]{padding:0 14px}
+  #q{letter-spacing:-.06em}
+  .school-line{position:relative}
+  .school-line .tabs{width:100%;gap:6px;justify-content:space-between}
+  .school-line .tabs a{min-width:17%;flex-direction:column;justify-content:center;gap:0;min-height:60px;font-size:.93rem}
+  .school-line small{font-size:.82rem}
+  .school-line>a{position:absolute;right:0;bottom:calc(100% + 62px);font-size:.875rem}
+  #finder table,.matrix-help{display:none}
+  .sectitle{margin:20px 0 10px;display:block}
+  .sectitle h2{font-size:1.19rem}
+  .sectitle p{margin-top:4px}
+  #finder .mobile{display:block}
+  .mobile details{border-block:1px solid var(--line)}
+  .mobile summary{font-size:.94rem;color:var(--deep);padding:14px 0}
+  .tiles{border-top:1px solid var(--rule);margin-top:16px}
+  .tiles h3 a{display:flex;align-items:center;min-height:46px;gap:6px;padding:8px 10px;background:var(--paper);font-size:1rem}
+  .tiles h3 small{font-size:.875rem;color:var(--accent);margin-left:auto}
+  .tilegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+  .tilegrid a{display:flex;gap:7px;align-items:center;min-height:46px;font-size:.94rem;border-bottom:1px solid var(--line);padding:4px}
+  .tilegrid b{margin-left:auto;color:var(--accent)}
+  #finder .tilegrid .mark{width:19px}
+  .trackgrid{grid-template-columns:1fr;gap:17px}
+  .track a{font-size:1rem}
+  .track>a svg{display:block}
+  .actions{gap:4px 16px}
+  .browse .actions{width:100%;}
+  #skill{font-size:.87rem;flex:1;max-width:200px;min-width:110px;padding-inline:6px;margin-right:auto}
+  .by-standard .crumb{font-size:.88rem;gap:9px}
+  .by-standard .crumb .back{white-space:nowrap;padding-right:10px}
+  .by-standard .statement p{font-size:1.2rem}
+}
+@media(max-width:480px){
+  .by-standard{--dir-width:calc(100% - 28px)}
+  .by-standard .bar{gap:8px}
+  .by-standard .bar nav{gap:14px;font-size:.87rem}
+  .by-function .bar{gap:3px}
+  .by-function .bar nav{gap:10px}
+  .by-standard #about{width:28px}
+  .browse h2{font-size:1.04rem}
+  .actions{gap:3px 11px}
+  .actions a,.actions button{font-size:.84rem;gap:4px}
+  .row{grid-template-columns:32px minmax(0,1fr);padding:15px 10px;gap:10px;font-size:.96rem}
+  .row .mark{width:32px;height:32px}
+  #finder-title>*{font-size:1.43rem}
+  .school-line>a{bottom:calc(100% + 60px)}
+  .official .fold summary{font-size:.94rem;gap:10px}
+}
+@media(max-width:389px){
+  .by-standard{--dir-width:calc(100% - 22px)}
+  .by-standard .bar{gap:4px}
+  .by-standard .bar nav,.by-function .bar nav{font-size:.81rem;gap:9px}
+  .by-function .brand,.by-standard .brand{font-size:.95rem}
+  .by-function .brand svg{width:20px}
+  .by-function #open-search{width:29px;margin:0}
+  .by-function #about{min-width:23px;width:25px}
+  .school-line .tabs a,.tilegrid a,.actions a{font-size:.85rem}
+  .tilegrid{column-gap:10px}
+  .tilegrid a{gap:4px}
+  #finder .tilegrid .mark{width:16px}
+  #standard-search>svg{display:none}
+  #standard-search button[type=submit]{padding:0 10px}
+  #q::placeholder{font-size:.87rem}
+  .school-line>a{font-size:.8rem}
+  #finder-title>*{font-size:1.37rem}
+  .actions{gap:2px 8px}
+  .actions a{font-size:.8rem}
+  .by-standard .crumb{font-size:.8rem;gap:6px}
+}
+@media print{
+  .by-standard main{display:block;height:auto;min-height:0}
+  #finder,.by-standard #catalog,.by-standard:not(.home) #finder{display:none!important}
+  .home #finder{display:block!important}
+  .home #finder table{display:table!important}
+  #finder .mobile,#standard-search,.school-line>a{display:none!important}
+  .by-standard article{padding:0}
+}

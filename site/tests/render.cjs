@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const path=require('node:path'), {pathToFileURL}=require('node:url'), fs=require('node:fs');
 async function start(fragment=''){
   const browser=await chromium.launch(process.env.BROWSER_BIN?{executablePath:process.env.BROWSER_BIN}:{channel:'msedge'});

@@ -7,7 +7,7 @@
   const root=document.getElementById('atlasMap');
   const goals=new Map(d.subgoals.map(g=>[g.id,g])), skills=new Map(d.skills.map(s=>[s.id,s]));
   const skillOf=id=>goals.get(id)?.skill;
-  const title=id=>byGoal.get(id)?.entry.name||goals.get(id).behavior;
+  const title=id=>byGoal.get(id)?.name||goals.get(id).behavior;
   const PRE='proposed_prerequisite', STEP='step_before', BACK='revisit', HELP='conditional_support';
   const kinds={[PRE]:'기초로 확인',[STEP]:'과제 순서',[HELP]:'조건부 도움',[BACK]:'되짚기'};
   const isForward=e=>e.relation===PRE||e.relation===STEP;

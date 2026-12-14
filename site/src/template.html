@@ -10,7 +10,7 @@
 <style>/*STYLE*/</style>
 </head>
 <body>
-<a class="skip" href="#atlasMap">본문으로 건너뛰기</a>
+<a class="skip" href="#inquiry">본문으로 건너뛰기</a>
 <div id="app">
 <header>
   <a class="brand" href="#" data-action="home" aria-label="문해력 도감 홈">
@@ -22,9 +22,10 @@
     </svg>문해력 도감
   </a>
   <div class="mode-tabs" role="navigation" aria-label="도감 보기">
+    <button data-action="skills"><i data-icon="s"></i>사고 기능</button>
+    <button data-action="standards"><i data-icon="k"></i>성취기준</button>
+    <button data-action="catalog"><i data-icon="grid"></i>수업 자료</button>
     <button data-action="map"><i data-icon="map"></i>성장 지도</button>
-    <button data-action="catalog"><i data-icon="grid"></i>자료 찾기</button>
-    <button data-action="curriculum" aria-haspopup="dialog"><i data-icon="k"></i>교육과정</button>
   </div>
   <form id="search" role="search">
     <button type="submit" aria-label="검색" data-icon="search"></button>
@@ -33,11 +34,13 @@
     <kbd>Ctrl K</kbd>
   </form>
   <nav aria-label="나의 자료">
+    <button data-action="curriculum" aria-label="교육과정 한눈에 보기" title="교육과정 한눈에 보기" aria-haspopup="dialog"><i data-icon="k"></i></button>
     <button data-action="library" aria-label="자료 서가" title="자료 서가"><i data-icon="library"></i><span>자료 서가</span></button>
     <button data-action="saved" aria-label="책갈피" title="책갈피"><i data-icon="bookmark"></i><span>책갈피</span><b id="savedCount">0</b></button>
     <button data-action="help" aria-label="도감 사용법" title="도감 사용법" data-icon="help"></button>
   </nav>
 </header>
+<div id="inquiry" tabindex="-1" role="main" aria-label="사고 기능으로 성취기준 읽기" hidden></div>
 <div id="atlasMap" tabindex="-1" role="main" aria-label="문해력 성장 지도" hidden></div>
 <div id="suggest"></div>
 <main>

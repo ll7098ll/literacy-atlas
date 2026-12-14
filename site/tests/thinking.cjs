@@ -6,7 +6,7 @@ const start = require('./render.cjs');
   const open = s=>p.locator(s+':visible').first().click();
   const listing = ()=>p.locator('.result').evaluateAll(rows=>rows.map(r=>r.dataset.result).sort());
   const aligned = id=>p.evaluate(id=>ATLAS.curriculum.standards
-    .filter(k=>k.thinking.some(m=>m.skill===id)).map(k=>'k/'+k.code).sort(),id);
+    .filter(k=>k.thinking.some(m=>m.skill===id||m.goal===id)).map(k=>'k/'+k.code).sort(),id);
   try {
     await open('#mapPanel [data-align=D3]');
     assert.deepEqual(await listing(),await aligned('D3'));
@@ -25,12 +25,18 @@ const start = require('./render.cjs');
     assert.equal(await p.locator('.th-current').first().getAttribute('data-thinking'),'D3a');
     await open('.th-current [data-to="1"]');
     assert.match(await p.innerText('.th-goal'),/문단의 핵심과 예시/);
+    await open('.th-goal [data-align=D3a]');
+    assert.deepEqual(await listing(),['k/4국02-02']);
+    await p.reload();
+    assert.deepEqual(await listing(),await aligned('D3a'));
+    await open('[data-remove=align]');
     await p.fill('#query','앞부분의 단서로 질문의 답 예측하기');
     assert.equal(await p.locator('.result').first().getAttribute('data-result'),'k/4국02-03');
     await open('header [data-action=curriculum]');
     assert.equal(await p.locator('#ncSkill option').count(),37);
     const [download]=await Promise.all([p.waitForEvent('download'),open('[data-action=thinkingCSV]')]);
     const data=require('node:fs').readFileSync(await download.path(),'utf8');
+    assert(data===require('node:fs').readFileSync('outputs/사고기능-성취기준.csv','utf8'));
     assert.equal(data.split('\r\n"').length,1+await p.evaluate(()=>ATLAS.curriculum.standards.flatMap(k=>k.thinking).length));
     assert(data.startsWith('\uFEFF') && data.includes('"C4b","예외를 알리는 말과 대상 짝짓기"'));
     await download.saveAs('site/qa/'+download.suggestedFilename());
@@ -48,7 +54,8 @@ const start = require('./render.cjs');
         const el=document.createElement('div');
         el.innerHTML=goalGraph(s.id);
         for(const g of s.subgoals){
-          const {entry,standard}=atlasSearch.byGoal.get(g);
+          const {entry,standard,links}=atlasSearch.byGoal.get(g);
+          if(links.length!==1 || links[0].entry!==entry || links[0].standard!==standard)bad.push(g);
           const anchor=el.querySelector('[data-origin="'+g+'"]');
           if(anchor?.dataset.jump!=='k/'+standard.code || !anchor.closest('.gg-cell').innerText.includes(entry.name))bad.push(g);
         }

@@ -14,7 +14,7 @@
   };
   const badge=m=>`<span class="th-badge" data-relation="${m.relation}">${m.relation}</span>`;
   const source=m=>`<div class="th-source"><span>원문</span>“${esc(m.phrase)}”</div>`;
-  const legend='<div class="th-legend"><b>직접</b>은 기준이나 해설에서 다루는 기능, <b>활용</b>은 수업에서 함께 연습할 수 있는 기능입니다. 연결과 심화 과정은 도감의 수업 제안입니다.</div>';
+  const legend='<div class="th-legend">대표 예시는 기준의 일부를 연습하는 별도 과제입니다. 연결과 과제의 변화는 도감의 제안입니다.</div>';
 
   function row(k,m,highlight) {
     const id=m.goal||m.skill, n=step(m);
@@ -22,7 +22,7 @@
       <div class="th-head"><strong>${m.goal?badge(m):''}${esc(m.name)}</strong>
         <a class="th-skill" data-jump="s/${m.skill}" data-to="${n}" data-origin="${k.code}"
           href="#item=s%2F${m.skill}&step=${n}&origin=${encodeURIComponent(k.code)}">
-          ${id} · ${m.goal?'학년별 심화':esc(skill(m.skill).title)}${icon('right',13)}</a></div>
+          ${id} · ${m.goal?'연습 목표':esc(skill(m.skill).title)}${icon('right',13)}</a></div>
       ${source(m)}<div class="th-action">${esc(m.action)}</div>
     </div>`;
   }
@@ -38,10 +38,11 @@
         href="#item=s%2F${m.skill}&step=${n}&origin=${encodeURIComponent(k.code)}">${badge(m)}${esc(m.name)}${icon('right',13)}</a>`;
     }).join('')}</div>${fold('기준과 연결한 구절 및 활동 · '+others.length+'개',others.map(m=>row(k,m,false)).join(''))}` : '';
     return `<section class="th-standard" aria-label="세부 사고 기능">
-      ${matching.length||more?`<div class="th-heading"><h3>세부 사고 기능</h3><small>기능을 눌러 학년별 심화 보기</small></div>
+      <div class="th-heading"><h3>기준에서 살필 전체 수행</h3><small>이 기준에서 관찰할 행동</small></div>
+      ${core.map(m=>row(k,m,hit(m))).join('')}
+      ${matching.length||more?`<div class="th-heading"><h3>다른 글로 연습하기</h3><small>별도 연습 목표</small></div>
       ${matching.map(m=>row(k,m,true)).join('')}${more}${compare?'':legend}`:''}
-      <div class="th-heading"><h3>수행 예시</h3><small>이 기준에서 관찰할 행동</small></div>
-      ${core.map(m=>row(k,m,hit(m))).join('')}</section>`;
+</section>`;
   }
 
   function goal(id,origin='') {
@@ -65,10 +66,10 @@
         ${rest.length?`<details class="th-more"><summary>관련 기준 ${rest.length}개 더 보기${icon('down',14)}</summary>${rest.map(record).join('')}</details>`:''}
       </section>`;
     }).join('');
-    return `<section class="th-goal th-progress" data-progression="${id}" aria-label="${esc(g.name)} 학년별 심화">
+    return `<section class="th-goal th-progress" data-progression="${id}" aria-label="${esc(g.name)} 연습의 변화">
       <div class="th-intro"><div class="th-head"><strong>${id} · ${esc(g.name)}</strong>${showAll(id)}</div>
       <div class="th-growth">${g.summary.split(' → ').map(part=>`<span>${esc(part)}</span>`).join(icon('right',14))}</div></div>
-      <div class="th-heading"><h3>학년별 심화</h3>${g.links.length>groups.length?'<button class="th-expand" type="button">모든 기준 펼치기</button>':''}</div>
+      <div class="th-heading"><h3>대표 성취기준과 수업 예시</h3>${g.links.length>groups.length?'<button class="th-expand" type="button">모든 기준 펼치기</button>':''}</div>
       ${legend}<div class="th-timeline">${timeline}</div>
     </section>`;
   }
@@ -86,7 +87,7 @@
     }).join('');
     return `<section class="th-skill-panel" aria-label="세부 사고 기능과 성취기준">
       ${context}<div class="th-heading"><h3>세부 사고 기능</h3>${showAll(id)}</div>
-      ${rows}<small>세부 기능을 누르면 학년별로 달라지는 과제와 성취기준을 볼 수 있습니다.</small></section>`;
+      ${rows}<small>세부 기능을 누르면 과제가 달라지는 과정과 대표 성취기준을 볼 수 있습니다.</small></section>`;
   }
 
   // This list also exposes the precise match for readers following an old
@@ -98,11 +99,11 @@
     );
     return fold('세부 기능별 성취기준 원문 대조 · '+rows.length+'개',rows.join(''));
   }
-  function downloadTable(){
-    const csv=window.thinkingCSV(window.ATLAS);
+  function downloadTable(questions=false){
+    const csv=(questions?window.thinkingCSV.questions:window.thinkingCSV)(window.ATLAS);
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
     const a=document.createElement('a');
-    a.download='사고기능-성취기준.csv';
+    a.download=questions?'성취기준-수업질문.csv':'사고기능-성취기준.csv';
     a.href=URL.createObjectURL(blob);
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);

@@ -32,7 +32,8 @@
       <tbody>${tableRows}</tbody></table><h3>고등학교 선택 과목</h3>
       <div class="nc-courses">${tracks}</div>
       <div class="papers">${paper('national',1,'교육과정 원문')+paper('activities',1,'성취기준별 활동집')}
-        <button class="btn paper" data-action="thinkingCSV">${icon('list',17)}사고 기능 연결표 받기 · CSV</button></div>
+        <button class="btn paper" data-action="thinkingCSV">${icon('list',17)}사고 기능 연결표 받기 · CSV</button>
+        <button class="btn paper" data-action="questionCSV">${icon('list',17)}수업 질문 검토표 받기 · CSV</button></div>
       <p class="nc-desc">교육부 고시 제2022-33호 [별책 5] 국어과 교육과정에 수록된 기준입니다. 수업 활동과 관찰 예시는 도감에서 구성했습니다.</p>`;
   }
   function heading(k) {

@@ -5,8 +5,8 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
-books = json.loads((root / "site/books.json").read_text(encoding="utf-8"))
-files = ["index.html", *(b[0] for b in books.values())]
+files = json.loads((root / "site/release.json").read_text(encoding="utf-8"))
+assert files == ["index.html", "[별책5] 국어과 교육과정.pdf"]
 archive = root / "문해력-도감.zip"
 with ZipFile(archive, "w", compression=ZIP_DEFLATED) as output:
     for name in files:

@@ -5,6 +5,7 @@ const rw = require('../../outputs/reading-writing.json');
 const curriculum = require('../curriculum/data.cjs');
 global.window = { ATLAS: { d, rw, curriculum } };
 require('../src/search.js');
+const thinkingCSV = require('../src/thinking-csv.js');
 const { items, byKey, search, matches, grades, areas, stepFor } = window.atlasSearch;
 const keys = query => search(query).map(item => item.key);
 const first = (q, key) => assert.equal(keys(q)[0], key, q);
@@ -12,7 +13,7 @@ const first = (q, key) => assert.equal(keys(q)[0], key, q);
 assert.equal(items.length, byKey.size);
 assert.deepEqual(Object.fromEntries(Object.entries(Object.groupBy(items, item => item.kind))
   .map(([kind, rows]) => [kind, rows.length])), {
-  k: 257, s: 36, r: 21, w: 21, l: 4, t: 21, o: 7, p: 6, b: 8, a: 3, i: 1, f: 96
+  k: 257, s: 36, r: 21, w: 21, l: 4, t: 21, o: 7, p: 6, b: 10, a: 3, i: 1, f: 96
 });
 for (const item of items) {
   assert.equal(byKey.get(item.key), item);
@@ -40,7 +41,10 @@ for (const [query, key] of [
   ['인물은 우산이 옮겨진 걸 못 봤는데 학생은 이미 안다고 해요', 'l/L2'],
   ['문자는 언제 보여 주나요?', 'l/L2'], ['기사 두 편의 근거가 몇 건인가요?', 's/F2'],
   ['f2', 's/F2'], ['출처 F2', 'f/F2'], ['F2 PIRLS', 'f/F2'], ['L2', 'l/L2'],
-  ['c4b', 's/C4'], ['WR1c', 'p/WR1'], ['J09.WR3', 'w/J09'], ['O03', 'b/OP3']
+  ['c4b', 's/C4'], ['WR1c', 'p/WR1'], ['J09.WR3', 'w/J09'], ['O03', 'b/OP3'],
+  ['O09', 'b/OP9'], ['O10', 'b/OP10'], ['6국0201', 'k/6국02-01'],
+  ['예를 다 옮겨 적었어요', 's/D3'], ['어떻게 요약하죠?', 's/D3'], ['중심 생각을 못 찾아요', 's/D3'],
+  ['출처를 구별 못 해요', 's/F2'], ['촬영과 공개', 'k/9국06-04'], ['공감하는 대화', 'k/9국01-04']
 ]) first(query, key);
 assert.deepEqual(keys('요약').slice(0, 2), ['k/4국02-02', 'k/6국02-01']);
 assert.deepEqual(keys('요약'), keys('간추리기'));
@@ -73,11 +77,13 @@ for (const k of items.filter(item => item.kind === 'k')) {
   }
 }
 assert.equal(curriculum.standards.filter(k=>k.explanation).length,153);
-const {bySkill,byGoal}=window.atlasSearch;
+const {bySkill,byGoal,aligned:alignedRows}=window.atlasSearch;
 assert.equal(bySkill.size,36);
 assert.equal(byGoal.size,108);
+assert.deepEqual(alignedRows('없는 기능'),[]);
 let aligned=0;
 for(const [id,rows] of bySkill){
+  assert.deepEqual(alignedRows(id),rows);
   assert(rows.length && new Set(rows.map(r=>r.standard.code)).size===rows.length,id);
   for(const {standard:k,entries} of rows){
     assert.deepEqual(entries,k.thinking.filter(m=>m.skill===id));
@@ -88,12 +94,31 @@ for(const [id,rows] of bySkill){
       const link=byGoal.get(m.goal);
       assert.equal(link.entry,m);
       assert.equal(link.standard,k);
+      assert.deepEqual(link.links,[{entry:m,standard:k}]);
+      assert.deepEqual(alignedRows(m.goal),[{standard:k,entries:[m]}]);
+      assert.equal(link.example.code,k.code);
+      assert.equal(link.name,m.name);
+      assert.equal(link.summary.split(' → ').length,3);
+      assert.equal(m.relation,'대표 예시');
       assert(keys(m.goal).includes('k/'+k.code),m.goal);
       assert.equal(stepFor(byKey.get('s/'+id),m.goal),byKey.get('s/'+id).raw.subgoals.indexOf(m.goal)+1);
     }
   }
 }
-assert.equal(aligned,curriculum.standards.flatMap(k=>k.thinking.filter(m=>!m.goal)).length);
+assert.equal(aligned,552);
+const published=curriculum.standards.flatMap(k=>k.thinking);
+assert.equal(published.length,660);
+assert.equal(curriculum.standards.filter(k=>k.thinking.some(m=>m.goal)).length,55);
+assert.equal([...bySkill.values()].flat().length,534);
+assert.equal([...byGoal.values()].flatMap(g=>g.links).length,108);
+assert.deepEqual(alignedRows('D3a').map(r=>r.standard.code),['4국02-02']);
+assert.equal(window.thinkingCSV,thinkingCSV);
+const exportText=thinkingCSV(window.ATLAS);
+assert(exportText.startsWith('\uFEFF"상위 기능 코드"'));
+assert.equal(exportText.split('\r\n').length,661);
+assert.equal(exportText.match(/"성취기준별 수행"/g).length,552);
+assert.equal(exportText.match(/"성장 지도 연습 목표"/g).length,108);
+assert(!/undefined|\[object Object\]/.test(exportText));
 assert(keys('문단별 중심 생각 찾기').includes('k/4국02-02'));
 assert(keys('예외를 알리는 말과 대상 짝짓기').includes('k/4국04-04'));
 console.log('성취기준별 세부 기능',aligned,'건, 연습 목표',byGoal.size,'개와 원문 양방향 연결 확인');

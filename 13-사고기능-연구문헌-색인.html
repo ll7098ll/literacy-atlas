@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사고 기능과 사고구술 · 연구 문헌 색인</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:120px}
+:root{--ink:#172e32;--green:#15574e;--sub:#53676a;--edge:#d6e0dc;--warm:#865921}
+body{margin:0;background:#f8faf9;color:var(--ink);font:16px/1.72 Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.022em}
+header,main,footer,.bar{max-width:1260px;margin:auto;padding:0 32px}
+header{padding-top:36px;padding-bottom:23px}
+h1,h2,p{margin:0}a{color:var(--green);text-underline-offset:4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--green);font-weight:650;font-size:14px}
+small{font-size:14px;color:var(--sub)}
+h1{font-size:clamp(26px,3vw,38px);line-height:1.32;margin:16px 0 10px;letter-spacing:-.05em}
+header p{color:#41575a;font-size:16px}
+nav{background:white;border-block:1px solid var(--edge);position:sticky;top:0;z-index:3}
+.bar{display:grid;grid-template-columns:1.5fr 1fr 1.08fr 1fr .82fr auto;gap:10px;padding-block:12px;align-items:end}
+label{display:block;color:var(--sub);font-size:13px;font-weight:650;min-width:0}
+input,select,button{height:44px;width:100%;font:inherit;font-weight:500;min-width:0;font-size:15px;margin-top:3px;background:white;color:var(--ink);border:1px solid #b4c9c2;border-radius:5px;padding:0 9px}
+select,button{cursor:pointer}button:hover,select:hover{background:#ecf4f0}
+:focus-visible{outline:3px solid #bd7829;outline-offset:2px}
+main{padding-bottom:30px}
+.meta,.refs,.tagline,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px}
+.meta{justify-content:space-between;padding:18px 0 12px}
+#count{color:var(--green);font-size:17px}
+.meta button,.tagline button{font-size:14px;width:auto;margin:0;min-height:36px;height:auto;padding:6px 12px}
+.primary{background:var(--green);color:white;border:1px solid var(--green)}
+.primary:hover{background:#143f3b}
+details{color:var(--sub);font-size:14px;margin-bottom:18px}summary{cursor:pointer;color:var(--green);font-weight:650}
+details p{max-width:950px;margin-top:6px}
+article{background:#fff;border-top:1px solid var(--edge);padding:24px;display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:34px}
+article:target{box-shadow:inset 4px 0 #15574e;background:#f3faf7}
+.id{font-family:Consolas,monospace;font-weight:bold;letter-spacing:.04em}
+.ref{font-size:14px;color:var(--sub)}
+.ref strong{color:var(--green)}
+h2{font-size:19px;line-height:1.5;letter-spacing:-.035em;margin:7px 0 9px;word-break:normal}
+.refs a{font-size:14px;font-weight:680}.level{color:var(--warm)}
+dl{display:grid;grid-template-columns:75px minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+dt{font-size:13px;font-weight:650;color:var(--sub);margin-top:2px}dd{margin:0}
+dt.finding{color:var(--green)}dd.finding{font-weight:570}
+.tagline{gap:6px;margin-top:10px}
+.tagline button{letter-spacing:-.02em;padding:3px 10px;border-color:var(--edge);font-size:13px;color:var(--green);background:#f2f7f5}
+.tagline button:hover{border-color:var(--green)}
+footer{padding-block:19px 45px;color:var(--sub);font-size:14px}
+#none{padding:45px 0}
+@media(max-width:1050px){.bar{grid-template-columns:1fr 1fr 1fr}nav{position:static}article{gap:22px}html{scroll-padding-top:15px}}
+@media(max-width:750px){article{grid-template-columns:1fr;gap:16px;padding:20px 16px}header,main,footer,.bar{padding-inline:15px}.bar{grid-template-columns:1fr 1fr}header{padding-top:20px}h2{font-size:18px}dl{grid-template-columns:62px minmax(0,1fr);gap:8px}header p{font-size:15px}.meta{gap:14px}label,select,input{font-size:14px}.tagline button{min-height:42px}}
+@media(max-width:355px){.bar{grid-template-columns:1fr}dl{display:block}dt{margin-top:10px}}
+@media print{nav,button,details,footer{display:none}body,article{background:#fff}article{break-inside:avoid;display:block;padding:12px 0}article>div+div{margin-top:12px}h2{font-size:16px}dl{font-size:13px}.tagline button{display:inline-block;border:none;min-height:10px;padding:0 5px}header,main{padding:0}}
+</style></head>
+<body>
+<header id="top"><div class="top"><span>문해력 도감　/　교사용 연구 자료</span><small>2026년 12월 14일 · 1차 조사</small></div>
+<h1>사고 기능과 사고구술 연구 문헌</h1>
+<p>국내 연구 32건 · 해외 연구 30건 · 교육과정과 참조 문서 10건</p>
+<p>기능별로 어떤 연구가 무엇을 알아냈고, 그 결과를 어디까지 적용할 수 있는지 찾아봅니다.</p>
+</header>
+<nav aria-label="문헌 찾기"><div class="bar">
+<label>통합 검색<input id="q" type="search" placeholder="요약, 교사, K03, D3…" autocomplete="off"></label>
+<label>주제<select id="topic"><option value="">전체 주제</option></select></label>
+<label>관련 기능<select id="codes"><option value="">36개 전체</option></select></label>
+<label>자료 구분<select id="kind"><option value="">전체 구분</option><option value="K">국내 연구</option><option value="R">해외 연구</option><option value="P">참조 문서</option></select></label>
+<label>확인 범위<select id="level"><option value="">전체 범위</option><option>본문 일부</option><option>초록</option><option>공식 문서</option></select></label>
+<button id="reset">초기화</button></div></nav>
+<main><div class="meta"><div id="count" role="status" aria-live="polite"></div>
+<div class="buttons"><button id="first" aria-pressed="false">먼저 읽을 10건</button><button id="save" class="primary">현재 목록 CSV 저장</button></div></div>
+<details><summary>자료 선정과 읽는 방법</summary>
+<p>2026년 12월 14일에 진행한 주제별 자료조사입니다. 관련성, 근거 확인 가능성, 국내 국어과 맥락, 연구 설계의 다양성을 기준으로 선별했습니다. 체계적 문헌고찰의 전수 검색이나 개별 연구의 편향 평가까지 수행하지 않았습니다.</p>
+<p>국내 연구와 해외 연구는 발표 매체 기준입니다. 예를 들어 R21은 국제 학술지에 실린 한국어 사용 아동 연구입니다. ‘본문 일부’ 16건은 방법·결과 또는 관련 절을 대조했고 ‘초록’ 48건은 학술지나 색인에서 공개한 요약 범위를 따릅니다. ‘공식 문서’ 8건은 발행 기관에서 공개한 관련 부분을 대조했습니다.</p>
+<p>기능 연결과 해석 범위는 도감 편집을 위한 판단입니다. 이 색인의 K·R·P 번호는 기존 도감의 자료 번호와 별개입니다. P01은 모든 기능의 공통 근거이므로 개별 기능 필터에서는 따로 세지 않습니다. 여러 연구 종합에 같은 연구가 포함될 수 있습니다.</p>
+<p>출처 열기는 인터넷이 필요합니다. 공개 범위는 제공 기관에 따라 다릅니다. P01의 첨부본은 현재 폴더의 별책 5 파일을 엽니다. 여러 어절은 공백으로 구분해 검색합니다. CSV는 선택 중인 목록만 저장합니다.</p>
+</details>
+<section id="items" aria-label="연구 목록"></section>
+<p hidden id="none">일치하는 자료가 없습니다. 검색어를 줄이거나 필터를 초기화하세요.</p>
+</main><footer><a href="#top">맨 위로</a>　·　근거 조사서와 함께 보는 문헌 색인입니다. 학생을 평가하는 도구로 사용하지 않습니다.</footer>
+<script>
+const rows=[
+  {
+    "id": "K01",
+    "topic": "사고구술",
+    "who": "천경록 2002",
+    "title": "읽기 교육방법과 사고구술",
+    "url": "https://kci.go.kr/kciportal/landing/article.kci?arti_id=ART000955397",
+    "level": "초록",
+    "method": "읽기 사고구술에 관한 개념·방법 검토",
+    "result": "연구·지도·학습·평가에 활용되는 사고구술의 목적과 책임 이양을 구별한다.",
+    "limit": "방법을 분류한 글이다. 한 방식의 효과를 입증한 실험으로 읽지 않는다.",
+    "codes": "D2 D3 H2 H3"
+  },
+  {
+    "id": "K02",
+    "topic": "사고구술",
+    "who": "김진희 2020",
+    "title": "중등 국어 수업을 위한 교사 사고구술 지침 개발",
+    "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002675174",
+    "level": "초록",
+    "method": "교사 설명형·교사 학생 대화형 선행연구를 분석해 지침 개발",
+    "result": "목표와 글에 맞는 내용, 학생이 쓸 만한 언어 수준, 자연스러운 흐름과 상호작용을 고려한다.",
+    "limit": "지침의 제안과 현장 효과 검증을 구분한다. 최적 길이나 횟수를 정하지 않는다.",
+    "codes": "D2 D3 H2"
+  },
+  {
+    "id": "K03",
+    "topic": "사고구술",
+    "who": "유슬기·이경화 2023",
+    "title": "읽기 전략 지도 방법으로서의 교사의 사고구술 내용 구성 방안",
+    "url": "https://scholar.kyobobook.co.kr/article/detail/4050037114986",
+    "level": "본문 일부",
+    "method": "2015 개정 초등 국어 교사용 지도서 분석과 시범 발화 구성. 논문 Ⅳ장",
+    "result": "결과만 말하거나 전략의 절차만 설명해 판단이 가려지는 문제를 지적하고, 일곱 유형의 구술 구성을 제안했다.",
+    "limit": "2022 개정 지도서의 현황이나 일곱 유형의 상대적 학습 효과까지 보여 주지는 않는다.",
+    "codes": "D1 D2 D3 H2 H3",
+    "second": "https://literacy.knue.ac.kr/lecture.brd/_16.16.6135703/%EC%9D%BD%EA%B8%B0%20%EC%A0%84%EB%9E%B5%20%EC%A7%80%EB%8F%84%20%EB%B0%A9%EB%B2%95%EC%9C%BC%EB%A1%9C%EC%84%9C%EC%9D%98%20%EA%B5%90%EC%82%AC%EC%9D%98%20%EC%82%AC%EA%B3%A0%20%EA%B5%AC%EC%88%A0%20%EB%82%B4%EC%9A%A9%20%EA%B5%AC%EC%84%B1%20%EB%B0%A9%EC%95%88%20%28%EC%9C%A0%EC%8A%AC%EA%B8%B0%2C%20%EC%9D%B4%EA%B2%BD%ED%99%94%2C%20%EC%B4%88%EB%93%B1%EA%B5%90%EA%B3%BC%EA%B5%90%EC%9C%A1%EC%97%B0%EA%B5%AC%20%EC%A0%9C38%ED%98%B8%29.pdf#page=13"
+  },
+  {
+    "id": "K04",
+    "topic": "사고구술",
+    "who": "천경록 2004",
+    "title": "사고 구술 활동이 초등학생의 독해에 미치는 효과",
+    "url": "https://koredu-journal.llaputa.net/journal/pdf/KERD_BF183EA67.pdf#page=31",
+    "level": "본문 일부",
+    "method": "초2·3 총 114명, 9주 비동등 비교집단 사전·사후. 설계 518쪽, 결과 543쪽",
+    "result": "회상 검사에서 실험 집단이 유의하게 높았다. 개방형 질문에 답하는 탐문 검사에서는 집단 차이가 유의하지 않았다.",
+    "limit": "학년과 지역, 사전 점수 차이를 고려해야 한다. 회상 향상에서 새 글의 이해까지 추정할 수 없다.",
+    "codes": "D1 D2 D3"
+  },
+  {
+    "id": "K05",
+    "topic": "사고구술",
+    "who": "박은주·이성은 2008",
+    "title": "사고 구술 활동이 이야기 텍스트의 추론적 이해 능력에 미치는 영향",
+    "url": "https://kci.go.kr/kciportal/landing/article.kci?arti_id=ART001271092",
+    "level": "초록",
+    "method": "초1 이야기 읽기, 사고구술 활동과 기록 분석",
+    "result": "교량적 추론보다 정교화 추론에서 긍정적인 변화가 더 두드러졌다고 보고했다.",
+    "limit": "저학년 이야기 읽기 결과다. 다른 글 유형이나 모든 추론에 같은 효과를 전제하지 않는다.",
+    "codes": "D2 D4"
+  },
+  {
+    "id": "K06",
+    "topic": "단서와 추론",
+    "who": "김희주·김동일 2018",
+    "title": "읽기이해 부진 학생 진단·평가를 위한 추론적 이해 능력 검사 타당화 연구",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002384835",
+    "level": "초록",
+    "method": "초5 460명, 추론 검사 30문항의 구인·준거 타당도 분석",
+    "result": "교량적·정교화 추론의 2요인과 어휘 의미, 생략, 인과, 인물의 성격·감정, 배경, 이어질 내용의 여섯 영역을 지지했다.",
+    "limit": "해당 검사의 구인 구조다. 여섯 영역이 서로 독립적인 교수 순서라고 말할 수 없다.",
+    "codes": "C1 D1 D2 D4"
+  },
+  {
+    "id": "K07",
+    "topic": "단서와 추론",
+    "who": "김봉순·백희정 2021",
+    "title": "초등학생의 추론적 이해 양상 연구 — 6학년의 잠재의미와 함축의미 추론 능력을 중심으로",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002804830",
+    "level": "초록",
+    "method": "초6 9명, 설명글과 이야기글을 읽는 중의 구술과 면담",
+    "result": "명시된 뜻의 복원, 사전지식, 상위 맥락에 맞는 정보 선택에서 차이가 있었다. 보조 질문과 추가 글 제공 후 판단이 달라졌다.",
+    "limit": "소수의 사례다. 잠재·함축 의미 구분을 교량·정교화와 그대로 대응시키지 않는다.",
+    "codes": "D1 D2 H1"
+  },
+  {
+    "id": "K08",
+    "topic": "단서와 추론",
+    "who": "서지영·박영민 2021",
+    "title": "고등학생 읽기부진 진단을 위한 추론적 이해 검사 도구 개발 연구",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002703288",
+    "level": "초록",
+    "method": "고1 301명, 여섯 하위 구인 32문항 검사 개발과 문항 분석",
+    "result": "낮은 능력 수준에서 검사 정보가 많았고 높은 수준에서는 감소했다.",
+    "limit": "지원 필요 학생을 구별하는 검사의 용도와 전 범위의 숙달 수준 구분은 다르다.",
+    "codes": "D2"
+  },
+  {
+    "id": "K09",
+    "topic": "구조와 요약",
+    "who": "백희정·이경화 2019",
+    "title": "초등학생 독자의 설명하는 글 요약하기 양상 — 동시출현단어분석을 활용하여",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002469511",
+    "level": "초록",
+    "method": "초4·6 설명문 요약문의 단어 동시 출현 관계와 거시 규칙 분석",
+    "result": "두 학년 모두 삭제·선택이 나타났고 일반화는 드물었다. 4학년에서 예시를 그대로 베끼거나 모두 지우는 경우가 있었다.",
+    "limit": "완성된 요약문의 양상이다. 학생이 실제 사용한 판단의 순서까지는 알 수 없다.",
+    "codes": "D3"
+  },
+  {
+    "id": "K10",
+    "topic": "구조와 요약",
+    "who": "김소현 2015",
+    "title": "인문계 고등학생들의 요약하기 활동에 대한 인식과 양상 분석",
+    "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002022974",
+    "level": "초록",
+    "method": "인문계 고교생 설명문 요약문 평가와 어려움에 대한 응답 분석",
+    "result": "중심·세부 구분, 조직과 재구성에 어려움을 보고했다. 국어 등급에 따라 일반화와 재구성에서 차이가 나타났다.",
+    "limit": "집단 간 차이로 원인을 확정하지 않는다. 한 검사에서의 등급을 세부 기능의 순서로 옮길 수 없다.",
+    "codes": "D3 E2"
+  },
+  {
+    "id": "K11",
+    "topic": "구조와 요약",
+    "who": "변명원·강은영·이재원 2018",
+    "title": "글 구조 인식 및 요약하기 전략교수가 읽기이해부진 및 읽기이해장애 중학생의 설명글 이해에 미치는 효과",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002422558",
+    "level": "초록",
+    "method": "중학생 3명, 기초선·중재·유지 단일대상 설계",
+    "result": "구조 인식과 요약 지도를 함께 제공한 뒤 설명글 이해 향상을 보고했다.",
+    "limit": "두 지도의 개별 효과를 분리할 수 없다. 참여자 특성과 개인별 변화를 고려한다.",
+    "codes": "D3"
+  },
+  {
+    "id": "K12",
+    "topic": "점검과 조절",
+    "who": "김애화·김의정 2006",
+    "title": "읽기부진학생의 읽기이해점검력 및 읽기이해 특성 연구",
+    "url": "https://journal.kci.go.kr/jsped/archive/articlePdf?artiId=ART001152989#page=7",
+    "level": "본문 일부",
+    "method": "초4~6 읽기부진 44명·일반 52명. 원문 107쪽의 오류 탐지 절차 확인",
+    "result": "이야기 속에 비일관 문장이 있을 수 있다고 안내한 뒤 찾게 했으며 집단 간 차이가 나타났다.",
+    "limit": "오류가 있다는 안내를 받은 조건이다. 자발적 발견, 원인 판단, 수정 성공은 따로 확인해야 한다.",
+    "codes": "H2 H3"
+  },
+  {
+    "id": "K13",
+    "topic": "점검과 조절",
+    "who": "이경남·이경화 2016",
+    "title": "읽기 기능과 전략의 순환적 작용구조를 활용한 읽기 교육의 방향 모색",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002117076",
+    "level": "초록",
+    "method": "읽기 기능과 전략의 관계에 관한 이론 검토",
+    "result": "글의 수준과 맥락에 따라 자동적인 기능과 의식적 전략이 오갈 수 있다고 제안한다.",
+    "limit": "이 논문의 좁은 의미의 기능과 도감에서 여러 판단을 아우르는 ‘사고 기능’의 범위는 다르다.",
+    "codes": "B2 C2 H2 H3"
+  },
+  {
+    "id": "K14",
+    "topic": "교육과정 해석",
+    "who": "나현수·김승희·이윤영·정효림·이향근 2025",
+    "title": "2022 개정 초등 3~4학년군 국어 교과서의 상위인지 활동 분석",
+    "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003254397",
+    "level": "초록",
+    "method": "3~4학년군 국어 교과서 읽기·쓰기 활동 질적 내용 분석",
+    "result": "읽기에서는 질문 만들기로 점검을 보완하는 한편, 쓰기 중 점검과 조정은 간략히 제시되는 양상이 있었다.",
+    "limit": "제시된 활동의 비중과 실제 학습자의 능력을 구별해야 한다.",
+    "codes": "H2 H3 E4"
+  },
+  {
+    "id": "K15",
+    "topic": "교육과정 해석",
+    "who": "안부영 2025",
+    "title": "2022 개정 국어과 ‘읽기’ 교육과정의 의의와 한계",
+    "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003176957",
+    "level": "초록",
+    "method": "읽기 교육과정의 용어와 학년군별 내용 구성 비평",
+    "result": "학년군 사이에서 ‘중심 내용’과 ‘중심 생각’이 명확하게 구분되지 않을 수 있음을 지적한다.",
+    "limit": "연구자의 비평이다. 해석의 기준은 해당 성취기준 전체 문장과 공식 해설에 둔다.",
+    "codes": "D3 B2 C2"
+  },
+  {
+    "id": "K16",
+    "topic": "참여와 동기",
+    "who": "임미성 2011",
+    "title": "아동독자의 읽기 발달과 읽기 지도",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001582583",
+    "level": "초록",
+    "method": "아동 6명, 3년간 사고구술·면담·태도 검사를 포함한 질적 종단 연구",
+    "result": "전략 사용과 읽기 태도가 맞물리는 모습에 개인차가 나타났다.",
+    "limit": "개인별 경로에서 모든 아동에게 적용할 순서나 참여 태도 기준을 정할 수 없다.",
+    "codes": "S1 H1 H3"
+  },
+  {
+    "id": "K17",
+    "topic": "기초와 언어",
+    "who": "정종성 2015",
+    "title": "초등학교 1학년 아동의 자모 인식, 단어 해독, 읽기 유창성 발달 양상 탐색",
+    "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001966965",
+    "level": "초록",
+    "method": "초1 100명, 3월·7월 반복 검사",
+    "result": "자모 이름, 소리와 표기의 일치 여부, 단어의 의미 유무와 유창성에서 출발 수준별로 변화 양상이 달랐다.",
+    "limit": "두 차례의 측정이다. 특정 교수법의 효과나 보편적인 습득 순서를 확정하지 않는다.",
+    "codes": "B1 B2 B3 C2"
+  },
+  {
+    "id": "K18",
+    "topic": "기초와 언어",
+    "who": "김기예·조증열·김봉희 2021",
+    "title": "유치원 아동의 형태소인식과 한글 읽기 및 쓰기와의 관계",
+    "url": "https://journal.kci.go.kr/baldal/archive/articlePdf?artiId=ART002784506",
+    "level": "본문 일부",
+    "method": "만 5세 139명, 음운인식·어휘력 등을 통제한 회귀분석",
+    "result": "형태소인식이 한글 읽기·쓰기를 추가로 설명했다. 글자 읽기와 단어 읽기에 관련되는 형태소 유형도 달랐다.",
+    "limit": "동시 측정의 관련성이다. 형태소 수업으로 독해가 향상된다는 인과적 결론은 유보한다.",
+    "codes": "A1 B2 B3 C1"
+  },
+  {
+    "id": "K19",
+    "topic": "기초와 언어",
+    "who": "박민영·황민아·김가림 2024",
+    "title": "초등학교 3, 6학년 아동의 맥락 유무에 따른 한자 형태소 이해 특성",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART003098643",
+    "level": "초록",
+    "method": "초3 70명·초6 66명, 단어와 구 제시 조건 비교",
+    "result": "두 학년 모두 맥락이 있을 때 수행이 높았다. 맥락을 제공한 초3이 제공하지 않은 초6보다 높았다.",
+    "limit": "한자 형태소를 다룬 횡단 비교다. 학년만으로 어휘 판단의 난이도를 정하기 어렵다.",
+    "codes": "A3 C1"
+  },
+  {
+    "id": "K20",
+    "topic": "기초와 언어",
+    "who": "임영미·오현아 2013",
+    "title": "문법 탐구 학습 과정에서의 중등 학습자의 학습 전략 사용 양상 탐색",
+    "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001830167",
+    "level": "초록",
+    "method": "중2 두 학급 수업 후 설문과 후속 탐구 수업 녹취",
+    "result": "탐구 수업 집단의 전략 사용량이 높았다. 탐구 결과와 통제·동화 전략의 사용 양상이 관련됐다.",
+    "limit": "두 학급에서 관찰한 전략 사용량을 문법 개념 습득이나 적용력과 동일시하지 않는다.",
+    "codes": "C3 H2 H3"
+  },
+  {
+    "id": "K21",
+    "topic": "대화와 문학",
+    "who": "박재현 2019",
+    "title": "청소년의 공감적 반응 발화의 유형과 양상",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002450777",
+    "level": "초록",
+    "method": "고등학생 253명, 친구의 고민을 담은 영상에 대한 반응과 공감 척도 비교",
+    "result": "공감을 표현한 반응이 드물었고, 그런 반응을 보인 집단은 공감 척도 여섯 요인에서 더 높았다.",
+    "limit": "영상에 대한 한 번의 표현으로 실제 상호작용이나 내적 공감 정도를 단정하지 않는다.",
+    "codes": "A4 D2 S2"
+  },
+  {
+    "id": "K22",
+    "topic": "대화와 문학",
+    "who": "민재원 2015",
+    "title": "중학교 학습자의 시 읽기 반응 변화 양상 연구",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002032661",
+    "level": "초록",
+    "method": "중학교 학습자의 한 학년 감상문 변화 분석",
+    "result": "개인적 경험 회상에서 작품의 내용·표현과 자기 생각을 연결하는 쪽으로 반응이 확장됐다.",
+    "limit": "감상문에 드러난 변화다. 특정 교수법의 효과나 모든 학생의 순서로 확대하지 않는다.",
+    "codes": "D4 S2"
+  },
+  {
+    "id": "K23",
+    "topic": "대화와 문학",
+    "who": "방승범 2025",
+    "title": "초등학생의 시 그림책 감상 반응 연구 — 복합양식 텍스트의 교육적 가능성 탐색",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART003189477",
+    "level": "초록",
+    "method": "초3 35명, 동일 작품의 시와 시 그림책 감상 반응을 질적으로 비교",
+    "result": "시에서는 운율·감각 표현, 시 그림책에서는 이미지와 구체적 장면에 주목하는 양상이 관찰됐다.",
+    "limit": "편의 표집된 한 집단과 한 작품의 사례다. 읽기 반응으로 복합양식 제작 능력을 추정하지 않는다.",
+    "codes": "D4 S4"
+  },
+  {
+    "id": "K24",
+    "topic": "출처와 통합",
+    "who": "정혜린·송미진 2024",
+    "title": "초등 5학년 학생들의 온라인 읽기에서의 평가 양상 연구 — 평가 기준 설정과 근거 제시를 중심으로",
+    "url": "https://kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003164405",
+    "level": "초록",
+    "method": "초5 학생이 온라인 자료를 평가할 때 설정한 기준과 제시한 근거 분석",
+    "result": "평가 기준을 인식해도 근거를 대는 과정에서 표면적 출처 정보에 의존하거나 적용을 어려워하는 경우가 있었다.",
+    "limit": "평가 기준을 아는 것과 실제로 자료의 신뢰성을 검토하는 능력을 구분한다. 초록에 표본 수가 명시되지 않았다.",
+    "codes": "F1 F2 G1"
+  },
+  {
+    "id": "K25",
+    "topic": "쓰기와 수정",
+    "who": "임지원 2020",
+    "title": "고등학생 필자의 수정하기에서 예시문 활용 효과에 대한 연구 — 필자 수준에 따른 텍스트 질과 필자 인식을 중심으로",
+    "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002654766",
+    "level": "초록",
+    "method": "고등학생 42명, 글과 설문 분석. 영문 초록 확인",
+    "result": "예시문 활용 후 수준별로 개선된 층위가 달랐다. 두 집단에 공통으로 나타난 부분은 조직과 총체적 질이다.",
+    "limit": "예시의 지원이 사라진 뒤에도 수정할 수 있는지에 대한 전이 근거는 별도로 필요하다.",
+    "codes": "E2 E4"
+  },
+  {
+    "id": "K26",
+    "topic": "출처와 통합",
+    "who": "장성민 2017",
+    "title": "학습 목적 글쓰기를 수행하는 필자의 자료 통합 예측모형 탐색 — 구조방정식 모형의 적용",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002236542",
+    "level": "초록",
+    "method": "고2 490명, 자료 통합과 글 수준의 관계 모형 분석",
+    "result": "과제 요구 인식·자료 선택은 글 수준과 직접 관련됐으며 결과물 점검은 자료 선택을 통한 간접 관계를 보였다.",
+    "limit": "통계 모형의 연결을 실제 사고 순서나 교수 효과로 간주하지 않는다.",
+    "codes": "F1 F4 H1 H3"
+  },
+  {
+    "id": "K27",
+    "topic": "출처와 통합",
+    "who": "황현지 2025",
+    "title": "2022 개정 국어과 교육과정의 보고서 쓰기 교육 내용 분석 및 보완 — 담화 종합의 관점에서",
+    "url": "https://www.ejce.org/archive/view_article?pid=jce-28-1-27",
+    "level": "본문 일부",
+    "method": "2015·2022 교육과정 비교와 선행연구 재구성. 표 6 및 해설",
+    "result": "보고서 쓰기에서 선택·조직·연결을 구별한다. 여러 자료의 관계를 구성하는 일과 그 관계를 초고에 표현하는 일을 구체화했다.",
+    "limit": "교육 내용의 분석과 제안이다. 한국 학생에게 특정 절차의 효과를 검증한 연구는 아니다.",
+    "codes": "F4 E2 E3"
+  },
+  {
+    "id": "K28",
+    "topic": "쓰기와 수정",
+    "who": "송정윤·김주환 2018",
+    "title": "중학생들의 설명문 쓰기 능력과 특징 분석 연구",
+    "url": "https://www.ejce.org/archive/view_article?pid=jce-21-1-129",
+    "level": "본문 일부",
+    "method": "중2 189명의 설명문 분석. 실제 글을 다룬 결과와 결론",
+    "result": "188명이 도입에서 대상을 밝혔으나 하위 범주 구체화에는 어려움이 있었다. 형식 문단 구분이 나타난 비율은 17.46%였다.",
+    "limit": "한 과제의 결과다. 문단 표기, 내용 조직, 뒷받침 정보의 질을 각각 확인해야 한다.",
+    "codes": "E2 E3"
+  },
+  {
+    "id": "K29",
+    "topic": "출처와 통합",
+    "who": "서영진 2023",
+    "title": "국어 교과서 논증 텍스트의 ‘반론 예상 및 대응’ 양상",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART003022437",
+    "level": "초록",
+    "method": "중·고교 국어 교과서의 설득 목적 논증 텍스트 분석",
+    "result": "예상 반론의 주장만 간단히 언급하고 근거는 생략하거나 반론 대상이 모호한 경우가 있었다.",
+    "limit": "텍스트 구성에 관한 연구다. 학생이 실제로 반론을 이해하고 자기 주장을 조절하는 수준을 측정하지 않았다.",
+    "codes": "G1 G2"
+  },
+  {
+    "id": "K30",
+    "topic": "교육과정 해석",
+    "who": "이수진 2023",
+    "title": "국어과 탐구 기반 수업 방안 연구 — 2022 개정 교육과정을 중심으로",
+    "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002958664",
+    "level": "초록",
+    "method": "2022 개정 교육과정과 국어과 탐구의 성격에 관한 이론적 제안",
+    "result": "탐구 대상이 지식의 구조인지 과정의 구조인지에 따라 일반화에 이르는 방식을 달리 설계할 것을 제안했다.",
+    "limit": "탐구 활동을 구성하는 관점이다. 분야별 검증 방식이나 학생의 학습 효과가 검증된 것은 아니다.",
+    "codes": "G3 H4"
+  },
+  {
+    "id": "K31",
+    "topic": "대화와 문학",
+    "who": "정호웅 2010",
+    "title": "소설 재창작 활동의 구상",
+    "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001448156",
+    "level": "초록",
+    "method": "소설 읽기와 쓰기의 관계를 설명하는 재창작 유형 제안",
+    "result": "공백 채우기, 결말 잇기, 바꾸기, 새로 쓰기를 구분하고 쓰는 동안 원작 해석도 변화한다는 점을 강조했다.",
+    "limit": "활동명과 사고 기능을 구별한다. 어떤 관점·정보·효과를 왜 바꿨는지를 추가로 해석해야 한다.",
+    "codes": "G4 A4 D4"
+  },
+  {
+    "id": "K32",
+    "topic": "출처와 통합",
+    "who": "최숙기 2018",
+    "title": "청소년 자료 차용 오류 분석에 기반한 온라인 쓰기 윤리 교육 프로그램 개발 연구",
+    "url": "https://kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002388590",
+    "level": "초록",
+    "method": "중1~고1 414명의 자료 차용 오류 분석 및 프로그램 개발",
+    "result": "표절 기준의 이해, 인용·출처 표기, 실질적인 바꿔쓰기, 자료 통합에서 서로 다른 오류를 보고했다.",
+    "limit": "프로그램 개발 결과와 프로그램 효과는 다르다. 공동 작업에 대한 기여 인정 등 윤리 전반을 포괄하지 않는다.",
+    "codes": "S3 F4 E4"
+  },
+  {
+    "id": "P01",
+    "topic": "교육과정 해석",
+    "who": "교육부 2022",
+    "title": "교육부 고시 제2022-33호 초중등학교 교육과정 총론 및 각론 고시 · 별책 5 국어과 교육과정",
+    "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458&lev=0&m=040401&opType=N&s=moe",
+    "level": "공식 문서",
+    "method": "교육부 고시 게시물과 프로젝트 보유 PDF의 해당 쪽 및 추출 원고를 대조",
+    "result": "공통 교육과정 읽기 내용 체계는 PDF 14쪽이다. 요약 관련 공통 고려 사항은 29쪽, 38~39쪽, 53쪽에서 각각 확인했다.",
+    "limit": "첨부 판본을 기준으로 한다. 원문·개별 해설·영역 공통 고려 사항의 지위가 서로 다르다. 도감의 기호와 판단 목록은 편집 해석이다.",
+    "codes": "전체",
+    "second": "%5B%EB%B3%84%EC%B1%855%5D%20%EA%B5%AD%EC%96%B4%EA%B3%BC%20%EA%B5%90%EC%9C%A1%EA%B3%BC%EC%A0%95.pdf#page=14"
+  },
+  {
+    "id": "P02",
+    "topic": "측정과 해석",
+    "who": "Sabatini 외 · IEA PIRLS 2026",
+    "title": "PIRLS 2026 Reading Assessment Framework, Chapter 1",
+    "url": "https://timssandpirls.bc.edu/pirls2026/frameworks/downloads/P26_Ch1_Reading-Assessment.pdf",
+    "level": "공식 문서",
+    "method": "초등 독해 국제평가의 목적 및 문항을 구성하는 이해 과정. 1장 관련 부분",
+    "result": "명시 정보 찾기, 직접적인 추론, 해석과 통합, 내용·표현의 평가와 비판을 구별한다. 과제의 복잡성에는 글과 질문이 함께 관여한다.",
+    "limit": "평가 범주를 학습의 고정된 선후 관계나 난이도의 네 등급으로 쓰지 않는다.",
+    "codes": "D1 D2 D3 D4 G1"
+  },
+  {
+    "id": "P03",
+    "topic": "출처와 통합",
+    "who": "OECD 2019",
+    "title": "PISA 2018 Reading Framework",
+    "url": "https://www.oecd.org/en/publications/pisa-2018-assessment-and-analytical-framework_b25efab8-en/full-report/component-3.html",
+    "level": "공식 문서",
+    "method": "PISA 2018 평가틀 중 읽기 과정 및 다문서 읽기 관련 절",
+    "result": "여러 문서에서 상충하는 주장이 나오면 각각의 출처로 돌아가 충돌을 파악하고 주장과 근거를 검토하는 과정이 필요하다.",
+    "limit": "15세 대상 평가틀이다. 각 절차의 교수 효과나 초등학생의 발달 시기를 제시한 문서가 아니다.",
+    "codes": "F1 F2 F3 F4 G1"
+  },
+  {
+    "id": "P04",
+    "topic": "측정과 해석",
+    "who": "RAND Reading Study Group 2002",
+    "title": "Reading for Understanding — Toward an R&D Program in Reading Comprehension",
+    "url": "https://www.rand.org/content/dam/rand/pubs/monograph_reports/2005/MR1465.pdf#page=34",
+    "level": "본문 일부",
+    "method": "연구 의제 보고서. 요약과 2장 독해 개념 부분",
+    "result": "독자, 글, 활동과 목적이 사회문화적 맥락 속에서 상호작용하는 관점이다.",
+    "limit": "요소를 기록하는 이론적 근거다. 과제별 요인의 상대적 효과는 별도의 실증 연구가 필요하다.",
+    "codes": "D2 D3 H1 S1"
+  },
+  {
+    "id": "P05",
+    "topic": "형성과 전이",
+    "who": "National Research Council 2000",
+    "title": "How People Learn — Learning and Transfer, Chapter 3",
+    "url": "https://www.nationalacademies.org/read/9853/chapter/6",
+    "level": "본문 일부",
+    "method": "학습과 전이 연구 종합. 62~63쪽과 장 요약",
+    "result": "여러 맥락과 대조 사례는 공통 원리와 적용 조건을 분리하는 데 도움을 줄 수 있다. 기존 지식이 새 상황에 방해가 되는 경우도 있다.",
+    "limit": "다양한 분야의 연구 종합이다. 특정 국어 기능에 필요한 반복 횟수와 전이 시점을 정해 주지 않는다.",
+    "codes": "H3 H4 D3"
+  },
+  {
+    "id": "P06",
+    "topic": "형성과 전이",
+    "who": "미국 IES·WWC 2010",
+    "title": "Improving Reading Comprehension in Kindergarten Through 3rd Grade",
+    "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/14",
+    "level": "공식 문서",
+    "method": "초기 읽기 이해 실천 지침. 권고 1·2와 1의 책임 이양 설명",
+    "result": "독해 전략의 설명과 시범, 지원을 받는 연습과 독립적 사용을 연결한다. 어려운 글에서는 지원을 다시 제공할 수 있다.",
+    "limit": "저학년 읽기 지침이다. 모든 기능에 같은 발달 경로나 같은 형태의 구술을 부과할 수 없다.",
+    "codes": "D2 D3 H2",
+    "second": "https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/readingcomp_pg_092810.pdf#page=21"
+  },
+  {
+    "id": "P07",
+    "topic": "기초와 언어",
+    "who": "미국 IES·WWC 2016·2019 개정",
+    "title": "Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade",
+    "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/21",
+    "level": "공식 문서",
+    "method": "기초 읽기 지침의 권고 2~4",
+    "result": "말소리와 문자 대응, 낱말의 해독과 부분 분석, 연결된 글을 정확하고 유창하게 읽는 일을 구분한다.",
+    "limit": "영어의 철자 체계와 한국어의 음절 구성은 다르다. 한글의 성취기준 해석에서는 국내 연구를 우선 대조한다.",
+    "codes": "A1 B1 B2 B3 C2"
+  },
+  {
+    "id": "P08",
+    "topic": "형성과 전이",
+    "who": "미국 IES·WWC 2022",
+    "title": "Providing Reading Interventions for Students in Grades 4–9",
+    "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/29",
+    "level": "공식 문서",
+    "method": "4~9학년 읽기 지원 실천 지침. 특히 권고 3A~3D",
+    "result": "배경·어휘 지식, 질문과 응답, 짧은 구간의 요지 파악, 읽는 중 이해 점검을 함께 다룬다.",
+    "limit": "여러 지원을 묶은 권고다. 네 과정이 독립된 네 능력이거나 항상 이 순서로 수행된다는 뜻은 아니다.",
+    "codes": "A3 C1 D3 H2"
+  },
+  {
+    "id": "P09",
+    "topic": "쓰기와 수정",
+    "who": "미국 IES·WWC 2016·2019 개정",
+    "title": "Teaching Secondary Students to Write Effectively",
+    "url": "https://ies.ed.gov/ncee/wwc/practiceguide/22",
+    "level": "공식 문서",
+    "method": "6~12학년 쓰기 지침. 권고 1·2",
+    "result": "쓰기 전략을 시범·연습·성찰로 연결하고 읽기와 쓰기의 통합을 권고한다. 권고별 증거의 강도를 다르게 제시한다.",
+    "limit": "쓰기 과정의 성찰을 뒷받침하는 지침이다. 읽기용 사고구술을 그대로 쓰기에 복제할 근거는 아니다.",
+    "codes": "E1 E2 E3 E4 H3"
+  },
+  {
+    "id": "P10",
+    "topic": "기초와 언어",
+    "who": "국립국어원 · 한국어기초사전",
+    "title": "‘단’의 조건·예외 용법",
+    "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=28362",
+    "level": "공식 문서",
+    "method": "사전 표제어와 용례에서 연결 표현의 뜻 확인",
+    "result": "뒤에 나오는 조건이나 예외가 앞의 진술을 한정할 수 있다. 표지의 인식과 적용 범위의 판단을 구별할 실마리다.",
+    "limit": "어휘의 뜻에 대한 근거다. 특정 성취기준이 이 접속 표현을 필수로 요구하거나 예외 판단의 단계가 입증됐다는 뜻은 아니다.",
+    "codes": "C4"
+  },
+  {
+    "id": "R01",
+    "topic": "사고구술",
+    "who": "Fox·Ericsson·Best 2011",
+    "title": "Do procedures for verbal reporting of thinking have to be reactive? A meta-analysis and recommendations for best reporting methods",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21090887/",
+    "level": "초록",
+    "method": "94개 연구, 약 3,500명. 수행 중 말하기와 묵묵히 수행하기 비교",
+    "result": "현재 떠오르는 내용을 말하게 한 조건은 평균 정확도 차이가 거의 없었다. 특정 내용을 설명하라는 요구는 수행을 바꿀 수 있었다.",
+    "limit": "여러 종류의 과제를 종합한 결과다. 한국어 독해의 모든 연령에서 구술이 중립적이라거나 교사 시범이 효과적이라는 뜻은 아니다.",
+    "codes": "D2 D3 H2"
+  },
+  {
+    "id": "R02",
+    "topic": "사고구술",
+    "who": "Paul van den Broek 2026",
+    "title": "Using think-aloud methods to investigate inter- and intra-individual differences in reading processes",
+    "url": "https://www.tandfonline.com/doi/full/10.1080/0163853X.2026.2617116",
+    "level": "본문 일부",
+    "method": "읽기 과정의 개인 간·개인 내 차이를 다루는 방법론 검토. 학술지 온라인 본문 발췌 확인",
+    "result": "말로 드러난 처리 내용에 접근할 수 있지만 독자가 의식하지 못한 처리는 충분히 포착하기 어렵다.",
+    "limit": "학생이 말하지 않은 판단은 없었다고 결론 내리지 않는다. 이 논문은 교수 효과 실험이 아니다.",
+    "codes": "D1 D2 H2"
+  },
+  {
+    "id": "R03",
+    "topic": "사고구술",
+    "who": "Baumann 외 1992",
+    "title": "Effect of Think-Aloud Instruction on Elementary Students’ Comprehension Monitoring Abilities",
+    "url": "https://journals.sagepub.com/doi/10.1080/10862969209547770",
+    "level": "초록",
+    "method": "초4 66명 무작위 세 집단, 사고구술을 동반한 점검 지도와 예측·확인 지도 등 비교",
+    "result": "사고구술과 예측·확인 방식 모두 이해 점검을 돕는 결과가 보고됐다.",
+    "limit": "여러 전략이 함께 들어간 지도다. 사고구술만의 기여도나 두 방식의 우열을 확정하기 어렵다.",
+    "codes": "H2 H3 D2",
+    "second": "https://eric.ed.gov/?id=EJ447036"
+  },
+  {
+    "id": "R04",
+    "topic": "사고구술",
+    "who": "McNamara 2004",
+    "title": "SERT — Self-Explanation Reading Training",
+    "url": "https://www.tandfonline.com/doi/abs/10.1207/s15326950dp3801_1",
+    "level": "초록",
+    "method": "과학 설명문 네 편을 활용해 전략을 포함한 자기설명 훈련과 낭독 조건 비교",
+    "result": "사후의 어려운 글에서는 영역 지식이 적은 참여자의 자기설명과 본문 근거 질문에서 이점이 있었지만 교량적 추론 문항에서는 나타나지 않았다.",
+    "limit": "자기설명 훈련의 결과다. 단순 구술이나 교사 시범에 동일한 효과를 가정하지 않는다.",
+    "codes": "D1 D2 H1"
+  },
+  {
+    "id": "R05",
+    "topic": "사고구술",
+    "who": "Bisra 외 2018",
+    "title": "Inducing Self-Explanation — A Meta-Analysis",
+    "url": "https://eric.ed.gov/?id=EJ1186664",
+    "level": "초록",
+    "method": "자기설명을 유도한 64개 보고서의 효과크기 69개를 종합",
+    "result": "자기설명을 유도한 조건에 평균적으로 긍정적 효과가 있었다. 무선효과 모형의 g는 0.55였다.",
+    "limit": "여러 과목과 과제를 포함한다. 국어 교사의 사고구술 시범만의 효과크기로 제시하지 않는다.",
+    "codes": "D2 H2 H3"
+  },
+  {
+    "id": "R06",
+    "topic": "단서와 추론",
+    "who": "Eilers·Tiffin-Richards·Schroeder 2018",
+    "title": "Individual differences in children’s pronoun processing during reading — Detection of incongruence is associated with higher reading fluency and more regressions",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29753908/",
+    "level": "초록",
+    "method": "초4와 성인의 대명사 처리 시선추적 실험 두 건. 두 번째 연구는 아동 75명",
+    "result": "대명사의 성 불일치 탐지 보고에 따라 다시 읽는 시선 양상이 달랐다. 두 번째 연구에서 아동 약 절반이 불일치를 탐지했다.",
+    "limit": "문법적 성이라는 단서를 한국어에 직접 이식할 수 없다. 대상 연결·불일치 감지·구두 보고를 구별하는 자료다.",
+    "codes": "D1 H2"
+  },
+  {
+    "id": "R07",
+    "topic": "단서와 추론",
+    "who": "Clinton 외 2020",
+    "title": "Inferential Comprehension Differences between Narrative and Expository Texts — A Systematic Review and Meta-Analysis",
+    "url": "https://files.eric.ed.gov/fulltext/ED618145.pdf#page=3",
+    "level": "본문 일부",
+    "method": "18개 보고서에 수록된 독립 연구 19건, 1,714명",
+    "result": "이야기글에서 추론 이해 측정치가 설명문보다 평균적으로 높았다. 표준화 차이는 g=0.36이었다.",
+    "limit": "장르에 따라 요구되는 지식과 글의 조건도 변한다. 서로 다른 추론 능력 두 종류를 입증하지 않는다.",
+    "codes": "D2 D4"
+  },
+  {
+    "id": "R08",
+    "topic": "단서와 추론",
+    "who": "Barth 외 2022",
+    "title": "Error Patterns in the Knowledge-Based Inference-Making of Less Skilled Middle-Grade Readers",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36713815/",
+    "level": "초록",
+    "method": "읽기에 어려움이 있는 청소년 17명, 두 조건에 무작위 배정한 탐색적 혼합연구",
+    "result": "도식 기반 추론 지도를 받은 학생도 관련 단서와 무관한 정보의 구별, 필요한 지식의 인출에서 어려움을 보였다.",
+    "limit": "소표본에서 관찰한 가능한 오류 원인이다. 모든 추론 오류가 이 둘로 분류된다고 보지 않는다.",
+    "codes": "D1 D2 H1"
+  },
+  {
+    "id": "R09",
+    "topic": "단서와 추론",
+    "who": "Rice·Wijekumar 2024",
+    "title": "Inference Skills for Reading — A Meta-Analysis of Instructional Practices",
+    "url": "https://eric.ed.gov/?id=EJ1423349",
+    "level": "초록",
+    "method": "초·중등 실험·준실험 56건, 5,088명, 81개 독립 표본",
+    "result": "추론 지도는 추론 및 일반 이해 결과를 함께 종합했을 때 긍정적이었다. g=0.495였다.",
+    "limit": "추론 지도의 가능성을 지지한다. 연령별 순서나 특정 구술 기법의 효과를 정하지 않는다. 본문을 읽어 주는 조건과 사고구술은 별개다.",
+    "codes": "D2"
+  },
+  {
+    "id": "R10",
+    "topic": "단서와 추론",
+    "who": "Smith 외 2021",
+    "title": "The Role of Background Knowledge in Reading Comprehension — A Critical Review",
+    "url": "https://eric.ed.gov/?id=EJ1291657",
+    "level": "초록",
+    "method": "초등 중·고학년 관련 연구 23편의 비판적 고찰",
+    "result": "배경지식의 영향은 글의 응집성, 필요한 상황 이해, 독자가 가진 오개념에 따라 달라졌다.",
+    "limit": "한 가지 점수로 지식 부족과 추론 과정의 곤란을 가를 수 없다. 단일 효과크기 추정 연구가 아니다.",
+    "codes": "H1 D1 D2"
+  },
+  {
+    "id": "R11",
+    "topic": "구조와 요약",
+    "who": "Brown·Day 1983",
+    "title": "Macrorules for Summarizing Texts — The Development of Expertise, Technical Report 270",
+    "url": "https://files.eric.ed.gov/fulltext/ED225136.pdf#page=9",
+    "level": "본문 일부",
+    "method": "5·7·10학년, 대학생과 숙련자 등을 비교한 설명문 요약 연구 세 건. PDF 9·15쪽",
+    "result": "덜 중요한 정보 삭제와 중복 삭제, 상위 개념으로 대체, 명시된 중심 문장 선택과 암시된 중심 생각 구성을 구별했다. 낮은 학년에서도 삭제가 나타났으나 중심 생각의 구성은 드물었다.",
+    "limit": "집단 비교다. 정해진 발달 순서나 도감의 후보 수를 입증한 결과로 쓰지 않는다.",
+    "codes": "D3"
+  },
+  {
+    "id": "R12",
+    "topic": "구조와 요약",
+    "who": "Bogaerds-Hazenberg·Evers-Vermeul·van den Bergh 2021",
+    "title": "A Meta-Analysis on the Effects of Text Structure Instruction on Reading Comprehension in the Upper Elementary Grades",
+    "url": "https://ila.onlinelibrary.wiley.com/doi/full/10.1002/rrq.311",
+    "level": "본문 일부",
+    "method": "일반 학교 4~6학년 이야기·정보글 구조 지도 실험·준실험 44건",
+    "result": "즉시검사에서 요약에 대한 효과가 이해 질문에 대한 효과보다 컸다. 지연검사에서는 집단 차이가 유의하지 않았다.",
+    "limit": "지연검사 일부에는 학습하지 않은 구조가 포함됐다. 유지 실패와 새 구조로의 전이 실패를 완전히 분리하기 어렵다.",
+    "codes": "D3 H4"
+  },
+  {
+    "id": "R13",
+    "topic": "구조와 요약",
+    "who": "Hebert 외 2016",
+    "title": "The Effects of Text Structure Instruction on Expository Reading Comprehension — A Meta-Analysis",
+    "url": "https://files.eric.ed.gov/fulltext/ED648909.pdf",
+    "level": "본문 일부",
+    "method": "2~12학년 설명문 구조 지도 연구 45건 종합",
+    "result": "설명문 이해에서 긍정적 결과가 있었고 비교 조건에 따라 효과가 달랐다. 일반 독해로의 전이는 작고 일관성이 낮았다.",
+    "limit": "R12와 문헌 범위가 겹칠 수 있다. 연구 수를 단순 합산하지 않는다.",
+    "codes": "D3 H4"
+  },
+  {
+    "id": "R14",
+    "topic": "구조와 요약",
+    "who": "Stevens 외 2020",
+    "title": "The Effects of a Paraphrasing and Text Structure Intervention on the Main Idea Generation and Reading Comprehension of Students with Reading Disabilities in Grades 4 and 5",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33041619/",
+    "level": "초록",
+    "method": "읽기장애가 있는 4~5학년 62명 무작위 배정, 40분씩 25회",
+    "result": "구조 식별과 중심 생각 구성에서 각각 g=0.75, 0.70의 유의한 효과가 있었으나 일반 독해의 원전이 측정에서는 유의하지 않았다.",
+    "limit": "구조와 바꿔 말하기를 함께 지도했다. 개별 요소의 효과와 일반 학생에 대한 적용은 추가 검증이 필요하다.",
+    "codes": "D3 H4"
+  },
+  {
+    "id": "R15",
+    "topic": "구조와 요약",
+    "who": "McCrudden·Magliano·Schraw 2010",
+    "title": "Exploring How Relevance Instructions Affect Personal Reading Intentions, Reading Goals and Text Processing",
+    "url": "https://eric.ed.gov/?id=EJ897005",
+    "level": "초록",
+    "method": "대학생 52명을 읽기 전 지시 세 조건에 무작위 배정하고 면담",
+    "result": "주어진 목적에 관련된 정보를 더 오래 읽고 더 잘 회상했다. 관련성이 낮은 부분의 처리 방식에는 차이가 있었다.",
+    "limit": "목적에 따라 정보 비중이 바뀔 수 있다는 간접 근거다. 한국 중학생의 요약 교수 효과를 직접 검증하지 않았다.",
+    "codes": "H1 D3 F1"
+  },
+  {
+    "id": "R16",
+    "topic": "점검과 조절",
+    "who": "Yang 외 2023",
+    "title": "Mind the Gap Between Comprehension and Metacomprehension — Meta-Analysis of Metacomprehension Accuracy and Intervention Effectiveness",
+    "url": "https://journals.sagepub.com/doi/10.3102/00346543221094083",
+    "level": "초록",
+    "method": "115개 연구, 15,889명, 효과크기 502개. 온라인 공개 2022년, 권호 2023년",
+    "result": "중재 없는 조건에서 이해도 판단과 실제 수행의 평균 상관은 0.178이었다. 시간을 두고 요약하거나 핵심어를 생성하는 방법 등이 점검 정확도를 높인 사례가 있었다.",
+    "limit": "상관은 정답률이 아니다. 이해도 자체와 자신이 어느 글을 더 잘 이해했는지 가리는 정확도를 구별한다.",
+    "codes": "H2 H3"
+  },
+  {
+    "id": "R17",
+    "topic": "점검과 조절",
+    "who": "de Bruin 외 2011",
+    "title": "Generating keywords improves metacomprehension and self-regulation in elementary and middle school children",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21397251/",
+    "level": "초록",
+    "method": "아동·청소년 실험 두 건. 읽은 뒤 시간 간격을 두고 핵심어를 생성한 조건 비교",
+    "result": "6·7학년에서는 자기 이해 판단의 정확도가 높아졌지만 4학년에서는 조건 차이가 확인되지 않았다.",
+    "limit": "특정 조건의 결과다. 점검이 가능한 최소 학년을 정하거나 핵심어 쓰기를 전 연령에게 의무화할 수 없다.",
+    "codes": "H2 H3 D3"
+  },
+  {
+    "id": "R18",
+    "topic": "형성과 전이",
+    "who": "Peng 외 2024",
+    "title": "The Active Ingredient in Reading Comprehension Strategy Intervention for Struggling Readers — A Bayesian Network Meta-Analysis",
+    "url": "https://files.eric.ed.gov/fulltext/ED639334.pdf#page=1",
+    "level": "본문 일부",
+    "method": "읽기에 어려움이 있는 3~12학년 대상 52개 연구. 대부분 영어권. 2023년 선공개",
+    "result": "전략을 많이 가르칠수록 효과가 더 크지는 않았다. 중심 생각·글 구조·다시 말하기 조합과 배경지식 지도의 중요성이 나타났다.",
+    "limit": "여러 연구의 조합을 비교한 결과다. 한 가지 조합을 모든 학습자의 최적 경로로 지정하지 않는다.",
+    "codes": "D3 H1 H3"
+  },
+  {
+    "id": "R19",
+    "topic": "형성과 전이",
+    "who": "Okkinga 외 2018",
+    "title": "Effectiveness of Reading-Strategy Interventions in Whole Classrooms — A Meta-Analysis",
+    "url": "https://eric.ed.gov/?id=EJ1198360",
+    "level": "초록",
+    "method": "학급 전체를 대상으로 한 전략 지도 연구 52건, 125개 효과크기",
+    "result": "독해 효과는 표준화 검사에서 d=0.186, 연구자 제작 검사에서 d=0.431이었다. 실시 주체에 따른 차이도 있었다.",
+    "limit": "측정 도구의 범위가 다르다. 두 수치의 차이를 특정 지도법이나 교사 역량 탓으로 돌리지 않는다.",
+    "codes": "D2 D3 H4"
+  },
+  {
+    "id": "R20",
+    "topic": "기초와 언어",
+    "who": "Clarke 외 2010",
+    "title": "Ameliorating Children’s Reading-Comprehension Difficulties — A Randomized Controlled Trial",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/20585051/",
+    "level": "초록",
+    "method": "정확하게 읽지만 이해에 어려움이 있는 아동. 글 이해·구어·결합 조건과 통제집단 비교, 11개월 추적",
+    "result": "세 중재 모두 통제집단과 비교해 독해가 향상됐다. 구어 집단은 중재 직후부터 추적 시점 사이에 더 큰 향상을 보였다.",
+    "limit": "특정 어려움을 가진 아동 연구다. 모든 독해 문제를 언어 지식 부족으로 설명할 수 없다.",
+    "codes": "A3 C1 D2"
+  },
+  {
+    "id": "R21",
+    "topic": "쓰기와 수정",
+    "who": "Kim·Park 2019",
+    "title": "Unpacking pathways using the direct and indirect effects model of writing (DIEW) and the contributions of higher order cognitive skills to writing",
+    "url": "https://files.eric.ed.gov/fulltext/ED602711.pdf",
+    "level": "본문 일부",
+    "method": "한국어 사용 아동 201명. 초1의 여러 기능과 초1·3의 쓰기를 살핀 종단 모형",
+    "result": "초1 쓰기와는 기록 기능, 초3 쓰기와는 앞서 측정한 추론·철자 등이 직접적인 통계 관계를 보였다.",
+    "limit": "한국어 자료지만 초등 초기의 예측 모형이다. 기록 기능을 완성한 뒤에만 사고 지도를 해야 한다는 뜻이 아니다.",
+    "codes": "B4 D2 E1 E3"
+  },
+  {
+    "id": "R22",
+    "topic": "쓰기와 수정",
+    "who": "Kim·Wolters·Lee 2024",
+    "title": "Reading and Writing Relations Are Not Uniform — They Differ by the Linguistic Grain Size, Developmental Phase, and Measurement",
+    "url": "https://files.eric.ed.gov/fulltext/ED631359.pdf",
+    "level": "본문 일부",
+    "method": "395개 연구, 120,669명, 2,265개 효과크기. 2023년 선공개",
+    "result": "단어 읽기와 철자의 상관은 0.82, 읽기 이해와 글 구성은 0.44였다. 측정 방식에 따라서도 차이가 있었다.",
+    "limit": "수행 간 상관과 한쪽을 가르쳤을 때 다른 쪽이 향상되는 효과를 구별한다.",
+    "codes": "B3 D3 E3 H4"
+  },
+  {
+    "id": "R23",
+    "topic": "쓰기와 수정",
+    "who": "Graham·Hebert 2011",
+    "title": "Writing to Read — A Meta-Analysis of the Impact of Writing and Writing Instruction on Reading",
+    "url": "https://eric.ed.gov/?id=EJ961480",
+    "level": "초록",
+    "method": "쓰기와 쓰기 지도가 읽기에 미치는 효과를 실험·준실험으로 종합",
+    "result": "읽은 내용에 관해 쓰는 활동이 해당 자료의 이해를 도울 수 있었다. 쓰기를 가르치는 중재의 읽기 성과도 분석했다.",
+    "limit": "쓰기 활동의 평균 효과에서 특정 요약 방식의 우월성이나 반대 방향의 전이를 추정할 수 없다.",
+    "codes": "D3 E3 H4"
+  },
+  {
+    "id": "R24",
+    "topic": "쓰기와 수정",
+    "who": "Hebert·Simpson·Graham 2013",
+    "title": "Comparing Effects of Different Writing Activities on Reading Comprehension — A Meta-Analysis",
+    "url": "https://eric.ed.gov/?id=EJ991682",
+    "level": "초록",
+    "method": "1~12학년의 서로 다른 쓰기 활동 직접 비교. 요약, 질문 답하기, 필기 등 네 비교군",
+    "result": "훈련 활동 자체에 해당하는 측정을 제외하고 여러 독해 측정치를 평균했을 때 비교한 활동 간 유의차가 나타나지 않았다.",
+    "limit": "쓰기의 유무를 비교한 R23과 질문이 다르다. 유의차가 없음을 모든 과제의 동등성으로 해석하지 않는다.",
+    "codes": "D3 E3"
+  },
+  {
+    "id": "R25",
+    "topic": "출처와 통합",
+    "who": "Wineburg 외 2022",
+    "title": "Lateral Reading on the Open Internet — A District-Wide Field Study in High School Government Classes",
+    "url": "https://eric.ed.gov/?id=EJ1372738",
+    "level": "초록",
+    "method": "고교 시민교육 수업의 처치 271명·비교 228명, 대응 비교 설계, 여섯 차시",
+    "result": "웹사이트 밖의 정보를 찾아 운영 주체 등을 평가하도록 가르친 집단에서 디지털 내용의 신뢰성 판단이 향상됐다.",
+    "limit": "운영 주체 확인과 여러 기사가 동일한 원자료를 재인용했는지 가리는 일은 구분해야 한다.",
+    "codes": "F2 F3 G1"
+  },
+  {
+    "id": "R26",
+    "topic": "참여와 동기",
+    "who": "van der Sande 외 2023",
+    "title": "Effectiveness of Interventions That Foster Reading Motivation — A Meta-Analysis",
+    "url": "https://eric.ed.gov/?id=EJ1367595",
+    "level": "초록",
+    "method": "읽기 동기 관련 학교 중재 연구 39건",
+    "result": "긍정적 동기와 읽기 이해에 평균적인 이점이 있었으나 동기를 저해하는 요인에 대한 효과는 유의하지 않았다. 결과에 따라 효과가 달랐다.",
+    "limit": "흥미, 자발적 선택, 지속, 독해 수행을 한 지표로 묶지 않는다. 개별 학생의 태도를 판정하기 위한 기준은 아니다.",
+    "codes": "S1 H1"
+  },
+  {
+    "id": "R27",
+    "topic": "측정과 해석",
+    "who": "Keenan·Betjemann·Olson 2008",
+    "title": "Reading Comprehension Tests Vary in the Skills They Assess — Differential Dependence on Decoding and Oral Comprehension",
+    "url": "https://eric.ed.gov/?id=EJ803918",
+    "level": "초록",
+    "method": "미국 독해 검사 여러 종을 비교하고 해독과 듣기 이해의 기여도를 분석",
+    "result": "검사에 따라 해독과 듣기 이해에 의존하는 정도가 달랐고 일부 검사에는 발달 수준에 따른 차이도 있었다.",
+    "limit": "다른 언어의 검사 결과를 국어 평가에 직접 환산할 수 없다. 과제 형식이 측정 결과에 미치는 영향을 점검하는 근거다.",
+    "codes": "B2 C2 D1 D2"
+  },
+  {
+    "id": "R28",
+    "topic": "측정과 해석",
+    "who": "Duke·Cartwright 2021",
+    "title": "The Science of Reading Progresses — Communicating Advances Beyond the Simple View of Reading",
+    "url": "https://eric.ed.gov/?id=EJ1298048",
+    "level": "초록",
+    "method": "읽기 연구 종합과 능동적 읽기 모형 제안",
+    "result": "단어 읽기와 언어 이해의 중첩 및 자기조절 과정의 역할을 강조했다.",
+    "limit": "이론 모형이다. 이 도감의 36개 분류나 하위 기능 간 독립성을 검증한 자료가 아니다.",
+    "codes": "B2 C1 D2 H2 H3"
+  },
+  {
+    "id": "R29",
+    "topic": "기초와 언어",
+    "who": "Justice 외 2009",
+    "title": "Accelerating preschoolers’ early literacy development through classroom-based teacher-child storybook reading and explicit print referencing",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/19124650/",
+    "level": "초록",
+    "method": "취학 전 아동 106명, 23개 학급, 학급 단위 무작위 비교. 30주간 120회",
+    "result": "같은 책을 같은 빈도로 읽되 인쇄된 글자에 명시적으로 주의를 이끈 학급에서 인쇄물 개념, 알파벳 지식, 이름 쓰기 향상이 더 컸다.",
+    "limit": "한글·말소리와 글의 일대일 대응을 직접 평가한 연구는 아니다. 주의를 끄는 방식에 관한 간접 근거다.",
+    "codes": "A2 B1"
+  },
+  {
+    "id": "R30",
+    "topic": "형성과 전이",
+    "who": "Chen·Klahr 1999",
+    "title": "All Other Things Being Equal — Acquisition and Transfer of the Control of Variables Strategy",
+    "url": "https://eric.ed.gov/?id=EJ597753",
+    "level": "초록",
+    "method": "7~10세의 변인 통제 전략 습득과 다른 상황으로의 적용 연구",
+    "result": "직접적인 전략 설명과 점검 질문을 함께 제공한 조건에서 변인 통제와 전이가 관찰됐다. 질문만 제공한 조건은 결과가 달랐다.",
+    "limit": "과학 탐구에서의 추론이다. 국어과의 해석·논증도 같은 방법으로 검증한다는 주장은 유보한다.",
+    "codes": "G3 H4"
+  }
+];
+const skills={"A1":"말소리 나누고 합치기","A2":"말과 글의 대응 찾기","A3":"개념과 어휘 넓히기","A4":"사건과 관점 말하기","B1":"자모와 소리 연결하기","B2":"음절 조립과 해독","B3":"소리와 표기 대조하기","B4":"생각을 문자로 옮기기","C1":"형태와 문맥으로 뜻 찾기","C2":"의미 단위로 읽기","C3":"문장 속 역할 파악하기","C4":"조건과 예외 해석하기","D1":"정보와 지시 대상 찾기","D2":"단서로 추론하기","D3":"글의 구조와 요지 찾기","D4":"표현의 효과 해석하기","E1":"생각을 문장으로 만들기","E2":"목적에 맞게 조직하기","E3":"문단으로 초고 쓰기","E4":"독자 반응으로 고쳐쓰기","F1":"질문에 맞는 자료 고르기","F2":"출처 교차 확인하기","F3":"자료 사이의 차이 해명하기","F4":"쟁점별로 종합하여 쓰기","G1":"근거와 주장의 간격 찾기","G2":"반론에 따라 주장 조정하기","G3":"분야의 기준으로 지식 만들기","G4":"관점과 형식으로 재창작하기","H1":"목표 세우고 지식 확인하기","H2":"이해가 깨진 곳 알아차리기","H3":"전략을 바꾸고 재확인하기","H4":"새 상황에 옮겨 쓰기","S1":"읽기 선택과 지속","S2":"경험 글과 독자 소통","S3":"협업과 출처 윤리","S4":"복합양식으로 소통하기"};
+const first=['P01','K03','K04','K06','K07','K09','R11','R12','R01','R17'];
+const byId=id=>document.getElementById(id),all=['q','topic','codes','kind','level'],kindName={P:'참조 문서',R:'해외 연구',K:'국내 연구'};
+const escapeHTML=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+for(const topic of [...new Set(rows.map(x=>x.topic))].sort((a,b)=>a.localeCompare(b,'ko')))byId('topic').add(new Option(topic,topic));
+for(const [id,n] of Object.entries(skills))byId('codes').add(new Option(id+' · '+n,id));
+const skillText=code=>code==='전체'?'전체 기능':code+' '+skills[code];
+const selectedSkills=r=>r.codes.split(' ').map(skillText).join(', ');
+let shown=[],priority=false;
+const anchor=(url,label)=>'<a target="_blank" rel="noopener" href="'+escapeHTML(url)+'">'+label+' ↗</a>';
+function entry(r){
+ let [title,who,method,result,limit]=[r.title,r.who,r.method,r.result,r.limit].map(escapeHTML);
+ return '<article id="'+r.id+'"><div><div class="ref"><a class="id" href="#'+r.id+'">'+r.id+'</a>　<strong>'+r.topic+'</strong>　'+kindName[r.id[0]]+'</div><h2>'+title+'</h2>'+
+ '<div class="ref">'+who+'　<span class="level">'+r.level+'</span></div><div class="refs">'+anchor(r.url,'출처 열기')+(r.second?anchor(r.second,({P01:'첨부 PDF',K03:'공개 논문',R03:'ERIC 요약',P06:'권고 1'})[r.id]):'')+'</div></div>'+
+ '<div><dl><dt>설계·범위</dt><dd>'+method+'</dd><dt class="finding">주요 내용</dt><dd class="finding">'+result+'</dd><dt>해석 범위</dt><dd>'+limit+'</dd></dl><div class="tagline">'+
+ (r.codes==='전체'?'<small>전체 기능 공통</small>':r.codes.split(' ').map(c=>'<button data-skill="'+c+'">'+skillText(c)+'</button>').join(''))+'</div></div></article>';
+}
+function render(){
+ const [q,topic,code,kind,level]=all.map(id=>byId(id).value);
+ const words=q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ shown=rows.filter(r=>(!priority||first.includes(r.id))&&(!kind||r.id[0]===kind)&&(!topic||topic===r.topic)&&(!level||level===r.level)&&(!code||r.codes.split(' ').includes(code))&&words.every(w=>[r.id,r.who,r.title,r.topic,r.result,r.limit,r.method,selectedSkills(r)].join(' ').toLowerCase().includes(w)));
+ if(priority)shown.sort((a,b)=>first.indexOf(a.id)-first.indexOf(b.id));
+ byId('count').innerHTML='<b>'+shown.length+'건</b> <small> / 전체 '+rows.length+'건</small>';
+ byId('first').setAttribute('aria-pressed',String(priority));byId('first').classList.toggle('primary',priority);
+ byId('first').textContent=priority?'추천 선택 해제':'먼저 읽을 10건';
+ byId('items').innerHTML=shown.map(entry).join('');
+ byId('none').hidden=!!shown.length;byId('save').disabled=!shown.length;
+}
+function reset(){for(const i of all)byId(i).value='';priority=false}
+for(const i of all)byId(i).addEventListener('input',render);
+byId('reset').onclick=()=>{reset();render();byId('q').focus()};
+byId('first').onclick=()=>{const keep=!priority;if(keep)reset();priority=keep;render()};
+byId('items').onclick=e=>{const id=e.target.closest('[data-skill]')?.dataset.skill;if(id){reset();byId('codes').value=id;render();window.scrollTo(0,0);byId('codes').focus({preventScroll:true})}};
+byId('save').onclick=()=>{
+ const table=[['번호','자료 구분','주제','저자 및 연도','표제','확인 범위','대상과 방법','주요 내용','해석 범위','관련 기능','출처','추가 안내'],...shown.map(r=>[r.id,kindName[r.id[0]],r.topic,r.who,r.title,r.level,r.method,r.result,r.limit,selectedSkills(r),r.url,r.id==='P01'?'[별책5] 국어과 교육과정.pdf 14쪽':r.second||''])];
+ const csv='\uFEFF'+table.map(row=>row.map(t=>'"'+String(t).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='사고기능-문헌-'+shown.length+'건.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+};
+render();const hash=location.hash.slice(1);if(rows.some(r=>r.id===hash))byId(hash).scrollIntoView();
+</script></body></html>

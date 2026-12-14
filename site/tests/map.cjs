@@ -24,7 +24,7 @@ const allSkills = source.skills.map(s => s.id).sort();
   const settle = () => page.evaluate(() => new Promise(done =>
     requestAnimationFrame(() => requestAnimationFrame(() => done()))));
   const openHome = async fragment => {
-    await page.goto(url + fragment);
+    await page.goto(url + (fragment || '#view=map'));
     await visible('#atlasMap').waitFor();
     await settle();
   };
@@ -246,6 +246,8 @@ const allSkills = source.skills.map(s => s.id).sort();
     await action('catalog').click();
     await visible('#catalog').waitFor();
     await action('home').click();
+    await visible('.iq-main').waitFor();
+    await action('map').click();
     await visible('#atlasMap').waitFor();
     await page.fill('#query','기사 30분');
     await visible('#detail h1').waitFor();

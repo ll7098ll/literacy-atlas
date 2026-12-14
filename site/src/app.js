@@ -14,24 +14,39 @@
   const storeKey='literacy-bookmarks-v1';
   let saved=new Set();
   try{saved=new Set(JSON.parse(localStorage.getItem(storeKey)||'[]').filter(k=>byKey.has(k)))}catch{}
+  // v1 keeps its existing list of keys. Store only the last learning context for each saved standard.
+  const contextKey=storeKey+'-skills', contexts=new Map();
+  try{
+    for(const [key,source] of JSON.parse(localStorage.getItem(contextKey)||'[]')){
+      if(!saved.has(key)||!source||!bySkill.has(source.skill))continue;
+      const view=window.Inquiry.normalize(source);
+      if('k/'+view.code===key)contexts.set(key,{view:'skills',...view});
+    }
+  }catch{}
   let editing=false, state, current, toastTimer, lastQuery='', base=search(''), listing=[];
   const extra=['p','b','a','f','i'], types=['all','k','s','r','w','l','t','o'];
   const filters=['align','grade','area','group','genre','organization','mode'];
-  const mapUI=window.LiteracyMap, mapRoot=$('#atlasMap');
-  const defaults={kind:'k',q:'',item:'',origin:'',step:0,view:'list',station:'',skill:'',goal:'',from:'',chart:'',saved:'',grid:'',sort:'',...Object.fromEntries(filters.map(k=>[k,'']))};
+  const mapUI=window.LiteracyMap, mapRoot=$('#atlasMap'), inquiry=$('#inquiry');
+  const onInquiry=()=>state.view==='skills'||state.view==='compare';
+  const canAlign=id=>bySkill.has(id)||byGoal.has(id);
+  const parentSkill=id=>byGoal.get(id)?.skill||id;
+  const defaults={code:'',part:'',pane:'',set:'',left:'',right:'',aim:0,kind:'k',q:'',item:'',origin:'',step:0,view:'list',station:'',skill:'',goal:'',from:'',chart:'',saved:'',grid:'',sort:'',...Object.fromEntries(filters.map(k=>[k,'']))};
   const readURL=()=>{
     const p=new URLSearchParams(location.hash.slice(1)), s={...defaults};
     for(const k of Object.keys(s))if(p.has(k))s[k]=p.get(k);
+    if(!p.has('q')&&history.state?.q)s.q=history.state.q;
     if(!Object.hasOwn(names,s.kind))s.kind='k';
     if(s.area==='독서와 작문'){s.grade='독서와 작문';s.area=''}
     if(!grades.includes(s.grade))s.grade='';
     if(!areaOptions(s.grade).includes(s.area))s.area='';
     if(!byKey.has(s.item))s.item='';
     if(!p.has('kind') && (s.item||s.q))s.kind=s.q?'all':s.item[0];
-    if(s.kind!=='k'||!bySkill.has(s.align))s.align='';
+    if(s.kind!=='k'||!canAlign(s.align))s.align='';
     if(!bySkill.has(s.origin)&&!byGoal.has(s.origin)&&!byKey.has('k/'+s.origin))s.origin='';
     if(s.item&&!p.has('view'))s.view='detail';
-    if(!p.has('view')&&!s.item&&!s.q&&!s.saved&&s.kind==='k'&&!s.grid&&!s.sort&&!filters.some(k=>s[k]))s.view='map';
+    if(!p.has('view')&&!s.item&&!s.q&&!s.saved&&s.kind==='k'&&!s.grid&&!s.sort&&!filters.some(k=>s[k]))s.view=p.has('kind')||s.skill||s.goal||s.chart||s.station?'map':'skills';
+    if(s.view==='skills')return {...defaults,view:'skills',...window.Inquiry.normalize(s)};
+    if(s.view==='compare')return {...defaults,view:'compare',...window.CompareStudy.normalize(s)};
     if(!Object.hasOwn(mapUI.nodes,s.station))s.station='';
     if(!mapUI.stationOf(s.skill))s.skill='';
     if(!['stages','goals'].includes(s.chart))s.chart='';
@@ -48,6 +63,8 @@
     const params=new URLSearchParams();
     for(const k of Object.keys(defaults))if(s[k] && (k==='kind'||k==='view'||s[k]!==defaults[k]))params.set(k,s[k]);
     if(s.view==='map'&&!s.chart&&!s.skill){params.delete('station');params.delete('from')}
+    // Keep student utterances out of shared URLs, including links in result lists.
+    params.delete('q');
     return '#'+params.toString();
   };
   function toast(text){
@@ -65,8 +82,8 @@
   const groupKeys=['group','genre','organization','mode'];
   const groupNames={group:'글 묶음',genre:'장르',organization:'조직 방식',mode:'매체'};
   const groupOf=x=>['r','w','t'].includes(x.kind)?byKey.get('r/'+x.id).raw:x.kind==='s'?{group:x.raw.area}:x.raw;
-  const groupMatch=x=>(!state.align||x.raw.thinking?.some(m=>m.skill===state.align)) &&
-    groupKeys.every(k=>!state[k]||groupOf(x)[k]===state[k]);
+  const groupMatch=(x,s=state)=>(!s.align||x.raw.thinking?.some(m=>m.skill===s.align||m.goal===s.align)) &&
+    groupKeys.every(k=>!s[k]||groupOf(x)[k]===s[k]);
   const showMeta=x=>meta(x).filter(Boolean).map(esc).join('<em>·</em>');
   function getResults(){
     if(lastQuery!==state.q){lastQuery=state.q;base=search(lastQuery)}
@@ -92,7 +109,9 @@
       return `<button data-area="${a}" aria-pressed="${state.area===a}">${a||'전체 영역'}<small>${n}</small></button>`;
     };
     let second='';
-    if(state.kind==='k')second=filterSelect('align','연결된 사고 기능','전체 사고 기능',d.skills.map(s=>[s.id,s.id+' · '+s.title]));
+    if(state.kind==='k')second=filterSelect('align','연결된 사고 기능','전체 사고 기능',d.skills.flatMap(s=>[
+      [s.id,s.id+' · '+s.title],...(s.id===parentSkill(state.align)?s.subgoals.map(id=>[id,'　'+id+' · '+byGoal.get(id).name]):[])
+    ]));
     if(['r','w','t'].includes(state.kind))second=groupKeys.map(k=>filterSelect(k,groupNames[k],'전체 '+groupNames[k],[...new Set(d.teaching.genre_cases.map(x=>x[k]))])).join('');
     if(state.kind==='s')second=filterSelect('group','사고 기능 지도','전체 9영역',d.areas.map(a=>[a.id,a.id+' · '+a.title]));
     if(state.kind==='o')second=filterSelect('group','관찰 상황','전체 상황',[...new Set(items.filter(x=>x.kind==='o').map(x=>x.obs.group))]);
@@ -110,9 +129,16 @@
   function matchLine(x){
     if(state.grid)return '';
     const line=(label,body)=>'<span class="match"><b>'+esc(label)+'</b> · '+esc(body)+'</span>';
+    if(state.saved&&contexts.has(x.key)){
+      const view=contexts.get(x.key);
+      const name=byKey.get('s/'+view.skill).title;
+      const label=view.pane==='practice'?'다른 글로 연습':view.pane==='goals'?'세부 목표':
+        window.Inquiry.parts(x.raw)[view.part]?.phrase||'별도 연습';
+      return line(view.skill+' · '+name,label);
+    }
     const query=state.q.trim().normalize('NFKC').replace(/[\[\]]/g,'').toLowerCase();
     if(x.kind==='k'){
-      const entries=x.raw.thinking.filter(m=>state.align?m.skill===state.align:
+      const entries=x.raw.thinking.filter(m=>state.align?m.skill===state.align||m.goal===state.align:
         query && ([m.skill,m.goal].some(id=>id?.toLowerCase()===query)||m.name.replace(/\s/g,'').includes(query.replace(/\s/g,''))));
       if(entries.length)return line(entries.every(m=>m.goal)?'연습 목표':'세부 기능',entries.map(m=>m.name).join(' · '));
       if(x.raw.related_skills.some(id=>id.toLowerCase()===query))return line('수업 활동 연계',query.toUpperCase());
@@ -141,7 +167,7 @@
   }
   function catalog(){
     const has=filters.filter(k=>state[k]);
-    const chip=k=>k==='saved'?'책갈피만':k==='align'?state.align+' · '+byKey.get('s/'+state.align).title:
+    const chip=k=>k==='saved'?'책갈피만':k==='align'?state.align+' · '+(byGoal.get(state.align)?.name||byKey.get('s/'+state.align).title):
       k==='group'&&state.kind==='s'?d.areas.find(x=>x.id===state.group)?.title:state[k];
     const heading=state.saved?'책갈피':state.q&&state.kind==='all'?'검색 결과':names[state.kind];
     const mobile=`<button class="filter-open" data-action="filters" aria-label="자료 유형과 필터">${icon('filter',16)}필터${has.length||''}</button>`;
@@ -151,17 +177,28 @@
       <div class="views"><button data-view="list" aria-pressed="${!state.grid}" aria-label="목록 보기" title="목록 보기">${icon('list',18)}</button><button data-view="grid" aria-pressed="${!!state.grid}" aria-label="그림 색인" title="그림 색인">${icon('grid',17)}</button></div></div>
       ${has.length||state.saved?`<div class="chips">${(state.saved?['saved']:[]).concat(has).map(k=>`<button data-remove="${k}">${esc(chip(k))}${icon('x',14)}</button>`).join('')}</div>`:''}`;
     results.className=state.grid?'grid':'';
-    results.innerHTML=listing.length?listing.map(x=>`<a class="result" href="${hash({...state,item:x.key,origin:'',view:'detail',step:stepFor(x,state.q)})}" data-result="${x.key}" ${x.key===current.key?'aria-current="true"':''}>
+    results.innerHTML=listing.length?listing.map(x=>`<a class="result" href="${hash((state.saved&&contexts.get(x.key))||{...state,item:x.key,origin:'',view:'detail',step:stepFor(x,state.q)})}" data-result="${x.key}" ${x.key===current.key?'aria-current="true"':''}>
       ${mark(x)}<span class="r-copy"><strong>${esc(x.title)}</strong><small>${showMeta(x)}</small>${matchLine(x)}</span>
-      ${saved.has(x.key)?icon('bookmark',17):icon('right',17)}</a>`).join(''):empty();
+      ${saved.has(x.key)?icon('bookmark',17):icon('right',17)}</a>`).join(''):empty(chip);
     $('#announcer').textContent=heading+' '+listing.length+'개';
   }
-  function empty(){
+  function empty(chip){
     if(state.saved&&!saved.size)return `<div class="empty">${icon('bookmark',32)}<h3>아직 책갈피가 없어요</h3><p>자료를 열고 책갈피 아이콘을 누르면 여기에 모입니다.</p><button class="btn" data-action="home">자료 찾기</button></div>`;
-    return `<div class="empty">${icon('search',32)}<h3>일치하는 자료가 없어요</h3><p>${state.q?'“'+esc(state.q)+'” 검색어를 줄이거나 ':''}선택한 조건을 바꿔 보세요.</p><button class="btn" data-action="reset">필터 초기화</button><button class="btn" data-action="observations">학생 반응에서 찾기</button></div>`;
+    const suggestions=['saved',...filters].filter(k=>state[k]).map(k=>{
+      const trial={...state,[k]:''};
+      const count=base.filter(x=>(!trial.saved||saved.has(x.key))&&inType(x)&&
+        groupMatch(x,trial)&&matches(x,trial.grade,trial.area)).length;
+      return count?`<button class="btn" data-remove="${k}">${esc(chip(k))} 해제 · ${count}개</button>`:'';
+    }).join('');
+    const reset=base.length?`<button class="btn" data-action="reset">전체 자료에서 보기 · ${base.length}개</button>`:'';
+    return `<div class="empty">${icon('search',32)}<h3>일치하는 자료가 없어요</h3>
+      <p>${base.length?'검색어는 그대로 두고 조건을 바꿔 보세요.':'“'+esc(state.q)+'”에서 핵심 낱말만 남겨 보세요.'}</p>
+      ${suggestions||reset}<button class="btn" data-action="observations">학생 반응에서 찾기</button></div>`;
   }
   const foldState=()=>[...detail.querySelectorAll('details')].flatMap((el,i)=>el.open?[i]:[]);
   function snapshot(nextView){
+    if(onInquiry())return {top:state.view==='compare'?inquiry.scrollTop:$('.iq-main').scrollTop,
+      menu:$('.iq-scroll')?.scrollTop||0,folds:[...inquiry.querySelectorAll('details')].flatMap((el,i)=>el.open?[i]:[])};
     // On phones return from a standard to its open panel. Between map nodes
     // return to the map itself so the previous node is visible again.
     if(state.view==='map')return {mapTop:mapRoot.scrollTop,panelTop:$('#mapPanel')?.scrollTop||0,inspect:nextView!=='map'&&mapRoot.classList.contains('inspect'),...window.goalMap.snapshot()};
@@ -183,7 +220,7 @@
       <h1>${esc(x.title)}</h1>
       ${x.kind==='s'?'<button class="find-on-map" data-action="map">'+icon('map',16)+'성장 지도에서 위치 보기</button>':''}
       ${x.kind==='s'?window.AtlasContent.learner('s',x.id):''}
-      ${window.AtlasContent.render(x,state.step,state.q,state.origin||state.align)}
+      ${window.AtlasContent.render(x,state.step,state.q,state.origin||state.align,state.part)}
       <div class="bottom-tools">${button('notes','w','관찰 기록지')}${button('print','print','교사용 인쇄')}</div>
       <p class="fine">학생의 말과 과제는 수업을 위해 만든 예시입니다. 연결된 활동은 학생의 반응에 맞게 선택하세요.</p>
     </div>`;
@@ -199,14 +236,17 @@
     el.setAttribute('aria-pressed',String(on));el.querySelector('span').textContent=on?'단서 숨기기':'단서 보기';
   }
   function paint(restore={}){
-    const onMap=state.view==='map';
+    const onMap=state.view==='map', onStudy=onInquiry();
+    app.classList.toggle('on-inquiry',onStudy);
+    inquiry.hidden=!onStudy;
+    if(!onStudy)inquiry.replaceChildren();
     app.classList.toggle('on-map',onMap);
     mapRoot.hidden=!onMap;
-    $('main').hidden=onMap;
-    $('#suggest').hidden=onMap;
-    $('.skip').href=onMap?'#atlasMap':'#results';
-    $('[data-action="map"]').setAttribute('aria-pressed',String(onMap));
-    $('[data-action="catalog"]').setAttribute('aria-pressed',String(!onMap));
+    $('main').hidden=onMap||onStudy;
+    $('#suggest').hidden=onMap||onStudy;
+    $('.skip').href=onStudy?'#inquiry':onMap?'#atlasMap':'#results';
+    const active=onMap?'map':onStudy?'skills':state.saved?'saved':state.kind==='k'?'standards':'catalog';
+    document.querySelectorAll('.mode-tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.action===active));
     if(input.value!==state.q)input.value=state.q;
     $('#search kbd').hidden=!!state.q;
     $('[data-action="clear"]').hidden=!state.q;
@@ -222,6 +262,32 @@
     window.skillNetwork.reset();
     window.goalMap.reset();
     mapRoot.replaceChildren();
+    if(onStudy){
+      app.classList.remove('show-doc');
+      listing=[];current=undefined;
+      results.replaceChildren();detail.replaceChildren();toolbar.replaceChildren();sidebar.replaceChildren();
+      if(state.view==='compare'){
+        inquiry.innerHTML='<div class="iq-back"><button class="iq-link" data-action="'+(history.state?.parent?'back':'skills')+'">'+icon('back',16)+'사고 기능으로 돌아가기</button></div>'+window.CompareStudy.render(state);
+        inquiry.scrollTop=restore.top||0;
+        document.title='같은 글로 비교 · 문해력 도감';
+      }else{
+        current=byKey.get('k/'+state.code);
+        inquiry.innerHTML=window.Inquiry.render(state);
+        const mark=inquiry.querySelector('[data-action=mark]');
+        const isSaved=saved.has(current.key);
+        mark.setAttribute('aria-pressed',String(isSaved));
+        mark.title=isSaved?'책갈피 해제':'책갈피 추가';
+        mark.setAttribute('aria-label',mark.title);
+        if(restore.folds)inquiry.querySelectorAll('details').forEach((el,i)=>el.open=restore.folds.includes(i));
+        $('.iq-main').scrollTop=restore.top||0;
+        $('.iq-scroll').scrollTop=restore.menu||0;
+        const sel=$('.iq-pick[aria-current=true]');
+        if(sel&&!restore.menu&&sel.offsetTop+sel.offsetHeight>innerHeight)sel.scrollIntoView({block:'nearest'});
+        document.title=byKey.get('s/'+state.skill).title+' · '+state.code+' · 문해력 도감';
+      }
+      $('#announcer').textContent=document.title;
+      return;
+    }
     const set=getResults();
     app.classList.toggle('show-doc',!!current&&state.view==='detail');
     filterUI(set); catalog();renderDetail(restore);
@@ -234,11 +300,11 @@
   function push(next,mem={},replace=false){
     if(!replace)remember(next.view);
     state=next;
-    history[replace?'replaceState':'pushState'](mem,'',hash(state));
+    history[replace?'replaceState':'pushState']({...mem,q:state.q},'',hash(state));
   }
   function browse(changes={},replace=false){
     editing=false;
-    push({...state,item:'',origin:'',step:0,view:'list',...changes},{},replace);
+    push({...((onInquiry()||state.view==='map')?defaults:state),item:'',origin:'',step:0,view:'list',part:'',...changes},{},replace);
     paint();
   }
   function select(key,n=0,related=false,origin=''){
@@ -247,13 +313,15 @@
     editing=false;
     if(popup.open)popup.close();
     closeDrawer();
-    if(state.view==='map'){
-      push({...defaults,kind:key.split('/')[0],item:key,origin,step:n,view:'detail',station:state.station,skill:state.skill,goal:state.goal,from:state.from,chart:state.chart},{parent:true});
+    if(state.view==='map'||onInquiry()){
+      const same=state.view==='skills'&&key==='k/'+state.code;
+      if(!origin&&same)origin=state.skill;
+      push({...defaults,kind:key.split('/')[0],item:key,origin,part:same?String(state.part):'',step:n,view:'detail',station:state.station,skill:state.skill,goal:state.goal,from:state.from,chart:state.chart},{parent:true});
       paint();detail.focus({preventScroll:true});
       return;
     }
     const list=results.scrollTop;
-    const next={...state,item:key,origin,step:n,view:'detail'};
+    const next={...state,item:key,origin,step:n,view:'detail',part:''};
     push(next,{parent:related&&!!current,list});
     current=byKey.get(key);app.classList.add('show-doc');
     results.querySelector('[aria-current]')?.removeAttribute('aria-current');
@@ -276,14 +344,23 @@
   }
   function toggleSave(){
     const key=current.key, was=saved.has(key);
-    if(was)saved.delete(key);else saved.add(key);
+    if(was){
+      saved.delete(key);
+      contexts.delete(key);
+    }else{
+      saved.add(key);
+      if(state.view==='skills')contexts.set(key,{view:'skills',...window.Inquiry.normalize(state)});
+    }
     let ok=true;
-    try{localStorage.setItem(storeKey,JSON.stringify([...saved]))}catch{ok=false}
+    try{
+      localStorage.setItem(storeKey,JSON.stringify([...saved]));
+      localStorage.setItem(contextKey,JSON.stringify([...contexts]));
+    }catch{ok=false}
     if(state.saved&&was)browse({},true);
     else{
-      const el=detail.querySelector('[data-action="mark"]');
+      const el=(onInquiry()?inquiry:detail).querySelector('[data-action="mark"]');
       el.setAttribute('aria-pressed',String(!was));el.title=was?'책갈피 추가':'책갈피 해제';el.setAttribute('aria-label',el.title);
-      const y=results.scrollTop;catalog();results.scrollTop=y;
+      if(!onInquiry()){const y=results.scrollTop;catalog();results.scrollTop=y;}
       $('#savedCount').textContent=saved.size;
     }
     toast((was?'책갈피에서 뺐습니다.':'책갈피에 담았습니다.')+(ok?'':' 이 창에서만 유지됩니다.'));
@@ -306,12 +383,12 @@
       `<div class="papers">${button('notes','w','관찰 기록지')}${paper('pck',70,70,'기록지 원본 70쪽')}</div>`);
   }
   function help(){
-    pop('문해력 도감 사용법',pair('성장 지도에서 시작하기','지도의 아래쪽 1단계에서 위쪽 6단계까지 과제의 범위가 넓어집니다. 기능을 누르면 그 바탕이 되는 기능과 다음에 쓰일 기능이 강조됩니다. 세부 목표와 수업 활동을 열거나 6단계 지도로 바꿔 보세요.')+pair('학생의 말로 찾아보세요','검색창에 학생이 한 말, 글 제목, 성취기준 코드를 입력하세요. ‘기사 30분’처럼 낱말과 시간을 함께 찾아도 됩니다.')+
-      links(['o/OB3','k/4국04-04','l/L3'])+pair('교육과정에서 찾기','상단 ‘교육과정’에서 사고 기능이나 학년군을 고르세요. 기준별 세부 사고 기능에서 원문 구절과 관찰할 행동을 함께 볼 수 있습니다. 성장 지도에서 기능을 누른 뒤 ‘연결된 성취기준’을 열어도 됩니다.')+
+    pop('문해력 도감 사용법',pair('사고 기능에서 시작하기','기능을 고르고 원문에서 강조한 구절을 선택하세요. 학생이 내릴 판단과 관찰할 행동이 함께 바뀝니다. 같은 글로 비교에서는 요약과 매체 소통의 요구를 두 학년에서 비교할 수 있습니다.')+pair('성장 지도에서 시작하기','지도의 아래쪽 1단계에서 위쪽 6단계까지 과제의 범위가 넓어집니다. 기능을 누르면 그 바탕이 되는 기능과 다음에 쓰일 기능이 강조됩니다. 세부 목표와 수업 활동을 열거나 6단계 지도로 바꿔 보세요.')+pair('학생의 말로 찾아보세요','검색창에 학생이 한 말, 글 제목, 성취기준 코드를 입력하세요. ‘기사 30분’처럼 낱말과 시간을 함께 찾아도 됩니다.')+
+      links(['o/OB3','k/4국04-04','l/L3'])+pair('교육과정에서 찾기','상단 ‘성취기준’에서 사고 기능이나 학년군을 고르세요. 기준별 세부 사고 기능에서 원문 구절과 관찰할 행동을 함께 볼 수 있습니다. 성장 지도에서 기능을 누른 뒤 ‘연결된 성취기준’을 열어도 됩니다.')+
       window.Curriculum.allButton()+pair('수업에서 활용하기','성취기준, 읽기와 쓰기, 통합 수업, 사고 기능에서 ‘학생 화면’을 열면 교사용 해설을 가릴 수 있어요. L1은 학생지를 뒤집고 시작하고, L2는 첫 예측을 들은 뒤 문자를 공개하세요.')+
       pair('그림 색인과 기준 비교','목록 오른쪽 네모 네 개를 누르면 그림 색인이 열립니다. 성취기준을 고르고 ‘기준 비교’를 누르면 두 기준의 질문과 활동을 나란히 볼 수 있어요.')+
       pair('키보드와 인쇄','Ctrl K로 검색창으로 이동합니다. Tab으로 자료와 버튼을 선택하고 Enter로 엽니다. Esc로 대화창을 닫습니다. 인쇄물은 PDF 뷰어에서 표시된 쪽을 선택하세요.')+
-      pair('저장과 공유','책갈피는 이 브라우저에만 저장합니다. 관찰 기록은 새로고침하거나 탭을 닫으면 사라집니다. 주소에는 검색어와 선택한 조건이 포함되므로 개인 정보를 입력하지 마세요. 파일 주소는 같은 기기에서만 열립니다.')+
+      pair('저장과 공유','책갈피는 이 브라우저에만 저장합니다. 사고 기능에서 담으면 기준마다 선택한 기능과 구절을 한 곳씩 기억합니다. 관찰 기록은 새로고침하거나 탭을 닫으면 사라집니다. 공유 주소에는 자유 검색어를 넣지 않습니다. 이름 등 개인 정보는 입력하지 마세요. 파일 주소는 같은 기기에서만 열립니다.')+
       section('자료를 만든 방법',para('2022 개정 국어과의 모든 성취기준을 수업 활동과 연결했습니다. 별책 5에서 기준 원문, 개별 해설이 있는 경우 그 해설, 적용 시 고려 사항을 옮겼습니다. 제목, 발문, 관찰 예시, 사고 기능 연결은 도감에서 구성했습니다. 독서와 탐구, 태도 관련 기준은 여러 차례 이어서 살펴보세요.')+
         para('통합 원고 v4 · 검토일 '+d.review_date)+links(['f/K1','i/world']))+button('library','library','자료 서가'));
   }
@@ -324,20 +401,31 @@
   }
   const notes=new Map();
   function record(){
-    const key=current?.key||'common', fields=notes.get(key)||[];
-    pop('관찰 기록지',`<h3>${esc(current?.title||'수업 기록')}</h3><p class="fine">새로고침하거나 탭을 닫으면 기록이 사라집니다. 이름 등 개인 정보는 적지 마세요.</p>
+    const active=(state.view==='skills'?inquiry:detail).querySelector('.iq-teach [data-clause][aria-pressed=true]');
+    const clause=active&&current?.kind==='k'?window.Inquiry.parts(current.raw)[active.dataset.clause]:null;
+    const key=[current?.key||'common',clause?.skill||state.skill,active?.dataset.clause,state.pane,state.step].join('/');
+    const moment=new Date();
+    const date=new Date(moment.getTime()-moment.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    if(!notes.has(key))notes.set(key,{7:date});
+    const fields=notes.get(key);
+    const task=clause?clause.skill+' · '+clause.phrase:state.view==='skills'?state.skill+' · '+byKey.get('s/'+state.skill).title:'';
+    const activity=current?.kind==='k'?current.id+' · '+current.title:current?.title||'수업 기록';
+    const levels=['미관찰','다시 확인','지원 후 수행','독립 수행'];
+    const observed=['읽기','쓰기'].map((name,i)=>`<label class="iq-status">${name} 수행<select data-note="${i+5}" aria-label="${name} 수행">${options(levels,fields[i+5]||levels[0])}</select><span class="print-value">${esc(fields[i+5]||levels[0])}</span></label>`).join('');
+    pop('관찰 기록지',`<h3>${esc(activity)}</h3>${task?para(task):''}<p class="fine">새로고침하거나 탭을 닫으면 기록이 사라집니다. 이름 등 개인 정보는 적지 마세요.</p>
+      <label class="iq-status">관찰일<input type="date" data-note="7" value="${esc(fields[7])}"><span class="print-value">${esc(fields[7])}</span></label>
       ${d.teaching.observation_fields.map((f,i)=>`<label class="field">${i+1}. ${esc(f)}<textarea rows="2" data-note="${i}">${esc(fields[i])}</textarea><span class="print-value">${esc(fields[i])}</span></label>`).join('')}
-      <div class="papers">${button('print','print','기록지 인쇄')}${paper('pck',70,70,'원본 70쪽')}</div>`,'record');
+      <div class="iq-forks">${observed}</div><div class="papers">${button('print','print','기록지 인쇄')}${paper('pck',70,70,'원본 70쪽')}</div>`,'record');
     popup.dataset.key=key;
   }
   async function copyURL(){
-    const url=location.href.split('#')[0]+hash({...state,item:current.key,view:'detail'});
+    const url=location.href.split('#')[0]+hash(onInquiry()?state:{...state,item:current.key,view:'detail'});
     try{await navigator.clipboard.writeText(url);toast(location.protocol==='file:'?'이 컴퓨터에서 열 수 있는 주소를 복사했습니다.':'자료 주소를 복사했습니다.')}
     catch{pop('자료 주소',`<input id="shareURL" aria-label="자료 주소" readonly value="${esc(url)}">`);$('#shareURL').select()}
   }
   function query(text,live=false){
     const replace=live&&editing;
-    const code=text.replace(/[\[\]\s]/g,'');
+    const code=text.replace(/[\[\]\s]/g,'').replace(/(\d{2})(\d{2})$/,'$1-$2');
     const direct=byKey.get('k/'+code);
     const clear=direct&&!matches(direct,state.grade,state.area)?{grade:'',area:''}:{};
     browse({q:text,kind:'all',align:'',saved:'',sort:'',...clear,...Object.fromEntries(groupKeys.map(g=>[g,'']))},replace);
@@ -372,15 +460,78 @@
     visitMap(mapUI.stationOf(id)||'A',id,focus,'goals',goal);
   }
   function aligned(id){
-    if(!bySkill.has(id))return;
+    if(!canAlign(id))return;
     if(popup.open)popup.close();
     closeDrawer();
-    browse({...defaults,align:id,sort:'code',skill:id,station:mapUI.stationOf(id),chart:state.chart});
+    const parent=parentSkill(id);
+    browse({...defaults,align:id,sort:'code',skill:parent,station:mapUI.stationOf(parent),chart:state.chart});
     (compact.matches?results:detail).focus({preventScroll:true});
   }
+  function explore(changes,keepPosition=false){
+    const before=state.view==='skills',oldGroup=state.group;
+    const prior=before?snapshot():{};
+    if(popup.open)popup.close();
+    closeDrawer();
+    editing=false;
+    const normalized=window.Inquiry.normalize({group:before?state.group:'',...changes});
+    const target={...defaults,view:'skills',...normalized};
+    const same=before&&state.skill===target.skill&&state.code===target.code;
+    push(target,{parent:before?history.state?.parent:state.view!=='map'},keepPosition&&same);
+    paint(keepPosition?prior:{menu:before&&oldGroup===normalized.group?prior.menu:0});
+    $('.iq-main').focus({preventScroll:true});
+  }
+  function study(changes,refresh=false){
+    if(popup.open)popup.close();
+    closeDrawer();
+    const old=refresh?snapshot():{};
+    const target={...defaults,view:'compare',...window.CompareStudy.normalize(changes)};
+    push(target,{parent:refresh?history.state?.parent:true},refresh);
+    paint(old);
+    inquiry.focus({preventScroll:true});
+  }
+  function present(passage,question,code){window.openClassroom('inquiry',{passage,question,code})}
+  function comparisonEvent(event){
+    if(state.view==='compare')window.CompareStudy.handle(event,state,s=>study(s,true),present);
+  }
+  inquiry.addEventListener('click',comparisonEvent);
+  inquiry.addEventListener('change',comparisonEvent);
+  inquiry.addEventListener('change',event=>{
+    const el=event.target;
+    if(el.hasAttribute('data-iq-group')){
+      const first=d.skills.find(s=>s.area===el.value);
+      explore({group:el.value,skill:first?.id||state.skill});
+      $('[data-iq-group]').focus({preventScroll:true});
+    }
+    if(el.hasAttribute('data-iq-mobile')){
+      explore({skill:el.value});
+      $('[data-iq-mobile]').focus({preventScroll:true});
+    }
+    if(el.id==='iq-code'){
+      explore({skill:state.skill,code:el.value});
+      $('#iq-code').focus({preventScroll:true});
+    }
+  });
+  function clause(code,part){
+    const k=byKey.get('k/'+code).raw, row=window.Inquiry.parts(k)[part];
+    if(!row)return;
+    if(state.view==='skills'){
+      explore({skill:row.skill,code,part},true);
+    }else{
+      const savedView=snapshot();
+      push({...state,item:current.key,part:String(part)},{...history.state,...savedView},true);
+      renderDetail(savedView);
+    }
+    const box=state.view==='skills'?inquiry:detail;
+    const active=box.querySelector('[data-clause="'+part+'"]');
+    active?.focus({preventScroll:true});
+    $('#announcer').textContent=row.decision||row.action;
+  }
   const actions={
-    thinkingCSV:window.Thinking.downloadTable,
-    home:()=>visitMap('A','','map',''),
+    thinkingCSV:()=>window.Thinking.downloadTable(),
+    questionCSV:()=>window.Thinking.downloadTable(true),
+    home:()=>explore({skill:'D3'}),
+    skills:()=>explore({skill:current?.kind==='s'?current.id:state.skill||'D3',code:current?.kind==='k'?current.id:''}),
+    standards:()=>browse({...defaults,kind:'k'}),
     stages:()=>visitMap(state.station||'A',state.skill,'map','stages'),
     network:()=>visitMap(state.station||'A',state.skill,'map',''),
     clearNode:()=>visitMap('A','','map',''),
@@ -403,7 +554,7 @@
     },
     mapTop:()=>mapUI.focusMap(state.station),
     legend:()=>pop('지도 읽는 법',mapUI.legend()),
-    catalog:()=>{if(state.view==='map')browse({...defaults,station:state.station,skill:state.skill,goal:state.goal,from:state.from,chart:state.chart});else browse(defaults)},
+    catalog:()=>browse({...defaults,kind:'r'}),
     clear:()=>{query('');input.focus()},
     reset:()=>browse({...defaults,kind:'all',q:state.q,grid:state.grid}),
     observations:()=>browse({...defaults,kind:'o'}), saved:()=>browse({...defaults,saved:state.saved?'':'1',kind:state.saved?'k':'all'}),
@@ -430,6 +581,26 @@
     if(!el||event.target.closest('.cls-room')||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     const a=el.dataset;
     if(el.matches('.skip')){event.preventDefault();$(el.getAttribute('href')).focus();return}
+    if(a.explore){
+      const sameClause=el.closest('.iq-teach')&&current?.id===a.code;
+      explore({skill:a.explore,code:a.code,pane:a.pane||'',part:sameClause?state.part:''});return;
+    }
+    if(a.openPane!==undefined){
+      explore({skill:state.skill,code:state.code,part:state.part,pane:a.openPane});
+      $('.iq-tabs [aria-pressed=true]').focus({preventScroll:true});
+      return;
+    }
+    if(a.clause!==undefined){clause(a.code,Number(a.clause));return}
+    if(a.project){
+      const k=byKey.get('k/'+a.project).raw;
+      present(k.material,window.Inquiry.parts(k)[Number(a.index)].prompt,k.code);
+      return;
+    }
+    if(a.comparison){
+      const other={'2국02-03':'4국02-02','9국02-02':'6국02-01','12문영01-10':'9국06-04'}[a.code];
+      study({set:a.comparison,...(other?{left:other,right:a.code}:{})});
+      return;
+    }
     if(a.goal){
       if(a.goal===state.goal&&el.closest('#goalNetwork'))actions.goalClear();
       else visitGoal(a.goal,'',el.closest('#goalNetwork')?'nearest':'center');
@@ -450,6 +621,9 @@
       return;
     }
     if(a.align){aligned(a.align);return}
+    if(a.result&&state.saved&&contexts.has(a.result)){
+      event.preventDefault();explore(contexts.get(a.result));return;
+    }
     if(a.jump||a.result){event.preventDefault();select(a.jump||a.result,Number(a.to)||0,!!a.jump,a.origin);return}
     if(a.class){const [kind,id]=a.class.split('/');window.openClassroom(kind,id,Number(a.n)||1);return}
     if(a.step){changeStep(Number(a.step));return}

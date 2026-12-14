@@ -1,76 +1,145 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+// The teacher edition reads only concept essays, editorial interpretations,
+// curriculum text, vector marks and the annotated bibliography.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { glyph } from '../기획도구/lesson-marks.mjs';
-import curriculum from './curriculum/data.cjs';
-
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
-const read = name => readFileSync(name, 'utf8').replace(/^\uFEFF/,'');
-const json = name => JSON.parse(read(name));
-const d = json('outputs/literacy-map.json');
-const rw = json('outputs/reading-writing.json');
-const t = d.teaching, w = d.writing;
-const {standards} = curriculum;
-
-function index(rows, n, field='id') {
-  const ids = new Set(rows.map(row=>row[field]));
-  assert.equal(rows.length,n);
-  assert.equal(ids.size,n);
-  return id=>assert(ids.has(id),'연결 대상 누락 '+id);
+const read = file => readFileSync('site/'+file,'utf8').replace(/^\uFEFF/,'');
+const file = name => JSON.parse(read('curriculum/'+name+'.json'));
+const {file:book,sha256,groups,standards,courses,areas} = file('official');
+assert.equal(createHash('sha256').update(readFileSync(book)).digest('hex'),sha256);
+assert.deepEqual(JSON.parse(read('release.json')),['index.html',book]);
+const {categories,skills}=file('teacher-index');
+const refs=file('research');
+const ids=Object.keys(skills);
+assert.equal(ids.length,36);
+const essays=['abc','dhs','d3','efg'].map(x=>file('teacher-'+x));
+assert.deepEqual(essays.flatMap(Object.keys).sort(),ids.slice().sort());
+const valid=t=>typeof t==='string'&&t.trim().length;
+const pairs=(list,n)=>list.length>=n && list.every(p=>p.length===2 && p.every(valid));
+for(const [id,s] of Object.entries(skills)){
+  const row=essays.find(e=>e[id])[id];
+  assert(['definition','knowledge','scene','voice','shift','transfer'].every(k=>valid(row[k])),id);
+  assert(pairs(row.decisions,3)&&pairs(row.errors,2)&&pairs(row.related,2),id);
+  assert(row.growth.length===3 && row.growth.every(valid),id);
+  assert(row.related.every(([key])=>ids.includes(key)&&key!==id),id);
+  Object.assign(s,row);
 }
-assert.equal(d.format_version,4);
-const standard=index(standards,257,'code'), skill=index(d.skills,36), goal=index(d.subgoals,108),
-  source=index(d.references,94), lesson=index(t.lessons,4), genre=index(t.genre_cases,21),
-  focus=index(w.phases.flatMap(p=>p.subskills),24), stage=index(w.cases.flatMap(c=>c.stages),126);
-index(t.cards,36,'skill');
-index(w.cases,21,'genre_case');
-index(rw.cases,21);
-const marks={};
-for(const s of standards) {
-  assert(s.title && s.prompt && s.aliases.length && s.material && s.check && s.related_skills.length,s.code);
-  marks[s.code]=glyph(s.code);
-  source(s.source); s.related_skills.forEach(skill);
+assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
+assert.equal(new Set(refs.map(r=>r.url)).size,refs.length);
+for(const r of refs){
+  r.codes=r.codes.split(' ');
+  assert(r.codes.every(k=>ids.includes(k)||k==='전체'),r.id);
+  assert(r.url.startsWith('https://') && r.result && r.limit && r.level,r.id);
 }
+for(const id of ids)assert(refs.some(r=>r.codes.includes(id)),id);
+const edits=file('interpret-pilots');
+for(const band of ['primary','secondary','elective']){
+  for(const line of read('curriculum/interpret-'+band+'.psv').trim().split(/\r?\n/)){
+    const [code,name,scope,...clauses]=line.split('|').map(v=>v.trim());
+    assert(!edits[code],code);
+    const parts=clauses.map(t=>{
+      const a=t.split('/').map(v=>v.trim());
+      assert.equal(a.length,3,t);
+      return [a[1],a[0]==='-'?'':a[0],a[2]];
+    });
+    edits[code]={name,scope,parts};
+  }
+}
+// One-based decision numbers are editorial cross-references in clause order.
+// A zero indicates a broader relation or a disposition with no specific decision.
+const mapped=new Set();
+for(const band of ['pilots','primary','secondary','elective']){
+  const lines=read('curriculum/judgment-'+band+'.txt').trim().split(/\r?\n/);
+  for(const line of lines){
+    const [code,...targets]=line.split('|');
+    const row=edits[code];
+    assert(row && !mapped.has(code) && targets.length===row.parts.length,line);
+    mapped.add(code);
+    row.parts.forEach((part,i)=>{
+      const decisions=targets[i]==='0'?[]:targets[i].split(',').map(Number);
+      assert(decisions.every(n=>Number.isInteger(n) && n>0 && skills[part[1]]?.decisions[n-1]),line);
+      assert.equal(decisions.length,new Set(decisions).size);
+      part.push(decisions);
+    });
+  }
+}
+assert.equal(mapped.size,257);
+const pages=file('note-pages'), focus=file('note-focus');
+for(const [key,g] of Object.entries(groups)){
+  assert.equal(g.notes.length,pages[key].length);
+  g.pages=pages[key];
+}
+assert.equal(new Set(standards.map(s=>s.code)).size,257);
+assert.equal(standards.filter(s=>s.explanation).length,153);
+assert.equal(Object.keys(edits).length,257);
+assert(Object.keys(focus).every(c=>edits[c]));
+const coverage=Object.fromEntries(ids.map(id=>[id,0]));
+for(const s of standards){
+  const code=s.code, row=edits[code];
+  assert(row && row.name && row.scope && row.parts.length>=2,code);
+  Object.assign(s,row);
+  s.focus=focus[code]||0;
+  if(s.focus)assert(groups[s.groupKey].notes[s.focus-1],code);
+  for(const [phrase,id,text] of s.parts){
+    assert(phrase && s.statement.includes(phrase) && text && (!id||ids.includes(id)),[code,id,phrase,text].join(' '));
+  }
+  s.ids=[...new Set(s.parts.map(p=>p[1]).filter(Boolean))];
+  assert(s.ids.length,code);
+  for(const k of s.ids) coverage[k]++;
+}
+const marks=Object.fromEntries(standards.map(t=>[t.code,glyph(t.code)]));
 assert.equal(new Set(Object.values(marks)).size,standards.length);
-for(const s of d.skills){
-  s.related.forEach(skill); s.sources.forEach(source); s.links_to_korean.forEach(standard);
+// Link each reading task explicitly. Other uses of a skill in writing or
+// speaking do not automatically imply the same reading process.
+const readingTypes=file('reading-types');
+const branches=readingTypes.evaluative.branches;
+assert.deepEqual(Object.keys(readingTypes),['literal','inferential','evaluative']);
+assert.deepEqual(Object.keys(branches),['appreciative','critical','creative']);
+const types=['literal','inferential',...Object.keys(branches)];
+for(const type of Object.values({...readingTypes,...branches})){
+  assert([type.name,type.short,type.description,...type.aliases].every(valid)&&skills[type.icon]);
 }
-for(const c of t.cards) {
-  skill(c.skill); c.subgoals.forEach(goal); c.units.forEach(lesson); c.sources.forEach(source);
-  for(const x of c.genre_steps) assert.equal(t.genre_cases.find(j=>j.id===x.case).reading_route[x.step-1].skill,c.skill);
+const genreGroups={media:'주장·보도',information:'정보·실용',literature:'문학',digital:'생활·디지털'};
+const passages=Object.keys(genreGroups).flatMap(group=>file('reading-'+group).map(p=>({...p,group})));
+const names=new Set(), byCode=new Map(standards.map(t=>[t.code,t]));
+assert.equal(new Set(passages.map(p=>p.id)).size,passages.length);
+for(const passage of passages){
+  assert(/^[a-z]+$/.test(passage.id)&&[passage.title,passage.genre,passage.text,passage.focus].every(valid),passage.id);
+  if(passage.routes)assert(passage.routes.every(row=>row.length===4&&row.every(valid)),passage.id);
+  if(passage.table)assert(passage.table.length>1&&passage.table.every(row=>
+    row.length===passage.table[0].length && row.length>1 && row.every(valid)),passage.id);
+  for(const key of types){
+    const task=passage[key], label=passage.id+'/'+key;
+    assert(task&&[task.name,task.action,task.question,task.voice,task.check].every(valid),label);
+    assert(!names.has(task.name),label+' '+task.name);
+    names.add(task.name);
+    for(const list of [task.links,task.standards,task.refs]){
+      assert(Array.isArray(list)&&list.length&&new Set(list).size===list.length,label);
+    }
+    for(const target of task.links){
+      const [id,n]=target.split('.');
+      assert(/^[A-Z]\d+\.[1-9]\d*$/.test(target)&&skills[id]?.decisions[n-1],label+' '+target);
+    }
+    for(const id of task.refs)assert(refs.some(r=>r.id===id),label+' '+id);
+    for(const code of task.standards){
+      const t=byCode.get(code);
+      assert(t,label+' '+code);
+      t.reading??=[];
+      if(Object.hasOwn(branches,key)&&!t.reading.includes('evaluative'))t.reading.push('evaluative');
+      if(!t.reading.includes(key))t.reading.push(key);
+    }
+  }
 }
-for(const e of d.edges){ goal(e.source); goal(e.target); assert(d.relation_legend[e.relation]); }
-for(const e of w.relations){ stage(e.source); stage(e.target); }
-for(const e of w.korean_examples){ standard(e.code); genre(e.case); }
-for(const l of t.lessons){ l.goals.forEach(goal); l.genres.forEach(genre); }
-for(const j of t.genre_cases) {
-  j.standards.forEach(standard); assert.equal(j.reading_route.length,4);
-  j.reading_route.forEach(r=>skill(r.skill));
-}
-for(const c of w.cases) {
-  genre(c.genre_case); c.standards.forEach(standard); assert.equal(c.stages.length,6);
-  for(const s of c.stages){ focus(s.focus); s.related_skills.forEach(skill); }
-}
-for(const c of rw.cases) {
-  genre(c.id); genre(c.far.target);
-  assert.equal(c.text,t.genre_cases.find(j=>j.id===c.id).text);
-  for(const p of c.pairs){ stage(p.write.stage_id); skill(p.read.skill); goal(p.related_practice.legacy_id); }
-}
-assert.deepEqual([...t.lessons,...t.genre_cases].map(i=>i.worksheet_page),Array.from({length:25},(_,i)=>i+1));
-const books=json('site/books.json');
-assert.equal(books.national[0],curriculum.file);
-assert.equal(books.activities[2],curriculum.guidePage);
-for(const book of Object.values(books)){
-  assert(existsSync(book[0]),book[0]);
-  const count=readFileSync(book[0]).toString('latin1').match(/\/Type\s*\/Page\b/g)?.length;
-  if(count) assert.equal(count,book[2],book[0]+' 판본과 쪽수를 확인하세요.');
-}
-const src=file=>read('site/src/'+file);
-const data=JSON.stringify({d,rw,curriculum,marks,books,pool:src('pool.svg')}).replaceAll('<','\\u003c');
-const js=['search','ui','curriculum','thinking','evidence','content','classroom','terrain','goalgraph','network','goalmap','map','app'].map(file=>src(file+'.js')).join('\n;\n');
-new Function(js); // fail before writing an unusable page
-const css=['app','evidence','classroom','map','goalgraph','curriculum','network','thinking','goalmap'].map(file=>src(file+'.css')).join('\n');
-const html=src('template.html').replace('/*STYLE*/',()=>css).replace('/*SCRIPT*/',()=>`window.ATLAS=${data};\n${js}`);
+const data={book,categories,skills,standards,groups,refs,areas,courses,marks,readingTypes,passages,genreGroups};
+const json=JSON.stringify(data).replaceAll('<','\\u003c');
+const js=['standard-index','intro','finder','reading','reader'].map(name=>read('src/'+name+'.js')).join('\n;\n');
+new Function(js);
+const html=read('src/teacher.html')
+  .replace('/*STYLE*/',()=>['reader','finder','reading','intro'].map(name=>read('src/'+name+'.css')).join('\n'))
+  .replace('/*DATA*/',()=>json)
+  .replace('/*APP*/',()=>js);
 writeFileSync('index.html',html);
-console.log('문해력 도감 · 연결 검증 및 정적 빌드 완료',Buffer.byteLength(html),'bytes',Object.values(books).map(b=>b[2]));
-
+console.log('교사용 도감',Buffer.byteLength(html),'bytes · 세부 판단',Object.values(skills).reduce((n,x)=>n+x.decisions.length,0),'· 구절',standards.reduce((n,x)=>n+x.parts.length,0),'· 기능별 기준',coverage);

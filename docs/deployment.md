@@ -1,0 +1,50 @@
+# GitHub Pages 배포와 복구
+
+[서비스](https://ll7098ll.github.io/literacy-atlas/) · [배포 실행 기록](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml) · [배포 설정 파일](../.github/workflows/pages.yml) · [편집과 검증](maintenance.md)
+
+**공개 저장소의 `main`에 푸시하면 GitHub Actions가 검사 후 GitHub Pages를 갱신한다.** 저장소 주소는 `github.com/ll7098ll/literacy-atlas`, 서비스 주소는 `ll7098ll.github.io/literacy-atlas/`다. 저장소 설정의 **Pages → Build and deployment → Source**는 **GitHub Actions**를 사용한다.
+
+## 공개 범위
+
+| 위치 | 제공하는 내용 |
+| --- | --- |
+| GitHub 저장소 | 원고와 소스, 기획 문서, 과거 시안, [오프라인 묶음](../문해력-도감.zip), 커밋 이력을 누구나 볼 수 있다. |
+| GitHub Pages | [교사판 HTML](https://ll7098ll.github.io/literacy-atlas/)과 [교육과정 PDF](https://ll7098ll.github.io/literacy-atlas/%5B별책5%5D%20국어과%20교육과정.pdf) 두 파일을 제공한다. 검색 데이터와 해설은 HTML에 포함된다. |
+
+페이지 경로에서 원고 파일이 열리지 않아도 공개 저장소에서는 열 수 있다. 학생 식별 정보, 개인 메모, 인증 키를 커밋하지 않는다. 폴더를 통째로 업로드할 필요가 없다.
+
+## 새 판 올리기
+
+Node.js 22 이상, npm, Python 3을 준비한다. 저장소 최상위 폴더에서 다음 명령으로 원고와 산출물을 확인한다.
+
+```sh
+npm run release
+npm run test:browser
+npm run test:reading
+npm run test:standards
+npm run stage
+git status --short
+```
+
+1. `npm run release`는 빌드와 기본 검사를 거쳐 `문해력-도감.zip`을 갱신하고, 압축을 다시 풀어 원본 두 파일과 대조한다. 브라우저 검사는 [준비 방법](maintenance.md)을 따라 별도로 실행한다.
+2. `npm run stage`는 웹 배포 전에 돌아가는 명령이다. 빌드와 기본 검사를 다시 실행하고 [배포 목록](../site/release.json)에 있는 파일만 `dist/`에 복사한다. [복사 도구](../site/stage.mjs)는 예상하지 못한 항목이 있으면 중단한다. 이 단계에서는 웹사이트가 바뀌지 않는다.
+3. 수정한 원고, 코드, 문서와 갱신된 `index.html`, `문해력-도감.zip`을 선택해 커밋하고 `main`에 반영한다. `dist/`는 빌드 때 생성하므로 커밋하지 않는다.
+4. [배포 실행 기록](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml)에서 해당 커밋의 **build**와 **deploy**가 모두 성공했는지 확인한다. 같은 판을 다시 배포하려면 **Run workflow**에서 `main`을 선택한다.
+
+## 배포 확인
+
+같은 커밋을 체크아웃한 폴더에서 `npm run verify:live`를 실행한다. [확인 스크립트](../site/verify-live.mjs)는 홈페이지와 PDF의 응답 형식과 SHA-256을 로컬 파일과 대조하고 Pages의 README와 원본 JSON 경로가 404인지 확인한다.
+
+- [6국02-01](https://ll7098ll.github.io/literacy-atlas/#6국02-01)에서 **기준 비교**를 열어 중학교 요약 기준을 확인한다.
+- [9국02-02](https://ll7098ll.github.io/literacy-atlas/#9국02-02)에서 공통 고려 사항의 PDF 53쪽 링크를 연다. 브라우저에 따라 PDF를 내려받아 열 수도 있다.
+- [읽기 예문](https://ll7098ll.github.io/literacy-atlas/#reading/literal/survey)에서 질문을 바꾸고 새로고침해 선택한 화면이 유지되는지 확인한다.
+
+## 실패와 복구
+
+| 증상 | 조치 |
+| --- | --- |
+| 원문이나 연결 검사 실패 | 첫 오류에 표시된 기준 코드나 예문 ID로 [원고](../site/curriculum/)를 찾는다. 이전 성공 판은 계속 제공된다. |
+| HTML 대조 실패 | 로컬에서 `npm run release`를 다시 실행한다. 원고와 함께 최신 HTML과 ZIP을 커밋했는지 확인한다. |
+| 홈페이지와 로컬 파일이 다름 | 배포 기록의 커밋과 `git rev-parse HEAD`를 비교한다. 새 배포가 완료된 뒤 다시 검사한다. |
+| PDF만 열리지 않음 | 파일명 `[별책5] 국어과 교육과정.pdf`의 대괄호와 공백을 확인한다. 오프라인에서는 ZIP을 모두 풀고 HTML과 PDF를 같은 폴더에 둔다. |
+| 잘못된 내용이 배포됨 | 문제가 생긴 변경을 되돌리는 커밋을 만들고, 검사를 다시 거쳐 `main`에 반영한다. 원격 이력을 강제로 덮어쓸 필요가 없다. |

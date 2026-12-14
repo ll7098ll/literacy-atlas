@@ -44,31 +44,20 @@ const objectives={};
 for(const [goal,name,code,phrase,action] of manuscript('goals',5)){
   assert(goals.has(goal) && practice.has(code) && !objectives[goal],goal+' '+code);
   assert(official.standards.find(k=>k.code===code).statement.includes(phrase),goal+' '+phrase);
-  objectives[goal]={id:goal,skill:goals.get(goal),name,example:{code,phrase,action}};
+  const skill=goals.get(goal);
+  objectives[goal]={id:goal,skill,name,example:{code,phrase,action}};
+  practice.get(code).thinking.push({skill,goal,phrase,name,action,relation:'대표 예시'});
 }
 assert.equal(Object.keys(objectives).length,goals.size,'세부 목표 누락');
 for(const [goal,summary] of manuscript('growth',2)){
   assert(goals.has(goal) && !objectives[goal].summary,goal);
   objectives[goal].summary=summary;
 }
-const connections=new Map([...goals.keys()].map(id=>[id,new Set()]));
-for(const area of ['abc','def','ghs']){
-  for(const [goal,code,relation,phrase,action] of manuscript('progression-'+area,5)){
-    assert(goals.has(goal) && area.includes(goal[0].toLowerCase()) && practice.has(code),goal+' '+code);
-    assert(['직접','활용'].includes(relation),goal+' '+relation);
-    assert(!connections.get(goal).has(code),'중복 연결 '+goal+' '+code);
-    connections.get(goal).add(code);
-    const {name,skill}=objectives[goal];
-    practice.get(code).thinking.push({skill,goal,phrase,name,action,relation});
-  }
-}
+// progression-*.psv contains incomplete editorial proposals. Keep these
+// separate from the published examples, totals, search and CSV export.
+for(const id of goals.keys())assert(objectives[id].summary,id+' 심화 설명 누락');
 const bands=new Map(official.courses.map(c=>[c.grade,
   c.track==='공통 교육과정'?c.grade:c.track==='공통 과목'?'고등학교 공통 과목':'고등학교 선택 과목']));
-for(const [id,codes] of connections){
-  assert(objectives[id].summary && codes.has(objectives[id].example.code),id+' 심화 설명 또는 연습 예시 누락');
-  const years=official.standards.filter(k=>codes.has(k.code)).map(k=>bands.get(k.grade).split(' 과목')[0].replace(/^고등학교.*/, '고등학교'));
-  assert(new Set(years).size>=2,id+' 학년군 간 연결 누락');
-}
 
 const standards = official.standards.map(row=>{
   const {code} = row, task = practice.get(code), old = known.get(code), ux = legacy[code];
@@ -91,7 +80,9 @@ const standards = official.standards.map(row=>{
     ...(old ? {summary:old.summary, earlierPrompt:ux.prompt, earlierSource:old.source} : {})};
 });
 const codes = new Set(standards.map(s=>s.code));
-assert.deepEqual(new Set(standards.flatMap(k=>k.thinking.filter(m=>!m.goal).map(m=>m.skill))),skills);
+const performances=standards.flatMap(k=>k.thinking.filter(m=>!m.goal));
+assert.equal(performances.length,552,'성취기준별 수행 수');
+assert.deepEqual(new Set(performances.map(m=>m.skill)),skills);
 assert.equal(codes.size,257);
 assert.equal(practice.size,codes.size);
 for (const code of known.keys()) assert(codes.has(code), code);

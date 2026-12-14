@@ -1,0 +1,16 @@
+# Local tooling, authentication and caches
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.log
+
+# Only the two files staged here go to GitHub Pages.
+/dist/
+/work/교사판-배포확인/
+/work/pdf-pages-teacher.json
+/site/qa/teacher-*.png
+/site/qa/standards-*.png
+/site/qa/intro-*.png

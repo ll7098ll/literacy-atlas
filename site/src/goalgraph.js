@@ -11,11 +11,11 @@
 
   function node(id, high = false) {
     const g = goals.get(id);
-    const {standard,entry}=window.atlasSearch.byGoal.get(id);
+    const {standard,name}=window.atlasSearch.byGoal.get(id);
     const key = 's/' + g.skill;
     return `<div class="gg-cell"><a class="gg-node${high ? ' gg-target' : ''}"
       data-jump="${key}" data-to="${order(id)}" href="#item=${encodeURIComponent(key)}&step=${order(id)}">
-      <b>${esc(id)}</b><span>${esc(entry.name)}<small>${esc(g.behavior)}</small></span>${icon('right', 14)}</a>
+      <b>${esc(id)}</b><span>${esc(name)}<small>${esc(g.behavior)}</small></span>${icon('right', 14)}</a>
       ${window.Thinking.codeLink(standard,id)}</div>`;
   }
 

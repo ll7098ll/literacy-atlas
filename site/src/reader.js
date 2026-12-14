@@ -1,0 +1,483 @@
+(() => {
+'use strict';
+const db = JSON.parse(document.querySelector('#atlas-data').textContent);
+const {skills, categories, standards, refs, groups}=db;
+const ids=Object.keys(skills), records=Object.fromEntries(standards.map(t=>[t.code,t]));
+const linked=id=>standards.filter(t=>t.ids.includes(id));
+const $=s=>document.querySelector(s);
+const catalog=$('#catalog'), article=$('#article'), search=$('#search'), modal=$('#modal'), query=$('#query');
+const mobile=matchMedia('(max-width: 960px)');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[\s·⋅.‧\[\]‘’“”\-–~∼,]/g,'');
+const pad=n=>String(n).padStart(2,'0');
+const svg=d=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const icon=id=>`<svg viewBox="0 0 24 24" class="mark" aria-hidden="true"><path d="${skills[id].icon[0]}"/><path class="gold" d="${skills[id].icon[1]}"/></svg>`;
+const right=svg('m9 5 7 7-7 7'),back=svg('m15 5-7 7 7 7'),external=svg('M6 18 18 6M7 6h11v11');
+const pdf=(n,end=n)=>`<a class="pdf" target="_blank" rel="noopener" href="${encodeURIComponent(db.book)}#page=${n}">PDF ${n}${end>n?'–'+end:''}쪽${external}</a>`;
+const current=b=>b?' aria-current="page"':'';
+const select=(name,label,options,chosen='',placeholder='')=>`<select aria-label="${label}" id="${name}">${placeholder?'<option value="">'+placeholder+'</option>':''}${options.map(o=>{const [value,text]=Array.isArray(o)?o:[o,o];return `<option value="${esc(value)}"${value===chosen?' selected':''}>${esc(text)}</option>`}).join('')}</select>`;
+const small=(id,label=skills[id].name)=>`<a class="small-link" href="#${id}">${icon(id)}${label}${right}</a>`;
+const finder=createFinder(db,{$,esc,svg,icon,right,select,records,mobile,navigate});
+const reading=createReading(db,{esc,norm,icon,right,current,pad,shortBar,pdf,records,modal,dialogHeader,select});
+$('#curriculum-book').href=encodeURIComponent(db.book);
+$('#curriculum-book').innerHTML='2022 개정 국어과 교육과정 '+external;
+let selectedDecision=0;
+let active='D3', code='6국02-01', section='core', mode='functions', isList=true;
+let oldItem=false,lastResult='',noticeTimer;
+const series=['2국02-03','4국02-02','6국02-01','9국02-02'];
+const pages={core:'핵심 판단',voice:'사고구술',growth:'형성과 적용',links:'성취기준',research:'연구 근거'};
+function skillsIndex(){
+  catalog.innerHTML=`<div class="index-title"><h2>읽기 이해로 찾기</h2><span>세부 기능 ${reading.count}개</span></div>
+    ${reading.menu()}
+    <div class="index-title"><h2>전체 사고 기능</h2><span>9개 영역 <i>·</i> 36개 기능</span></div>
+    <div class="matrix">${Object.keys(categories).map(a=>`<section class="skill-group" aria-label="${categories[a]}">
+    <h3><span>${a}</span>${categories[a]}</h3>${ids.filter(id=>id[0]===a).map(id=>`<a id="tile-${id}" href="#${id}" title="${id}　${skills[id].title}"${current(id===active)}>${icon(id)}<span>${skills[id].name}</span></a>`).join('')}</section>`).join('')}</div>
+    <p class="index-note">영역과 번호는 도감의 분류이며 학습 순서를 뜻하지 않습니다.</p>`;
+}
+function revealSelected(){
+  const el=catalog.querySelector('[aria-current]');
+  if(!el)return;
+  const box=catalog, eb=el.getBoundingClientRect(), bb=box.getBoundingClientRect();
+  if(eb.top<bb.top || eb.bottom>bb.bottom){
+    const offset=eb.height*Math.floor(Math.max(0,(bb.height/eb.height-1)/2));
+    box.scrollTop+=eb.top-bb.top-offset;
+  }
+}
+function titleRow(title,desc=''){
+  return `<div class="section-title"><h2>${title}</h2>${desc?'<span>'+desc+'</span>':''}</div>`;
+}
+function shortBar(s,backUrl='#functions',backLabel='기능 색인',action=''){
+  const isStandard=mode==='standards';
+  const goBack=isStandard?`<a class="back" id="back" data-keep href="${esc(finder.listUrl())}">${back}목록으로</a>`:
+    `<a class="back" href="${backUrl}">${back}${backLabel}</a>`;
+  return `<div class="crumb">${goBack}<span>${s}</span>${action}
+    <button class="copy" data-copy title="이 해설의 주소 복사" aria-label="이 해설의 주소 복사">${svg('M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 4a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2')}</button></div>`;
+}
+function decisionRow(id,pair,i){
+  const [label,detail]=pair;
+  const rows=linked(id).filter(t=>t.parts.some(([,k,,ns])=>k===id&&ns.includes(i+1)));
+  return `<div class="decision" id="judge-${i+1}" tabindex="-1"><span>${pad(i+1)}</span>
+    <div><h3>${label}</h3><p>${detail}</p>${reading.forDecision(id,i+1)}
+    ${rows.length?`<details class="decision-links"><summary>연결된 기준 ${rows.length}개</summary>
+    ${rows.map(t=>`<a href="#${t.code}"><b>${t.code}</b>${esc(t.name)}${right}</a>`).join('')}</details>`:''}</div></div>`;
+}
+function core(s){
+  return `<div class="knowledge"><h2>바탕이 되는 지식</h2><p>${s.knowledge}</p></div>
+  ${reading.forSkill(active)}
+  ${titleRow('세부 판단',s.decisions.length+'가지')}
+  <div class="decisions">${s.decisions.map((pair,i)=>decisionRow(active,pair,i)).join('')}</div>
+  ${titleRow('가까운 기능과의 차이')}
+  <div class="relations">${s.related.map(([id,text])=>`<div>${small(id)}<p>${text}</p></div>`).join('')}</div>
+  ${nextLink('voice','교사는 어떻게 생각을 말로 보여 줄까?')}`;
+}
+const nextLink=(key,title)=>`<a class="next" href="#${active}/${key}">${title} <b>${pages[key]}${right}</b></a>`;
+function thinkAloud(s){
+  return `${titleRow('판단을 소리 내어 보여 주기','교사 시범')}
+    <p class="scene">${s.scene}</p>
+    <div class="voices">${[s.voice,s.shift].map((v,i)=>`<section><h3>${i?'조건이 달라졌을 때':'처음 판단할 때'}</h3><blockquote>“${v}”</blockquote></section>`).join('')}</div>
+    <p class="fine">판단의 근거를 보여 주기 위해 구성한 교사 발화입니다. 실제 학생의 구술 기록이나 모든 학생이 따라야 할 순서를 뜻하지 않습니다.</p>
+    <details class="fold"><summary>구술로 확인할 수 있는 범위</summary>
+    <p>학생이 읽는 동안 떠오른 생각을 말하면 그 순간 의식한 내용을 들을 수 있습니다. 말하지 않은 판단까지 없었다고 단정하기는 어렵습니다.</p>
+    <p>이유를 묻고 나서 나온 자기 설명에는 질문의 도움으로 새로 형성된 연결도 담길 수 있습니다. 읽은 뒤의 면담은 기억을 되짚으며 정리한 설명입니다. 낭독에서는 발음, 쉼, 오독과 자기수정을 살필 수 있습니다.</p>
+    <a href="#${active}/research?all=1&q=사고구술" class="flat">사고구술 연구 보기 ${right}</a></details>
+    ${nextLink('growth','어떤 판단을 스스로 하게 될까?')}`;
+}
+function growth(s){
+  return `${titleRow('도움이 줄어들면서 달라지는 판단')}
+    <ol class="growth">${s.growth.map((t,i)=>`<li><h3>${['교사가 기준을 보여 줄 때','도움을 줄여 갈 때','스스로 판단할 때'][i]}</h3><p>${t}</p></li>`).join('')}</ol>
+    <p class="fine">도움의 정도를 달리한 설명입니다. 글의 난도나 배경지식에 따라 익숙한 판단에도 지원이 다시 필요할 수 있습니다.</p>
+    ${titleRow('어디에서 어려움이 생길까?')}
+    ${s.errors.map(([k,v])=>`<div class="error"><h3>${k}</h3><p>${v}</p></div>`).join('')}
+    <div class="knowledge"><h2>다른 상황에 적용할 때</h2><p>${s.transfer}</p></div>
+    ${nextLink('links','국어과에서는 어떻게 요구할까?')}`;
+}
+function links(id){
+  const matches=linked(id);
+  const items=id==='D3'?[...series.map(c=>records[c]),...matches.filter(t=>!series.includes(t.code))]:matches;
+  return `${titleRow('같은 기능을 요구하는 성취기준',items.length+'개')}
+    <p class="fine">${id==='D3'?'먼저 읽기 영역 네 기준에서 중심 내용, 글의 구조, 읽기 목적에 따라 달라지는 요구를 살펴봅니다. ':''}인용은 원문 구절이며 연결 이유는 도감의 해석입니다.</p>
+    ${items.length===0?'<p class="empty">직접 연결한 성취기준이 없습니다. 관련 기능의 해설을 함께 살펴보세요.</p>':''}
+    <div class="standards-for">${items.map(t=>`<a href="#${t.code}"><span class="row-info"><b>${t.code}</b> ${t.grade} · ${t.domain}${right}</span>
+     ${t.parts.filter(p=>p[1]===id).map(([phrase,,why])=>`<h3>“${phrase}”</h3><p>${why}</p>`).join('')}</a>`).join('')}</div>`;
+}
+
+function research(params){
+  return `${titleRow('해설에 참고한 연구와 문서')}
+    <p class="fine">각 문헌에 도감이 연결한 기능과 확인 범위를 표시했습니다. 관련 문헌은 해설의 일부를 뒷받침하며 개별 시범이나 기능 분류를 검증한 것은 아닙니다.</p>
+    <div class="ref-tools">
+    ${select('source-set','문헌 범위',[['skill','이 기능 관련'],['all','전체 '+refs.length+'건']],params.get('all')==='1'?'all':'skill')}
+    ${select('level','확인 범위',['초록','본문 일부','공식 문서'],'','확인 범위 전체')}
+    <input type="search" aria-label="문헌 검색" id="ref-query" placeholder="주제, 저자, 문헌 번호" value="${esc(params.get('q'))}"></div>
+    <div class="ref-count" role="status"></div><div id="sources"></div>
+    <p class="fine">국내 연구 40건, 해외 연구 30건, 참조 문서 10건을 주제별로 선별했습니다. 초록·요약 55건, 본문 일부 17건, 공식 문서의 관련 부분 8건을 확인했습니다. 외부 링크는 인터넷 연결이 필요하며 제공처에 따라 열람 범위가 다릅니다.</p>`;
+}
+function showSources(){
+  const q=$('#ref-query').value.trim().split(/\s+/).map(norm), level=$('#level').value;
+  const rows=refs.filter(r=>($('#source-set').value==='all'||r.codes.includes(active)||r.id==='P01')&&
+    (!level||level===r.level)&&q.every(x=>norm(Object.values(r).join(' ')).includes(x)));
+  $('.ref-count').textContent=rows.length+'건'+(rows.length?'':' · 검색어나 확인 범위를 바꿔 보세요.');
+  const priority=['K03','K06','K09','R11','R01','K07','R12','K04','R17'];
+  const rank=r=>r.id==='P01'?99:priority.indexOf(r.id)<0?20:priority.indexOf(r.id);
+  const refLink=(url,title)=>`<a class="flat" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title} ${external}</a>`;
+  $('#sources').innerHTML=rows.sort((a,b)=>rank(a)-rank(b)).map((r,i)=>`<details class="source fold"${i===0?' open':''}><summary>
+    <span><span class="row-info"><b>${r.id} · ${esc(r.topic)}</b> ${r.level}</span><strong>${esc(r.title)}</strong><span class="meta">${esc(r.who)}</span></span></summary>
+    <dl><dt>대상과 방법</dt><dd>${esc(r.method)}</dd><dt>확인한 내용</dt><dd>${esc(r.result)}</dd><dt>해석의 한계</dt><dd>${esc(r.limit)}</dd></dl>
+    <div class="out">${refLink(r.url,'출처 열기')}${r.second?refLink(r.second,r.id==='P01'?'별책 5 · 14쪽':'추가 출처'):''}</div>
+    <div class="ref-links">${r.codes.filter(id=>ids.includes(id)).map(id=>small(id)).join('')}</div></details>`).join('');
+}
+function skillBody(params){
+  const s=skills[active], n=linked(active).length;
+  const pane={core:()=>core(s),voice:()=>thinkAloud(s),growth:()=>growth(s),links:()=>links(active),research:()=>research(params)};
+  article.innerHTML=`<article>${shortBar(categories[active[0]]+' <i>/</i> '+active)}
+    <div class="headline">${icon(active)}<h1>${s.title}</h1></div>
+    <p class="lead">${s.definition}</p>
+    <nav class="tabs" aria-label="기능 해설 항목">${Object.entries(pages).map(([key,title])=>`<a href="#${active}${key==='core'?'':'/'+key}"${current(section===key)}>${title}${key==='links'?'<em>'+n+'</em>':''}</a>`).join('')}</nav>
+    <section class="bodycopy">${pane[section]()}</section></article>`;
+  if(section==='research')showSources();
+}
+function notes(t){
+  const g=groups[t.groupKey];
+  const block=i=>`<div class="note-block"><div class="row-info"><b>공통 문단 ${i+1}</b>${pdf(...g.pages[i])}</div><p>${esc(g.notes[i])}</p></div>`;
+  return `<section class="official" aria-label="교육과정 공식 근거">
+    ${t.explanation?`<details open class="fold explanation"><summary>교육과정 개별 해설</summary><p>${esc(t.explanation)}</p>${pdf(t.explanationPage)}</details>`:
+      '<p class="no-explain">이 기준에는 별도의 개별 해설이 없습니다. 공통 고려 사항을 함께 확인하세요.</p>'}
+    <details class="fold"><summary>적용 시 고려 사항 · ${t.grade}${db.areas.includes(t.domain)?' '+t.domain:''}<span>${g.notes.length}개 문단</span></summary>
+    <p class="fine">${finder.meta(t)}에 함께 적용되는 공식 문구입니다.${t.focus?' 이 기준과 관련해 도감이 고른 문단을 먼저 실었습니다.':''}</p>
+    ${t.focus?block(t.focus-1):''}${g.notes.map((n,i)=>t.focus===i+1?'':block(i)).join('')}</details>
+    <p class="fine">교육부 고시 제2022-33호 [별책 5] 국어과 교육과정 · PDF 파일 기준</p>
+    </section>`;
+}
+function standardBody(){
+  const t=records[code];
+  article.innerHTML=`<article>${shortBar(finder.meta(t))}
+    <div class="std-head"><h1>${code}</h1><button id="compare">${svg('M3 4h7v16H3zM14 4h7v16h-7z')}기준 비교</button></div>
+    <div class="statement"><div class="row-info"><b>성취기준 원문</b>${pdf(t.page)}</div><p>${esc(t.statement)}</p></div>
+    ${notes(t)}
+    <div class="interpret"><div class="kicker">도감의 해석</div><h2>${esc(t.name)}</h2>
+    <p>${esc(t.desc||t.scope)}</p></div>
+    ${reading.forStandard(code,finder.readingType())}
+    ${titleRow('구절별 사고 기능')}
+    <div class="parts">${t.parts.map(([phrase,id,why,ns])=>{
+      const base=`#${id}/j${ns[0]}?from=${code}`;
+      const heading=ns.length?`<a href="${base}">“${esc(phrase)}”</a>`:`“${esc(phrase)}”`;
+      return `<div><div class="phrase"><h3>${heading}</h3>${id?small(id):'<span class="meta">지식·태도</span>'}</div><p>${esc(why)}</p>
+       ${ns.length?`<div class="go-to">${ns.map(n=>`<a href="#${id}/j${n}?from=${code}"><span>${id} · ${pad(n)}</span>${skills[id].decisions[n-1][0]} ${right}</a>`).join('')}</div>`:''}</div>`;
+    }).join('')}</div>
+    ${t.desc?'<div class="knowledge"><h2>해석할 때 유의할 점</h2><p>'+esc(t.scope)+'</p></div>':''}
+    <p class="fine">기능과 구절의 연결은 도감의 해석입니다. 세부 판단과 직접 연결되는 곳에는 번호를 붙였습니다. 한 기능은 이 기준의 일부만 설명할 수 있습니다.</p>
+    ${titleRow('같은 기능을 다루는 기준')}
+    <div class="same-skill">${t.ids.map(id=>`<a class="flat" href="#${id}/links">${icon(id)}${skills[id].name} ${linked(id).length}개${right}</a>`).join('')}</div>
+    </article>`;
+}
+function dialogHeader(title){
+  return `<div class="modal-title"><h2 id="modal-title">${title}</h2><button class="close" data-close>닫기</button></div>`;
+}
+function compareStandards(){
+  const t=records[code];
+  const rest=standards.filter(k=>k.code!==code);
+  const shared=k=>k.ids.filter(i=>t.ids.includes(i));
+  const rank=k=>series.includes(code)&&series.includes(k.code)?-5:shared(k).length?(t.domain===k.domain?-3:-2):0;
+  rest.sort((a,b)=>rank(a)-rank(b));
+  modal.className='compare';
+  modal.innerHTML=dialogHeader('성취기준 비교')+`<div class="modal-inner"><label for="partner">함께 읽을 기준</label>
+    ${select('partner','함께 읽을 기준',rest.map(k=>[k.code,k.code+'　'+k.name]),series.includes(code)&&code!=='9국02-02'?'9국02-02':rest[0].code)}
+    <div id="comparison"></div></div>`;
+  const draw=()=>{
+    const other=records[$('#partner').value], common=shared(other);
+    $('#comparison').innerHTML=`<p class="fine">${common.length?'두 기준에서 함께 보는 기능　'+common.map(id=>skills[id].name).join(' · '):'도감에서 직접 연결한 공통 기능이 없습니다.'} <br>강조한 구절은 공통 기능과 연결되는 부분입니다.</p>
+    <div class="columns">${[t,other].map(k=>`<div><span class="meta">${k.grade} · ${k.domain}</span><h3><a class="flat" href="#${k.code}">${k.code} ${right}</a></h3>
+      <p class="compare-text">${esc(k.statement)}</p><p>${esc(k.desc||k.scope)}</p>
+      ${k.parts.map(([phrase,id,why])=>`<section><b class="${common.includes(id)?'emphasis':''}">${esc(phrase)}</b><p>${esc(why)}</p></section>`).join('')}${pdf(k.page)}</div>`).join('')}</div>`;
+  };
+  draw();$('#partner').onchange=draw;modal.showModal();
+}
+function about(){
+  modal.className='';
+  modal.innerHTML=dialogHeader('문해력 도감 안내')+`<div class="modal-inner explain">
+    <h3>국어 성취기준 찾기</h3>
+    <p>학교급을 고르거나 학년군과 영역이 만나는 숫자를 누르세요. 고등학교 선택 과목은 유형 또는 과목명으로 찾습니다. ‘초5 읽기’, ‘중2 매체’, ‘6국0201’처럼 검색할 수 있습니다.</p>
+    <h3>사고 기능으로 성취기준 읽기</h3>
+    <p>말과 글을 이해하거나 표현할 때 어떤 단서를 바탕으로 무엇을 판단하는지 설명합니다. 36개 기능과 세부 판단은 교사용 편집 분류입니다. 학습 순서나 학생의 수준을 나타내지 않습니다.</p>
+    <h3>같은 글을 다섯 가지 질문으로 읽으려면</h3>
+    <p>‘사고 기능’에서 사실적·추론적·평가적 이해를 고르세요. 평가적 이해에서는 감상·비판·창의 중 하나를 고를 수 있습니다. 세부 기능을 열고 질문을 바꾸면 교사의 설명과 되묻기가 달라집니다. ‘갈래 비교’로 두 글을 나란히 읽어 보세요.</p>
+    ${reading.menu()}${reading.rationale()}
+    <h3>한 기능을 깊이 읽으려면</h3>
+    <p>아이콘을 고르면 판단에 필요한 지식과 가까운 기능의 차이를 볼 수 있습니다. ‘사고구술’에서는 조건에 따라 판단이 달라지는 교사의 말을, ‘형성과 적용’에서는 도움의 변화와 오류를 해석할 단서를 살펴보세요.</p>
+    <h3>교육과정과 나란히 읽으려면</h3>
+    <p>‘성취기준’에서 257개 기준과 개별 해설 153개, 공통 고려 사항 45묶음을 확인할 수 있습니다. 원문과 도감의 구절 해석을 구분해 표시했습니다. 번호가 붙은 구절을 선택하면 해당 기능의 세부 판단으로 이동합니다. ‘기준 비교’는 같은 기능이 쓰인 다른 기준을 먼저 제안합니다.</p>
+    <p>첨부한 2022 개정 국어과 교육과정 판본을 사용했습니다. ${pdf(1)}</p>
+    <h3>해설의 근거와 한계</h3>
+    <p>주제별로 선별한 문헌 ${refs.length}건의 대상, 확인 범위, 주요 결과와 한계를 기록했습니다. 도감의 해석과 시범은 편집 초안이며 교사 현장 검증은 거치지 않았습니다.</p>
+    <a class="flat" href="#${active}/research?all=1">연구 문헌 ${refs.length}건 ${right}</a>
+    <p class="fine">/ 키로 현재 화면의 검색을 시작합니다. 성취기준 화면에서는 선택한 범위 안에서 찾고 사고 기능 화면에서는 통합 검색을 엽니다. PDF를 열려면 index.html과 별책 5 파일을 같은 폴더에 보관하세요.</p></div>`;
+  modal.showModal();
+}
+
+const partsOf=o=>Object.values(o).flat(3).join(' ');
+const index=[...reading.searchRows,...ids.map(id=>{
+  const s=skills[id], fields={
+    core:[s.knowledge,...s.decisions.flat(),...s.related.flat()].join(' '),
+    voice:[s.scene,s.voice,s.shift].join(' '),
+    growth:[...s.growth,...s.errors.flat(),s.transfer].join(' ')
+  };
+  return {id,label:s.title,sub:id+' · '+categories[id[0]],main:norm([s.name,s.title,categories[id[0]]].join(' ')),fields,
+    text:norm(id+s.name+s.title+categories[id[0]]+s.definition+partsOf(fields))};
+}),...standards.map(t=>({id:t.code,label:t.name,sub:t.code+' · '+t.grade+' · '+t.domain,main:norm(t.name+t.statement),text:norm([t.code,t.name,t.grade,t.domain,t.statement,t.explanation,t.desc,t.scope,...t.parts.flatMap(p=>p.slice(0,3))].join(' '))}))];
+const queries=['사실적 이해','추론적 이해','평가적 이해','감상적 읽기','비판적 읽기','창의적 읽기','요약','6국02-01'];
+function find(){
+  const raw=query.value.trim(), q=norm(raw), words=raw.split(/\s+/).map(norm);
+  if(!q){
+    $('#results').innerHTML=`<div class="suggest"><strong>바로 찾기</strong>${queries.map(k=>`<button data-term="${k}">${k}</button>`).join('')}</div><p class="fine">읽기 세부 기능 ${reading.count}개와 사고 기능 36개, 성취기준 257개를 검색합니다. 기준 코드는 ‘6국0201’처럼 붙여 써도 됩니다.</p>`;
+    return;
+  }
+  const score=r=>norm(r.id)===q?0:norm(r.id).startsWith(q)?1:norm(r.label)===q?2:r.main.includes(q)?3:r.text.includes(q)?4:5;
+  const found=index.filter(r=>r.text.includes(q)||words.every(x=>r.text.includes(x))).sort((a,b)=>score(a)-score(b));
+  $('#results').innerHTML=`<p class="result-count" role="status">${found.length?found.length+'개 항목':'일치하는 항목이 없습니다. 낱말이나 기준 코드를 확인하세요.'}</p>
+    ${found.map(row=>{
+      const key=row.fields&&!row.main.includes(q)&&score(row)>1?Object.keys(row.fields).find(k=>norm(row.fields[k]).includes(q)):'';
+      return `<a href="#${row.id}${key&&key!=='core'?'/'+key:''}" class="hit">${row.mark?icon(row.mark):row.fields?icon(row.id):svg('M4 4h16v17H4zM8 9h8m-8 4h8m-8 4h4')}
+      <span><b>${esc(row.label)}</b><small>${esc(row.sub)}${key?' · '+pages[key]:''}</small></span>${right}</a>`;
+    }).join('')}`;
+  $('#results').scrollTop=0;
+}
+function openSearch(){
+  query.value='';find();search.showModal();query.focus();
+}
+query.addEventListener('input',find);
+$('.search-field').onsubmit=e=>{e.preventDefault();$('#results a')?.click()};
+$('#open-search').onclick=openSearch;
+$('#about').onclick=about;
+document.addEventListener('keydown',e=>{
+  if(e.isComposing || e.ctrlKey || e.altKey || e.metaKey)return;
+  if(!search.open && !modal.open && e.key==='/' && !e.target.matches('input,select,textarea')){
+    e.preventDefault();
+    if(mode==='standards'&&finder.input.getClientRects().length){
+      finder.input.focus();finder.input.select();
+    }else openSearch();
+    return;
+  }
+  if(search.open && ['ArrowUp','ArrowDown'].includes(e.key)){
+    const entries=[query,...$('#results').querySelectorAll('a,button')],i=entries.indexOf(document.activeElement);
+    e.preventDefault();entries[(i+(e.key==='ArrowDown'?1:-1)+entries.length)%entries.length].focus();
+  }
+});
+function notify(msg){
+  clearTimeout(noticeTimer);$('#notice').textContent=msg;
+  noticeTimer=setTimeout(()=>$('#notice').textContent='',3500);
+}
+async function copyLink(){
+  const anchor=mode==='standards'?finder.detailUrl(code):mode==='reading'?$('.reading-questions [aria-current]').getAttribute('href'):'#'+active+(selectedDecision?'/j'+selectedDecision:section==='core'?'':'/'+section);
+  const url=location.href.split('#')[0]+anchor;
+  try{await navigator.clipboard.writeText(url);notify(location.protocol==='file:'?'이 기기에서 열 수 있는 주소를 복사했습니다.':'해설 주소를 복사했습니다.')}
+  catch{
+    modal.className='';modal.innerHTML=dialogHeader('해설 주소')+`<div class="modal-inner"><input aria-label="주소 복사" readonly value="${esc(url)}"></div>`;
+    modal.showModal();modal.querySelector('input').select();
+  }
+}
+// Keep previous code bookmarks and the old query-style URLs usable.
+function readLocation(){
+  const raw=location.hash.slice(1);
+  const [path,args='']=raw.split('?');
+  let route;
+  try{route=decodeURIComponent(path)}catch{route='standards'}
+  let [id,key,passageId]=route.split('/');
+  let params=new URLSearchParams(args);
+  oldItem=false;
+  if(path.includes('=')){
+    const p=new URLSearchParams(path);
+    const requested=p.get('code') || (p.get('item')||'').split('/').pop();
+    const skill=(p.get('skill')||p.get('goal')||'').slice(0,2).toUpperCase();
+    if(Object.hasOwn(records,requested)||ids.includes(requested)) id=requested;
+    else if(ids.includes(skill)) id=skill;
+    else if(p.get('view')==='map'||p.get('view')==='skills') id='functions';
+    else if(p.get('kind')==='k'||p.get('view')==='curriculum'||['grade','area','track','school','list'].some(k=>p.has(k))){
+      id='standards';params=p;
+      const course=db.courses.find(c=>c.grade===p.get('grade'));
+      if(course)params.set('grade',course.prefix);
+      if(db.courses.some(c=>c.counts.length===1&&c.track===p.get('area'))) params.set('track',p.get('area'));
+    }else {id='standards';oldItem=true}
+  }
+  if(!id||id==='home'){
+    mode='standards';
+    return {id:'home',params:new URLSearchParams()};
+  }
+  if(id==='reading'){
+    const view=reading.resolve(key,passageId,params);
+    mode='reading';
+    isList=view.isList;
+    return {id,params,...view};
+  }
+  if(!Object.hasOwn(records,id)&&!ids.includes(id)&&!['functions','standards'].includes(id)){
+    oldItem=true;id='standards';
+  }
+  isList=id==='functions'||id==='standards';
+  mode=id==='standards'||Object.hasOwn(records,id)?'standards':'functions';
+  if(ids.includes(id))active=id;
+  section=Object.hasOwn(pages,key)?key:'core';
+  selectedDecision=ids.includes(id)&&/^j\d+$/.test(key)&&skills[id].decisions[Number(key.slice(1))-1]?Number(key.slice(1)):0;
+  return {id,params};
+}
+
+function renderSkill(params,focus){
+  if(!catalog.querySelector('.matrix'))skillsIndex();
+  for(const link of catalog.querySelectorAll('.skill-group a')){
+    if(link.id==='tile-'+active)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  skillBody(params);
+  const listOnly=mobile.matches&&isList;
+  document.title=(listOnly?'사고 기능':skills[active].title+' · '+pages[section])+' | 문해력 도감';
+  if(focus){
+    if(listOnly)catalog.focus({preventScroll:true});
+    else if(lastResult===active&&!isList)article.querySelector('.tabs [aria-current]')?.focus({preventScroll:true});
+    else if(!catalog.contains(document.activeElement)||mobile.matches)article.focus({preventScroll:true});
+  }
+  article.scrollTop=0;
+  if(selectedDecision && !listOnly){
+    const target=$('#judge-'+selectedDecision);
+    target.classList.add('highlight');
+    const from=records[params.get('from')];
+    if(from?.parts?.some(([,id,,ns])=>id===active&&ns.includes(selectedDecision))){
+      target.querySelector('h3').insertAdjacentHTML('beforebegin',`<a class="return" href="#${from.code}">${back}${from.code} 해설로 돌아가기</a>`);
+    }
+    target.scrollIntoView({block:'start'});
+    target.focus({preventScroll:true});
+  }
+  if(isList)catalog.scrollTop=0;
+  else if(!mobile.matches)revealSelected();
+  lastResult=active;
+}
+
+let lastUrl='';
+function render({focus=false,restore=false,offset=0}={}){
+  lastUrl=location.href;
+  const {id,params,key,passage,group}=readLocation(), sMode=mode==='standards';
+  for(const d of [modal,search])if(d.open)d.close();
+  const intro=id==='home';
+  for(const [selector,yes] of [['.brand',intro],['#nav-f',!sMode],['#nav-s',sMode&&!intro]]){
+    if(yes)$(selector).setAttribute('aria-current','page');else $(selector).removeAttribute('aria-current');
+  }
+  const hist=history.state||{};
+  $('#finder').hidden=!sMode;
+  catalog.hidden=article.hidden=false;
+  window.scrollTo(0,0);
+  if(sMode){
+    const view=finder.read(id,params,intro?'':hist.term||'');
+    code=view.current?.code||'';
+    isList=!view.selected;
+    document.body.className='by-standard'+(view.home?' home':'')+(intro?' intro':'')+(isList?' is-list':'');
+    catalog.hidden=article.hidden=!code;
+    catalog.setAttribute('aria-label','성취기준 목록');
+    finder.render();
+    if(oldItem)$('#choices').insertAdjacentHTML('afterbegin','<p class="legacy">이전 자료 주소에서 성취기준 색인으로 이동했습니다.</p>');
+    if(code)standardBody();else article.replaceChildren();
+    const showingStandard=code&&(!isList||!mobile.matches);
+    document.title=intro?'문해력 도감 | 국어 성취기준과 사고 기능':
+      (showingStandard?code+' '+records[code].name:'성취기준 찾기')+' | 문해력 도감';
+    article.scrollTop=0;
+    catalog.scrollTop=offset;
+    if(!mobile.matches&&code&&!restore)revealSelected();
+    if(focus)(view.selected?article:view.home?$('#finder'):$('#choices')).focus({preventScroll:true});
+    lastResult=code;
+  }else{
+    document.body.className='by-function'+(isList?' is-list':'');
+    catalog.setAttribute('aria-label','사고 기능 색인');
+    $('#choices').replaceChildren();
+    $('#intro-book').replaceChildren();
+    $('#intro-examples').replaceChildren();
+    $('#finder-title').replaceChildren();
+    if(mode==='reading'){
+      const listOnly=isList&&mobile.matches;
+      const type=reading.modes[key];
+      catalog.setAttribute('aria-label',type.name+' 세부 기능');
+      catalog.innerHTML=reading.catalog(key,listOnly?null:passage,group);
+      article.innerHTML=reading.body(key,passage,group);
+      document.title=(listOnly?'':passage[key].name+' · ')+type.name+' | 문해력 도감';
+      article.scrollTop=catalog.scrollTop=0;
+      if(!listOnly&&!mobile.matches){
+        const selected=catalog.querySelector('.reading-list [aria-current]');
+        if(selected.getBoundingClientRect().bottom>catalog.getBoundingClientRect().bottom)
+          selected.scrollIntoView({block:'nearest'});
+      }
+      if(focus)(listOnly?catalog:article).focus({preventScroll:true});
+      lastResult='';
+    }else renderSkill(params,focus);
+  }
+  const skipTarget=sMode&&(!code||isList)?(code?'catalog':'finder'):(mobile.matches&&isList?'catalog':'article');
+  $('.skip').href='#'+skipTarget;
+  if(restore&&hist.position)restorePosition(hist.position);
+}
+
+function rememberPosition(sender){
+  const details=Array.from(document.querySelectorAll('main details'));
+  const position={
+    y:window.scrollY, list:catalog.scrollTop, article:article.scrollTop,
+    id:sender?.id, href:sender?.getAttribute('href'),
+    open:details.flatMap((el,i)=>el.open?[i]:[])
+  };
+  history.replaceState({...history.state,position},'');
+}
+function restorePosition(pos){
+  document.querySelectorAll('main details').forEach((d,i)=>{d.open=pos.open.includes(i)});
+  const el=(pos.id&&document.getElementById(pos.id))||
+    (pos.href&&Array.from(document.querySelectorAll('main a')).find(a=>a.getAttribute('href')===pos.href&&a.getClientRects().length));
+  catalog.scrollTop=pos.list;
+  article.scrollTop=pos.article;
+  window.scrollTo(0,pos.y);
+  if(el)el.focus({preventScroll:true});
+}
+function navigate(hash,sender,{term=''}={}){
+  const questionTop=sender?.closest('.reading-questions')?.getBoundingClientRect().top;
+  const fromList=!!sender?.dataset.code && isList;
+  const offset=sender?.dataset.code?catalog.scrollTop:0;
+  const fromStandard=mode==='standards'&&sender?.closest('.parts')?code:'';
+  rememberPosition(sender);
+  history.pushState({term,fromList,fromStandard},'',hash);
+  render({focus:true,offset});
+  if(questionTop!==undefined){
+    const question=$('.reading-questions [aria-current]');
+    const questions=question.parentElement;
+    // Keep the questions in view with enough room to start reading the new example.
+    const start=article.getBoundingClientRect().top;
+    const maxTop=start+Math.max(0,article.clientHeight-questions.offsetHeight-185);
+    const top=Math.max(start,Math.min(questionTop,maxTop));
+    article.scrollTop+=questions.getBoundingClientRect().top-top;
+    const hidden=question.getBoundingClientRect().bottom-article.getBoundingClientRect().bottom;
+    if(hidden>0)article.scrollTop+=hidden+65;
+    question.focus({preventScroll:true});
+    $('#announce').textContent=$('.reading-page h1').textContent+' · 교사 사고구술이 바뀌었습니다.';
+  }
+}
+document.addEventListener('change',e=>{
+  if(e.target.matches('.ref-tools select'))showSources();
+});
+document.addEventListener('input',e=>{if(e.target.id==='ref-query')showSources()});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,a,dialog');if(!el)return;
+  if(el.tagName==='DIALOG' && e.target===el){
+    const rect=el.getBoundingClientRect();
+    if(e.clientX<rect.left||e.clientY<rect.top||e.clientX>rect.right||e.clientY>rect.bottom)el.close();
+  }
+  if(el.matches('[data-close]'))el.closest('dialog').close();
+  if(el.matches('[data-copy]'))copyLink();
+  if(el.matches('[data-term]')){query.value=el.dataset.term;find();query.focus()}
+  if(el.id==='compare')compareStandards();
+  if(el.id==='compare-genre')reading.compare(el.dataset.mode,el.dataset.passage);
+  if(!el.matches('a[href^="#"]')||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  const href=el.getAttribute('href');
+  if(el.matches('.skip')){$(href).focus();return}
+  if(search.open)search.close();if(modal.open)modal.close();
+  if((el.id==='back'&&history.state?.fromList)||
+     (el.matches('.return')&&history.state?.fromStandard===href.slice(1))){
+    history.back();return;
+  }
+  const term=el.hasAttribute('data-keep')?history.state?.term||'':'';
+  navigate(href,el,{term});
+});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.addEventListener('popstate',()=>render({restore:true}));
+window.addEventListener('hashchange',()=>{if(location.href!==lastUrl)render({focus:true})});
+mobile.addEventListener('change',()=>render({offset:catalog.scrollTop}));
+render();
+})();
