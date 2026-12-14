@@ -8,18 +8,22 @@
   const step = m => m.goal ? skill(m.skill).raw.subgoals.indexOf(m.goal)+1 : 0;
   const codeLink = (k, origin) =>
     `<a class="th-code" data-jump="k/${k.code}" data-origin="${origin}" href="#item=k%2F${encodeURIComponent(k.code)}&origin=${origin}" title="${esc(k.grade+' · '+k.title)}">${k.code}${icon('right',13)}</a>`;
-  const showAll = id => `<button class="th-all" data-align="${id}">${icon('k',16)}연결된 성취기준 <b>${bySkill.get(id).length}개</b>${icon('right',15)}</button>`;
+  const showAll = id => {
+    const n=byGoal.get(id)?.links.length ?? bySkill.get(id).length;
+    return `<button class="th-all" data-align="${id}">${icon('k',16)}연결된 성취기준 <b>${n}개</b>${icon('right',15)}</button>`;
+  };
+  const badge=m=>`<span class="th-badge" data-relation="${m.relation}">${m.relation}</span>`;
+  const source=m=>`<div class="th-source"><span>원문</span>“${esc(m.phrase)}”</div>`;
+  const legend='<div class="th-legend"><b>직접</b>은 기준이나 해설에서 다루는 기능, <b>활용</b>은 수업에서 함께 연습할 수 있는 기능입니다. 연결과 심화 과정은 도감의 수업 제안입니다.</div>';
 
-  function row(k,m,highlight,material=false) {
+  function row(k,m,highlight) {
     const id=m.goal||m.skill, n=step(m);
     return `<div class="th-row${highlight?' th-current':''}" data-thinking="${id}">
-      <div class="th-head"><strong>${esc(m.name)}</strong>
+      <div class="th-head"><strong>${m.goal?badge(m):''}${esc(m.name)}</strong>
         <a class="th-skill" data-jump="s/${m.skill}" data-to="${n}" data-origin="${k.code}"
           href="#item=s%2F${m.skill}&step=${n}&origin=${encodeURIComponent(k.code)}">
-          ${id} · ${esc(m.goal?'연습 목표':skill(m.skill).title)}${icon('right',13)}</a></div>
-      <div class="th-source"><span>원문</span>“${esc(m.phrase)}”</div>
-      ${material?`<div class="th-source"><span>연습 자료</span>${esc(skill(m.skill).raw.material)}</div>`:''}
-      <div class="th-action">${esc(m.action)}</div>
+          ${id} · ${m.goal?'학년별 심화':esc(skill(m.skill).title)}${icon('right',13)}</a></div>
+      ${source(m)}<div class="th-action">${esc(m.action)}</div>
     </div>`;
   }
 
@@ -28,22 +32,44 @@
     const term=focus.replace(/\s/g,'').toLowerCase();
     const hit=m=>!!term && [m.goal,m.skill,m.name].some(s=>s?.replace(/\s/g,'').toLowerCase()===term);
     const matching=goals.filter(hit), others=goals.filter(m=>!hit(m));
-    const practiceRows=(rows,active)=>rows.map((m,i)=>row(k,m,active,m.skill!==rows[i-1]?.skill)).join('');
-    const practice=others.length && !compare ?
-      fold((matching.length?'다른 연습 목표':'성장 지도의 연습 목표')+' · '+others.length+'개',
-        practiceRows(others,false)) : '';
+    const more=!compare && others.length ? `<div class="th-links">${others.map(m=>{
+      const n=step(m);
+      return `<a data-jump="s/${m.skill}" data-to="${n}" data-origin="${k.code}"
+        href="#item=s%2F${m.skill}&step=${n}&origin=${encodeURIComponent(k.code)}">${badge(m)}${esc(m.name)}${icon('right',13)}</a>`;
+    }).join('')}</div>${fold('기준과 연결한 구절 및 활동 · '+others.length+'개',others.map(m=>row(k,m,false)).join(''))}` : '';
     return `<section class="th-standard" aria-label="세부 사고 기능">
-      ${practiceRows(matching,true)}
-      <div class="th-heading"><h3>세부 사고 기능</h3><small>도감에서 구성한 관찰 예시</small></div>
-      ${core.map(m=>row(k,m,hit(m))).join('')}${practice}</section>`;
+      ${matching.length||more?`<div class="th-heading"><h3>세부 사고 기능</h3><small>기능을 눌러 학년별 심화 보기</small></div>
+      ${matching.map(m=>row(k,m,true)).join('')}${more}${compare?'':legend}`:''}
+      <div class="th-heading"><h3>수행 예시</h3><small>이 기준에서 관찰할 행동</small></div>
+      ${core.map(m=>row(k,m,hit(m))).join('')}</section>`;
   }
 
-  function goal(id) {
-    const {standard:k,entry:m}=byGoal.get(id);
-    return `<section class="th-goal" aria-label="연습 목표와 성취기준">
-      <div class="th-head"><strong>${esc(m.name)}</strong>${codeLink(k,id)}</div>
-      <div class="th-source"><span>${esc(k.grade)} · ${esc(k.domain)}</span>“${esc(m.phrase)}”</div>
-      <div class="th-action">${esc(m.action)}</div>
+  function goal(id,origin='') {
+    const g=byGoal.get(id);
+    const groups=Object.entries(Object.groupBy(g.links,r=>r.standard.band));
+    const domain=byKey.get('k/'+g.example.code).raw.domain;
+    // Prefer the standard the reader came from, then an explicit match in
+    // the area of the lesson. The full list stays in curriculum order.
+    const rank=({standard:k,entry:m})=>k.code===origin?5:(m.relation==='직접'?2:0)+(k.domain===domain?1:0);
+    const record=({standard:k,entry:m})=>`<div class="th-record${k.code===origin?' th-here':''}">
+      <div class="th-meta">${badge(m)}${codeLink(k,id)}<span>${esc(k.grade===k.band?k.domain:k.grade+' · '+k.domain)}</span>${k.code===origin?'<b>선택한 기준</b>':''}</div>
+      <div class="th-action">${esc(m.action)}</div>${source(m)}</div>`;
+    const timeline=groups.map(([band,rows])=>{
+      const lead=rows.reduce((a,b)=>rank(b)>rank(a)?b:a);
+      const rest=rows.filter(r=>r!==lead);
+      const parallel=band==='고등학교 선택 과목';
+      return `<section class="th-stage${parallel?' th-electives':''}" data-band="${esc(band)}">
+        <div class="th-year">${esc(band)}<span>${rows.length}개</span></div>
+        ${parallel?'<div class="th-legend">과목별로 달라지는 활용을 나란히 살펴보세요. 과목 간에 이수 순서는 없습니다.</div>':''}
+        ${record(lead)}
+        ${rest.length?`<details class="th-more"><summary>관련 기준 ${rest.length}개 더 보기${icon('down',14)}</summary>${rest.map(record).join('')}</details>`:''}
+      </section>`;
+    }).join('');
+    return `<section class="th-goal th-progress" data-progression="${id}" aria-label="${esc(g.name)} 학년별 심화">
+      <div class="th-intro"><div class="th-head"><strong>${id} · ${esc(g.name)}</strong>${showAll(id)}</div>
+      <div class="th-growth">${g.summary.split(' → ').map(part=>`<span>${esc(part)}</span>`).join(icon('right',14))}</div></div>
+      <div class="th-heading"><h3>학년별 심화</h3>${g.links.length>groups.length?'<button class="th-expand" type="button">모든 기준 펼치기</button>':''}</div>
+      ${legend}<div class="th-timeline">${timeline}</div>
     </section>`;
   }
 
@@ -55,12 +81,12 @@
       ${current.entries.filter(m=>!m.goal).map(m=>`<div class="th-source"><span>${esc(m.name)}</span>“${esc(m.phrase)}”</div><div class="th-action">${esc(m.action)}</div>`).join('')}
     </div>` : '';
     const rows=skill(id).raw.subgoals.map(goalId=>{
-      const {standard:k,entry:m}=byGoal.get(goalId);
-      return `<div class="th-pair">${jump('s/'+id,goalId+' · '+m.name,step(m))}${codeLink(k,goalId)}</div>`;
+      const g=byGoal.get(goalId);
+      return `<div class="th-pair">${jump('s/'+id,goalId+' · '+g.name,skill(id).raw.subgoals.indexOf(goalId)+1)}<span>기준 ${g.links.length}개</span></div>`;
     }).join('');
     return `<section class="th-skill-panel" aria-label="세부 사고 기능과 성취기준">
       ${context}<div class="th-heading"><h3>세부 사고 기능</h3>${showAll(id)}</div>
-      ${rows}<small>기능명을 누르면 연습 목표가, 코드를 누르면 해당 기준이 열립니다.</small></section>`;
+      ${rows}<small>세부 기능을 누르면 학년별로 달라지는 과제와 성취기준을 볼 수 있습니다.</small></section>`;
   }
 
   // This list also exposes the precise match for readers following an old
@@ -73,19 +99,8 @@
     return fold('세부 기능별 성취기준 원문 대조 · '+rows.length+'개',rows.join(''));
   }
   function downloadTable(){
-    const {d}=window.ATLAS;
-    const rows=[['상위 기능 코드','사고 기능','연결 구분','연습 목표 코드','세부 사고 기능','학년군·과목',
-      '영역·선택 유형','성취기준 코드','연결한 원문 구절','도감의 관찰 행동·연습 방법','성취기준 원문',
-      '국어과 교육과정 PDF 쪽','교사용 활동집 쪽','활동·연습 자료']];
-    for(const s of d.skills){
-      for(const {standard:k,entries} of bySkill.get(s.id)){
-        for(const m of entries) rows.push([s.id,s.title,m.goal?'성장 지도 연습 목표':'성취기준별 수행',
-          m.goal||'',m.name,k.grade,k.domain,k.code,m.phrase,m.action,k.statement,k.page,k.guidePage,
-          m.goal?skill(s.id).raw.material:k.material]);
-      }
-    }
-    const cell=v=>'"'+String(v).replaceAll('"','""')+'"';
-    const blob=new Blob(['\uFEFF',rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const csv=window.thinkingCSV(window.ATLAS);
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
     const a=document.createElement('a');
     a.download='사고기능-성취기준.csv';
     a.href=URL.createObjectURL(blob);
