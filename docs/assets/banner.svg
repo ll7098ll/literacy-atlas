@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" fill="none" role="img" aria-label="문해력 도감 교사판 Banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#081C1B"/>
+      <stop offset="55%" stop-color="#0D2C29"/>
+      <stop offset="100%" stop-color="#113A36"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="84%" cy="24%" r="48%">
+      <stop offset="0%" stop-color="#0A6057" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0A6057" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="14%" cy="86%" r="42%">
+      <stop offset="0%" stop-color="#CB853A" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#CB853A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.065"/>
+    </pattern>
+    <linearGradient id="la-mark-bg" x1="4" y1="4" x2="68" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D3D38"/>
+      <stop offset="55%" stop-color="#114F4A"/>
+      <stop offset="100%" stop-color="#176961"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#dotgrid)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#glow1)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#glow2)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="19.25" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+
+  <!-- Left Brand Logo Mark (문해력 도감 Open Book + Gold Bookmark Ribbon) -->
+  <g transform="translate(56, 62)">
+    <rect width="72" height="72" rx="19" fill="url(#la-mark-bg)"/>
+    <rect x="1" y="1" width="70" height="70" rx="18" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.6"/>
+    <g transform="translate(16, 16.5) scale(1.0)">
+      <path fill="#F8FAF9" d="M2 5h9c4 0 6 1 8 3v27c-2-2-5-3-8-3H2zm36 0h-9c-4 0-6 1-8 3v27c2-2 5-3 8-3h9z"/>
+      <path stroke="#114F4A" stroke-width="1.9" stroke-linecap="round" d="M6 14h8m-8 6h8m12 1h8m-8 5h8"/>
+      <path fill="#CB853A" d="M26 1h6v16l-3-2-3 2z"/>
+    </g>
+  </g>
+
+  <!-- Title & Tagline -->
+  <g transform="translate(148, 66)">
+    <text x="0" y="34" fill="#F8FAFC" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="36" font-weight="800" letter-spacing="-0.02em">문해력 도감</text>
+    <rect x="184" y="9" width="144" height="24" rx="12" fill="#0A6057" fill-opacity="0.38" stroke="#34D399" stroke-opacity="0.45"/>
+    <text x="256" y="25" fill="#A7F3D0" font-family="Pretendard, 'Malgun Gothic', monospace" font-size="11.5" font-weight="700" text-anchor="middle">2022 국어과 교사판</text>
+    <text x="0" y="66" fill="#CBD5E1" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, sans-serif" font-size="14.5" font-weight="500">2022 개정 초·중·고 국어과 성취기준 257개 해설 · 사고 기능 36개 · 갈래별 예문 30편</text>
+  </g>
+
+  <!-- Feature Pills -->
+  <g transform="translate(56, 186)" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, sans-serif" font-size="12" font-weight="600">
+    <rect x="0" y="0" width="166" height="36" rx="10" fill="#12302D" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <circle cx="16" cy="18" r="4" fill="#34D399"/>
+    <text x="28" y="22.5" fill="#E2E8F0">257개 성취기준 해설</text>
+
+    <rect x="176" y="0" width="174" height="36" rx="10" fill="#12302D" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <circle cx="192" cy="18" r="4" fill="#F5B969"/>
+    <text x="204" y="22.5" fill="#E2E8F0">36개 사고 기능 · 206 판단</text>
+
+    <rect x="360" y="0" width="176" height="36" rx="10" fill="#12302D" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <circle cx="376" cy="18" r="4" fill="#38BDF8"/>
+    <text x="388" y="22.5" fill="#E2E8F0">981건 구절 연결 · 108 예시</text>
+
+    <rect x="546" y="0" width="180" height="36" rx="10" fill="#12302D" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <circle cx="562" cy="18" r="4" fill="#A7F3D0"/>
+    <text x="574" y="22.5" fill="#E2E8F0">단일 HTML · 오프라인 ZIP</text>
+  </g>
+
+  <!-- Footer Tech Meta -->
+  <text x="56" y="268" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="11.5">2022 국어과 교육과정 (별책 5) · Node.js 22 Zero-Deps · Offline HTML/ZIP · GitHub Pages</text>
+
+  <!-- Right Stylized Open-Book Teacher Edition Preview Card -->
+  <g transform="translate(812, 46)">
+    <rect width="332" height="228" rx="14" fill="#0F2725" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1.2"/>
+    <rect width="332" height="28" rx="14" fill="#153835"/>
+    <rect y="14" width="332" height="14" fill="#153835"/>
+    <circle cx="16" cy="14" r="3.5" fill="#FF5F56"/>
+    <circle cx="28" cy="14" r="3.5" fill="#FFBD2E"/>
+    <circle cx="40" cy="14" r="3.5" fill="#27C93F"/>
+    <rect x="74" y="8" width="184" height="12" rx="6" fill="#0A1D1B"/>
+    <text x="166" y="17" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="7.8" text-anchor="middle">ll7098ll.github.io/literacy-atlas</text>
+
+    <!-- Open Book Spread Illustration (grounded in real home.png) -->
+    <rect x="12" y="38" width="308" height="114" rx="8" fill="#0A1D1B" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <!-- Book dark teal hardcover -->
+    <rect x="26" y="48" width="280" height="94" rx="6" fill="#0A4B44" stroke="#34D399" stroke-opacity="0.3"/>
+    <!-- Left ivory page -->
+    <path d="M32 51 H161 C164 51 166 53 166 56 V137 C166 134 162 132 156 132 H32 Z" fill="#F8FAF8"/>
+    <!-- Right ivory page -->
+    <path d="M300 51 H171 C168 51 166 53 166 56 V137 C166 134 170 132 176 132 H300 Z" fill="#F2F6F4"/>
+    <!-- Spine line -->
+    <line x1="166" y1="54" x2="166" y2="136" stroke="#CBD5E1" stroke-width="1.2"/>
+    <!-- Gold bookmark ribbon on right page -->
+    <path d="M273 48 H287 V73 L280 68 L273 73 Z" fill="#CB853A"/>
+
+    <!-- Left Page Content -->
+    <text x="44" y="67" fill="#556C70" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="7.5" font-weight="600">성취기준</text>
+    <text x="44" y="83" fill="#162B34" font-family="'JetBrains Mono', Pretendard, sans-serif" font-size="11.5" font-weight="800">6국02-01</text>
+    <rect x="44" y="92" width="102" height="5" rx="2" fill="#FDE68A" fill-opacity="0.85"/>
+    <rect x="44" y="91" width="96" height="4" rx="2" fill="#324951" fill-opacity="0.72"/>
+    <rect x="44" y="102" width="108" height="4" rx="2" fill="#556C70" fill-opacity="0.5"/>
+    <rect x="44" y="111" width="84" height="4" rx="2" fill="#556C70" fill-opacity="0.4"/>
+    <text x="44" y="126" fill="#0A6057" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="7.5" font-weight="700">교사용 해설 보기 →</text>
+
+    <!-- Right Page Content -->
+    <text x="180" y="67" fill="#556C70" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="7.5" font-weight="600">사고 기능</text>
+    <text x="180" y="83" fill="#162B34" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800">구조와 요지</text>
+    <rect x="180" y="91" width="92" height="4" rx="2" fill="#324951" fill-opacity="0.65"/>
+    <rect x="180" y="101" width="102" height="4" rx="2" fill="#556C70" fill-opacity="0.48"/>
+    <rect x="180" y="111" width="76" height="4" rx="2" fill="#556C70" fill-opacity="0.38"/>
+    <text x="180" y="126" fill="#AA611E" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="7.5" font-weight="700">세부 판단 · 발문 →</text>
+
+    <!-- 3 KPI Metric Tiles -->
+    <rect x="12" y="160" width="98" height="56" rx="8" fill="#133330" stroke="#34D399" stroke-opacity="0.42"/>
+    <text x="22" y="177" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="8.2">STANDARDS</text>
+    <text x="22" y="203" fill="#F8FAFC" font-family="'JetBrains Mono', monospace" font-size="17.5" font-weight="800">257</text>
+    <text x="61" y="203" fill="#6EE7B7" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="600">기준</text>
+
+    <rect x="117" y="160" width="98" height="56" rx="8" fill="#133330" stroke="#CB853A" stroke-opacity="0.5"/>
+    <text x="127" y="177" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="8.2">FUNCTIONS</text>
+    <text x="127" y="203" fill="#F8FAFC" font-family="'JetBrains Mono', monospace" font-size="17.5" font-weight="800">36</text>
+    <text x="155" y="203" fill="#F5B969" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="600">기능</text>
+
+    <rect x="222" y="160" width="98" height="56" rx="8" fill="#133330" stroke="#38BDF8" stroke-opacity="0.42"/>
+    <text x="232" y="177" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="8.2">COMMENTARY</text>
+    <text x="232" y="203" fill="#F8FAFC" font-family="'JetBrains Mono', monospace" font-size="15.5" font-weight="800">1,285</text>
+    <text x="285" y="203" fill="#7DD3FC" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="600">문단</text>
+  </g>
+</svg>
