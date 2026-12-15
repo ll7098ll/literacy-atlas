@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 300" width="1120" height="300" fill="none" role="img" aria-label="교육과정 원문·편집 원고 → 무의존 단일 HTML 빌드 → 원문·구절 연결 자동 검증 → GitHub Pages·오프라인 ZIP 배포">
+  <defs>
+    <marker id="wf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#34D399"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="300" rx="18" fill="#0B2220" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+  <text x="36" y="44" fill="#F8FAFC" font-family="Pretendard, 'Malgun Gothic', -apple-system, sans-serif" font-size="17.5" font-weight="700">교육과정 원문·교사용 원고 → 무의존 단일 HTML 빌드 → 원문·연결·검색 자동 검증 → Pages·오프라인 배포</text>
+
+  <!-- STEP 1 -->
+  <g transform="translate(36, 72)">
+    <rect width="234" height="196" rx="12" fill="#12302D" stroke="#34D399" stroke-opacity="0.48" stroke-width="1.2"/>
+    <rect x="16" y="16" width="68" height="22" rx="6" fill="#0A6057" fill-opacity="0.38"/>
+    <text x="50" y="31" fill="#6EE7B7" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700" text-anchor="middle">STEP 1</text>
+    <text x="16" y="64" fill="#F8FAFC" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="700">교육과정 원문 · 편집 원고</text>
+    <text x="16" y="94" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 2022 국어과 257개 성취기준</text>
+    <text x="16" y="118" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 교사용 해설 1,285문단 (PSV)</text>
+    <text x="16" y="142" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 사고 기능 36 · 예문 30 (JSON)</text>
+    <text x="16" y="178" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">site/curriculum/*</text>
+  </g>
+  <line x1="270" y1="170" x2="300" y2="170" stroke="#34D399" stroke-width="2" marker-end="url(#wf-arrow)"/>
+
+  <!-- STEP 2 -->
+  <g transform="translate(304, 72)">
+    <rect width="234" height="196" rx="12" fill="#12302D" stroke="#CB853A" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="16" y="16" width="68" height="22" rx="6" fill="#AA611E" fill-opacity="0.3"/>
+    <text x="50" y="31" fill="#F5B969" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700" text-anchor="middle">STEP 2</text>
+    <text x="16" y="64" fill="#F8FAFC" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="700">무의존 단일 HTML 빌드</text>
+    <text x="16" y="94" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• Node.js 22 외부 패키지 0개</text>
+    <text x="16" y="118" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 데이터·검색 색인 단일 내장</text>
+    <text x="16" y="142" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 오프라인 ZIP (HTML+PDF) 생성</text>
+    <text x="16" y="178" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">site/build.mjs · package.py</text>
+  </g>
+  <line x1="538" y1="170" x2="568" y2="170" stroke="#34D399" stroke-width="2" marker-end="url(#wf-arrow)"/>
+
+  <!-- STEP 3 -->
+  <g transform="translate(572, 72)">
+    <rect width="234" height="196" rx="12" fill="#12302D" stroke="#38BDF8" stroke-opacity="0.48" stroke-width="1.2"/>
+    <rect x="16" y="16" width="68" height="22" rx="6" fill="#0284C7" fill-opacity="0.25"/>
+    <text x="50" y="31" fill="#7DD3FC" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700" text-anchor="middle">STEP 3</text>
+    <text x="16" y="64" fill="#F8FAFC" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="700">원문 · 연결 · 배포 검증</text>
+    <text x="16" y="94" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 고시 제2022-33호 원문 대조</text>
+    <text x="16" y="118" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 구절 981건 · 색인 257개 검증</text>
+    <text x="16" y="142" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 배포 5파일 화이트리스트 확인</text>
+    <text x="16" y="178" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">site/tests/* · stage.mjs</text>
+  </g>
+  <line x1="806" y1="170" x2="836" y2="170" stroke="#34D399" stroke-width="2" marker-end="url(#wf-arrow)"/>
+
+  <!-- STEP 4 -->
+  <g transform="translate(840, 72)">
+    <rect width="234" height="196" rx="12" fill="#12302D" stroke="#A7F3D0" stroke-opacity="0.45" stroke-width="1.2"/>
+    <rect x="16" y="16" width="68" height="22" rx="6" fill="#059669" fill-opacity="0.28"/>
+    <text x="50" y="31" fill="#A7F3D0" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700" text-anchor="middle">STEP 4</text>
+    <text x="16" y="64" fill="#F8FAFC" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="700">교사판 배포 · 수업 활용</text>
+    <text x="16" y="94" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• GitHub Pages 자동 배포·검증</text>
+    <text x="16" y="118" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 검토표 2종 · 인쇄용 PDF 2쪽</text>
+    <text x="16" y="142" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 오프라인 ZIP · 항목 주소 공유</text>
+    <text x="16" y="178" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">index.html · docs/*.html</text>
+  </g>
+</svg>
