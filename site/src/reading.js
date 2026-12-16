@@ -1,5 +1,5 @@
 // Keep the text fixed when changing the question, or the question type fixed when comparing genres.
-function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf, records, modal, dialogHeader, select, schools, schoolOf}){
+function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf, records, modal, dialogHeader, select, schools, schoolOf, exampleFields}){
   const {readingTypes, readingFocus, passages, skills, refs, genreGroups}=db;
   const {literal,inferential,evaluative}=readingTypes;
   const branches=evaluative.branches;
@@ -37,7 +37,9 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
     if(focus&&(!inGroup({group,focus}).length||(selected&&!focus.passages.includes(selected.id))))focus=null;
     const level=params.get('school');
     const scope={group,focus,school:levels.includes(level)?level:''};
-    return {key,scope,passage:selected||ordered(key,scope)[0],isList:!selected};
+    const lesson=selected?.lessons[scope.school];
+    const first=params.get('first')==='1'&&lesson?.key===key&&!!lesson.reveal;
+    return {key,scope,passage:selected||ordered(key,scope)[0],isList:!selected,first};
   }
   const rows=keys.flatMap(key=>passages.map(p=>({key,p,task:p[key],type:modes[key]})));
   const searchRows=rows.map(({key,p,task,type})=>{
@@ -47,10 +49,11 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
     const facet=facetOf(f,p);
     const main=norm([p.genre,type.name,...type.aliases,...umbrella,genreGroups[p.group],f.name,facet.name,label].join(' '));
     const entries=Object.entries(p.lessons).filter(([,example])=>example.key===key);
-    const prompts=entries.flatMap(([level,{question,check}])=>[schools[level],question,check]);
+    const examples=exampleFields(Object.fromEntries(entries));
+    const prompts=Object.values(examples).flatMap(fields=>fields.core);
     const text=main+norm([sub,p.focus,f.prompt,facet.cue,p.text,...(p.table||p.routes||[]).flat(),task.action,task.question,task.voice,task.check,
       ...Object.values(task.evidence),...Object.values(task.alignment||{}),...prompts].join(' '));
-    return {id:url(key,p),label,sub,main,text,mark:type.icon,examples:Object.fromEntries(entries)};
+    return {id:url(key,p),label,sub,main,text,mark:type.icon,examples};
   });
 
   function menu(active='',p,scope={}){
@@ -97,12 +100,12 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       <p class="index-note">글 한 편을 열어 사실·추론·감상·비판·창의 질문을 바꿔 읽어 보세요.</p>`;
   }
 
-  function visual(p){
+  function visual(p,label=p.title){
     if(p.routes)return `<ul class="route-map" aria-label="주말 버스 노선">${p.routes.map(([line,...stops])=>
       `<li><b>${esc(line)}</b>${stops.map(s=>`<span>${esc(s)}</span>`).join(' → ')}</li>`).join('')}</ul>`;
     if(!p.table)return '';
     const [head,...body]=p.table;
-    return `<table aria-label="${esc(p.title)}"><thead><tr>${head.map(v=>`<th scope="col">${esc(v)}</th>`).join('')}</tr></thead>
+    return `<table aria-label="${esc(label)}"><thead><tr>${head.map(v=>`<th scope="col">${esc(v)}</th>`).join('')}</tr></thead>
       <tbody>${body.map(([label,...values])=>`<tr><th scope="row">${esc(label)}</th>${values.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
   function passage(p){
@@ -129,19 +132,70 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       <p>PIRLS의 이해 과정과 PISA의 출처 평가도 참고했습니다. 여러 읽기가 겹칠 수 있고, 예문을 학년별 수준 검사로 검증하지 않았습니다.</p>
       <div class="reading-refs">${bibliography(['K35','P02','P03','K36','K37','K38','K39','K40'],'D2',school)}</div></details>`;
   }
+  // Build each reading stage from the original passage. No hidden answer text or
+  // teacher commentary belongs in the shared view, even when printed.
+  function firstPart(p,range){
+    if(range==='table')return visual(p,'주별 기록');
+    const end=range==='firstParagraph'?p.text.indexOf('\n'):p.text.lastIndexOf('\n');
+    return `<p>${esc(p.text.slice(0,end))}</p>`;
+  }
+  const firstUrl=(p,level)=>'#'+url(p.lessons[level].key,p,{school:level})+'&first=1';
+  function firstReading(p,level,revealed){
+    const {key,question,reveal}=p.lessons[level];
+    const text=revealed?`<h2>${esc(p.title)}</h2><p>${esc(p.text)}</p>${visual(p)}`:firstPart(p,reveal.range);
+    return `<article class="first-reading" data-step="${revealed?2:1}">
+      <h1 tabindex="-1">${revealed?'전체 글 읽기':'처음 읽기'} <span>${revealed?2:1} / 2</span></h1>
+      <div class="passage">${text}</div>
+      <p class="first-question">${esc(revealed?reveal.question:question)}</p>
+      <div class="first-tools">
+        ${revealed?'<button id="show-first">처음 부분 다시 보기</button>':'<button id="show-next">다음 부분 보기</button>'}
+        <button data-copy-first="${esc(firstUrl(p,level))}">처음 읽기 주소 복사</button>
+        <a class="teacher-return" href="#${url(key,p,{school:level})}">교사용 보기로 돌아가기 ${right}</a>
+      </div>
+    </article>`;
+  }
+  function lessonMaterial(p,{title,lines,source,url}){
+    const poem=(name,parts)=>`<div><b>${esc(name)}</b>
+      ${parts.map((line,i)=>`<p><span>${['초장','중장','종장'][i]}</span>${esc(line)}</p>`).join('')}
+    </div>`;
+    const text=p.id==='sijo'
+      ?`<div class="lesson-poems">
+          ${poem(p.title,p.text.split('\n'))}${poem(title,lines)}
+        </div>`
+      :`<ol>${lines.map(line=>`<li>${esc(line)}</li>`).join('')}</ol>`;
+    return `<details class="lesson-material">
+      <summary>제시 자료 · ${esc(title)}</summary>${text}
+      ${source?`<p class="fine">출전 · ${esc(source)}${url?` <a href="${esc(url)}" target="_blank" rel="noopener">강의자료 보기 (새 창)</a>`:''}</p>`:''}
+    </details>`;
+  }
+  function lessonContent(p,level){
+    const {focus,setup,material,question,reveal,check}=p.lessons[level];
+    const link=reveal?esc(firstUrl(p,level)):'';
+    return `<div class="lesson-content">
+      <p class="lesson-focus"><b>이번에 볼 행동</b> ${esc(focus)}</p>
+      ${setup?`<p class="lesson-setup"><b>수업 조건</b> ${esc(setup)}</p>`:''}
+      ${material?lessonMaterial(p,material):''}
+      ${reveal?`<div class="first-tools">
+        <a class="first-link" href="${link}">처음 읽기 ${right}</a>
+        <button data-copy-first="${link}">처음 읽기 주소 복사</button>
+      </div>`:''}
+      <p class="lesson-question">“${esc(question)}”</p>
+      ${reveal?`<p class="lesson-next"><b>다음 부분을 읽은 뒤</b> “${esc(reveal.question)}”</p>`:''}
+      <p class="lesson-check"><b>답에서 살필 점</b> ${esc(check)}</p>
+    </div>`;
+  }
   function lesson(key,p,scope){
     const {school}=scope;
     const examples=(school?[school]:levels).map(level=>{
-      const {key:mode,code,question,check}=p.lessons[level];
+      const {key:mode,code}=p.lessons[level];
       const label=modes[mode].name;
       const route=url(mode,p,{...changeMode(scope),school:level});
       const guide=mode===key?`<span>${label} · 현재 질문과 같은 방식</span>`:
         `<a class="flat" href="#${route}">${label} 시범 보기 ${right}</a>`;
       const t=records[code];
       return `<section class="lesson-card" data-school="${level}">
-        <div><h3>${schools[level]}</h3>${guide}</div>
-        <p>“${esc(question)}”</p>
-        <p><b>답에서 살필 점</b> ${esc(check)}</p>
+        <div class="lesson-heading"><h3>${schools[level]}</h3>${guide}</div>
+        ${lessonContent(p,level)}
         <a class="flat" href="#${code}">${esc(t.grade)} · ${code} · ${esc(t.name)} ${right}</a>
       </section>`;
     }).join('');
@@ -243,7 +297,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
           <small>${modes[k].name} · ${esc(facetOf(focusOf(k,p),p).name)}</small>
           <h3>${esc(t.name)}</h3><p class="compare-text">${esc(t.question)}</p>
           <blockquote>“${esc(t.voice)}”</blockquote>
-          ${extra?`<h4>${schools[school]} ${extra.key===k?'발문':'다른 방식으로 이어 묻기'} · ${modes[extra.key].name}</h4><p>${esc(extra.question)}</p>`:''}
+          ${extra?`<h4>${schools[school]} ${extra.key===k?'발문':'다른 방식으로 이어 묻기'} · ${modes[extra.key].name}</h4>${lessonContent(p,school)}`:''}
           <a class="flat" href="#${url(k,p,{school})}">${esc(p.genre)} 해설 열기 ${right}</a></div>`;
       }).join('');
     };
@@ -275,7 +329,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
     return matches.length>2?`<details class="reading-fold"><summary>갈래별 예시 ${matches.length}개</summary>${links}</details>`:links;
   }
   return {
-    menu, catalog, body, compare, searchRows, count:rows.length, rationale, resolve, modes, forDecision,
+    menu, catalog, body, compare, firstReading, searchRows, count:rows.length, rationale, resolve, modes, forDecision,
     forStandard:(code,preferred,school)=>related(rows.filter(({task})=>task.standards.includes(code)),preferred,school),
     forSkill:(id,school)=>related(rows.filter(({task})=>task.links.some(s=>s.startsWith(id+'.'))),'',school)
   };

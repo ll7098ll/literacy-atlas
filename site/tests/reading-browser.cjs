@@ -290,19 +290,33 @@ const start=require('./render.cjs');
                 document.querySelectorAll('.reading-questions a').length!==5)failures.push(route);
           }
         }
-        if([320,961].includes(innerWidth)){
+        if([320,961,1280].includes(innerWidth)){
           for(const p of data.passages){
             for(const [school,lesson] of Object.entries(p.lessons)){
-              const route='#reading/'+lesson.key+'/'+p.id+'?school='+school;
-              history.replaceState(null,'',route);
-              window.dispatchEvent(new HashChangeEvent('hashchange'));
-              const card=select('.lesson-card');
-              if(card.dataset.school!==school||card.scrollWidth>card.clientWidth+1||
-                 !card.textContent.includes(lesson.question)||!card.textContent.includes(lesson.check)||
-                 !card.querySelector('a[href="#'+lesson.code+'"]')||
-                 select('.reading-list [aria-current]').hash!==route||
-                 select('.reading-questions [aria-current]').hash!==route||
-                 document.querySelectorAll('.lesson-card').length!==1)failures.push(route);
+              for(const key of innerWidth===961?[lesson.key]:Object.keys(data.readingFocus)){
+                const route='#reading/'+key+'/'+p.id+'?school='+school;
+                history.replaceState(null,'',route);
+                window.dispatchEvent(new HashChangeEvent('hashchange'));
+                const card=select('.lesson-card');
+                const material=card.querySelector('.lesson-material');
+                if(material)material.open=true;
+                const fields={focus:lesson.focus,question:lesson.question,check:lesson.check,
+                  setup:lesson.setup,next:lesson.reveal?.question};
+                const invalid=Object.entries(fields).some(([name,value])=>{
+                  const el=card.querySelector('.lesson-'+name);
+                  return value?!el?.textContent.includes(value):!!el;
+                });
+                const same=lesson.key===key;
+                if(invalid||card.dataset.school!==school||card.scrollWidth>card.clientWidth+1||
+                   select('#article').scrollWidth>select('#article').clientWidth+1||
+                   !!select('.demonstration + .reading-evidence + .reading-lesson')===same||
+                   !!material!==!!lesson.material||lesson.material?.lines.some(l=>!material.textContent.includes(l))||
+                   !!card.querySelector('.first-link')!==!!lesson.reveal||
+                   !card.querySelector('a[href="#'+lesson.code+'"]')||
+                   select('.reading-list [aria-current]').hash!==route||
+                   select('.reading-questions [aria-current]').hash!==route||
+                   document.querySelectorAll('.lesson-card').length!==1)failures.push(route);
+              }
             }
           }
         }
@@ -310,6 +324,7 @@ const start=require('./render.cjs');
       });
       assert.deepEqual(invalid,[],width+'px '+invalid.join(' '));
     }
+    await require('./reading-lessons.cjs')(p,url);
     assert.deepEqual(errors,[]);
     console.log('읽기 세부 기능 150개 · 학교급별 발문 90개 · 9개 화면 폭 · 갈래 비교, 질문 전환, 검색, 기준과 문헌 연결 검증 완료');
   }finally{await browser.close()}

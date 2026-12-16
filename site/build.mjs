@@ -189,7 +189,7 @@ function checkExamples(rows,label,related){
   }
 }
 assert.deepEqual(Object.keys(examples).sort(),[...ids].sort());
-// Only the skill examples have a second task and optional classroom materials.
+// Skill examples have their own retry task and material timing.
 const initialMaterials=new Set([
   'B4.middle','D2.high','D3.high','E2.primary','E2.high','E3.high','E4.primary','E4.middle',
   'E4.high','F2.primary','F2.middle','F2.high','F4.middle','F4.high','H2.middle','H3.middle'
@@ -212,6 +212,36 @@ for(const id of ids){
 for(const r of refs){
   if(r.schools)assert(r.schools.length&&r.schools.every(s=>schools.includes(s)),r.id);
 }
+// A delayed passage excerpt and a separate comparison text are distinct supports.
+const excerpts=new Map([
+  ['chart.primary','table'],['science.primary','firstParagraph'],['dialogue.high','beforeLastSentence']
+]);
+const supplements=new Set(['science.high','sijo.high']);
+const setups=new Set([...excerpts.keys(),...supplements,'manual.middle','chat.middle','review.high']);
+function checkLesson(p,school){
+  const id=p.id+'.'+school, lesson=p.lessons[school];
+  const {focus,setup,reveal,material}=lesson;
+  assert(valid(focus)&&focus!==p.focus,id+' 이번에 볼 행동');
+  for(const [field,required] of [['setup',setups],['reveal',excerpts],['material',supplements]]){
+    assert.equal(Object.hasOwn(lesson,field),required.has(id),id+' '+field);
+  }
+  if(setups.has(id))assert(valid(setup),id+' 수업 조건');
+  if(excerpts.has(id)){
+    assert.equal(lesson.key,'inferential',id);
+    assert.equal(reveal?.range,excerpts.get(id),id+' 첫 제시 범위');
+    assert(valid(reveal.question)&&reveal.question.includes('?')&&reveal.question!==lesson.question,id+' 다음 발문');
+    if(reveal.range==='table')assert(p.table?.length>1,id);
+    else assert(p.text.includes('\n')&&p.text.split('\n').every(valid),id+' 문단 구분');
+  }
+  if(supplements.has(id)){
+    assert(valid(material?.title)&&Array.isArray(material.lines)&&material.lines.length===3&&
+      material.lines.every(valid),id+' 비교 자료');
+    if(p.id==='sijo'){
+      assert.equal(p.text.split('\n').length,3,id+' 시조 세 장');
+      assert(valid(material.source)&&valid(material.url)&&new URL(material.url).protocol==='https:',id+' 시조 출전');
+    }else assert(!material.source&&!material.url,id);
+  }
+}
 assert.equal(new Set(passages.map(p=>p.id)).size,passages.length);
 for(const passage of passages){
   assert(/^[a-z]+$/.test(passage.id)&&[passage.title,passage.genre,passage.text,passage.focus].every(valid),passage.id);
@@ -219,6 +249,7 @@ for(const passage of passages){
   if(passage.table)assert(passage.table.length>1&&passage.table.every(row=>
     row.length===passage.table[0].length && row.length>1 && row.every(valid)),passage.id);
   checkExamples(passage.lessons,passage.id,(ex,s)=>s&&types.includes(ex.key)&&passage[ex.key].standards.includes(s.code));
+  for(const school of schools)checkLesson(passage,school);
   for(const key of types){
     const task=passage[key], label=passage.id+'/'+key;
     assert(task&&[task.name,task.action,task.question,task.voice,task.check].every(valid),label);

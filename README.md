@@ -39,7 +39,7 @@
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/f3.svg" width="32" align="left" hspace="10" alt="갈래별 예문 30편 · 읽기 이해 150 세부 기능 · 108 수업 예시" />
       <strong>갈래별 예문 30편 · 108개 학교급별 수업 예시</strong><br/><br/>
-      예문 30편을 다섯 방식으로 읽는 활동 150개와 학교급별 후속 질문 90개를 담았습니다. 사고 기능 36개에는 초·중·고에서 관찰할 행동과 도움 없이 다시 해 볼 과제를 하나씩 실었습니다.
+      예문 30편을 다섯 방식으로 읽는 활동 150개와 학교급별 후속 질문 90개를 담았습니다. 후속 질문마다 학생의 답에서 살필 행동을 짚어 줍니다. 사고 기능 36개에는 초·중·고에서 관찰할 행동과 도움 없이 다시 해 볼 과제를 하나씩 실었습니다.
     </td>
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/f4.svg" width="32" align="left" hspace="10" alt="무의존 단일 HTML · 오프라인 ZIP · 원문 자동 검증" />
@@ -86,6 +86,8 @@
 **읽기 예문에서 두 답을 비교해 보세요.** 읽기 초점 30개를 세부 초점 80개로 나누었습니다. 예문 30편의 150개 활동마다 학생 답 두 가지와 교사가 구별해 들을 점, 다시 물을 말을 담았습니다. [박물관 설명문](https://ll7098ll.github.io/literacy-atlas/#reading/inferential/explanation) · [노선도와 안내](https://ll7098ll.github.io/literacy-atlas/#reading/critical/route) · [집필 지침](docs/reading-editorial-guide.md)
 
 성취기준 원문 아래에서 **교사용 해설**을 누르면 다섯 항목을 이어 읽을 수 있습니다. **사고 과정**, **지도 방법**, **도달 모습**으로 바로 이동하고, **구절 풀이**와 **학생 반응**에서 판단 근거를 더 살펴볼 수 있습니다. [초등 읽기 동기](https://ll7098ll.github.io/literacy-atlas/#6국02-05), [중학교 공감적 대화](https://ll7098ll.github.io/literacy-atlas/#9국01-04), [고등학교 문학 작품의 내용과 형식](https://ll7098ll.github.io/literacy-atlas/#12문학01-06)에서 기준의 성격에 따라 관찰할 근거가 어떻게 달라지는지 살펴보세요.
+
+**처음 예상한 근거를 들어 보세요.** [아침 독서 통계표](https://ll7098ll.github.io/literacy-atlas/#reading/inferential/chart?school=primary&first=1)는 표만 먼저 보여 줍니다. 예상과 근거를 들은 뒤 **다음 부분 보기**를 누르고, 새 소식을 읽은 학생이 처음 생각을 그대로 두거나 바꾼 까닭을 들어 보세요. [학교급별 발문 활용법](docs/teacher-guide.md)에서 물방울의 출처와 줄을 선 장소를 짐작하는 수업도 확인할 수 있습니다.
 
 | 수업을 준비하며 떠오른 질문 | 도감에서 해 볼 일 |
 | :--- | :--- |

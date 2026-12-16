@@ -29,6 +29,8 @@ header{border-bottom:1px solid #ccdbd8;background:white;position:relative;z-inde
 kbd{margin-left:auto;border:1px solid var(--line);background:white;border-radius:4px;font:13px/21px Arial;width:22px}
 #about{font-size:.9rem;font-weight:700;color:var(--muted);gap:7px;white-space:nowrap}
 main{height:calc(100% - var(--head));height:calc(100dvh - var(--head))}
+.first-view>header{display:none}
+@media screen{.first-view main{height:100%;height:100dvh;border:0}}
 #catalog,#article,#results{overflow:auto;overscroll-behavior:contain;scrollbar-color:#c4d4d1 transparent;scrollbar-width:thin}
 #catalog{width:var(--side);flex:none;background:var(--paper);border-inline-end:1px solid var(--line);padding:0 clamp(20px,2.25vw,46px)}
 #article{flex:1;min-width:0}
@@ -279,7 +281,7 @@ dialog.compare{width:min(1030px,94vw)}
 @media(max-height:530px){.bar{height:55px}:root{--head:56px}}
 @media print{
  body,html,main,#article,article{display:block!important;height:auto;overflow:visible;padding:0}
- header,#catalog,.tabs,.copy,.back,.next,#compare,#notice{display:none!important}
+ header,#catalog,.tabs,.copy,.back,.next,#compare,#notice,.skip,dialog{display:none!important}
  .decision,.parts>div,.knowledge,.voices section,.growth li,.error{break-inside:avoid}
  .school-nav{display:none}
 }

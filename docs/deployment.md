@@ -47,6 +47,10 @@ git status --short
 
 검토표의 내장 데이터와 인쇄용 PDF는 `npm run release`로 갱신되지 않는다. 원고가 바뀌면 두 검토표가 어느 시점의 내용을 보여 주는지 표시하고, 인쇄용 예문의 본문과 학교급별 질문도 최신 원고와 대조한다.
 
+### 처음 읽기와 비교 자료 확인
+
+공개 뒤 [통계표 초등](https://ll7098ll.github.io/literacy-atlas/#reading/inferential/chart?school=primary&first=1)을 새 창으로 열어 현장 학습 소식이 두 번째 단계에서만 표시되는지 확인한다. 다음 부분을 연 뒤 같은 주소를 새로고침하면 첫 표로 돌아와야 한다. [시조 고등](https://ll7098ll.github.io/literacy-atlas/#reading/critical/sijo?school=high)의 비교 작품과 [과학 설명문 고등](https://ll7098ll.github.io/literacy-atlas/#reading/creative/science?school=high)의 세 장면은 오프라인 HTML에도 들어 있다. 외부 강의자료 링크를 열 때는 인터넷 연결이 필요하다.
+
 ## 실패와 복구
 
 | 증상 | 조치 |

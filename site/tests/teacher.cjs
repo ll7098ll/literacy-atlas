@@ -157,6 +157,37 @@ const ix=new Function(read('site/src/standard-index.js')+';return StandardIndex'
 const schools=['primary','middle','high'];
 const schoolOf=t=>ix.byGrade.get(t.grade).school;
 const examples=Object.values(skills).flatMap(s=>Object.values(s.examples));
+const lessons=passages.flatMap(p=>Object.entries(p.lessons).map(([school,v])=>({
+  ...v,ref:p.id+'.'+school,task:p.id+'.'+v.key,school
+})));
+assert.equal(lessons.length,90);
+for(const field of ['focus','question','check']){
+  assert(lessons.every(e=>typeof e[field]==='string'&&e[field].trim()),field);
+  assert.equal(new Set(lessons.map(e=>e[field])).size,90,field);
+}
+const questions=[...lessons,...examples].map(e=>e.question);
+assert.equal(new Set(questions).size,198);
+assert(questions.every(q=>q.includes('?')));
+assert.equal(new Set(lessons.map(e=>e.task)).size,81);
+assert.equal(new Set(lessons.map(e=>e.code)).size,62);
+assert.deepEqual(schools.map(l=>new Set(lessons.filter(e=>e.school===l).map(e=>e.code)).size),[21,19,22]);
+assert.deepEqual(['literal','inferential','appreciative','critical','creative'].map(k=>lessons.filter(e=>e.key===k).length),[16,20,17,18,19]);
+const supported=key=>lessons.filter(e=>e[key]).map(e=>e.ref).sort();
+assert.deepEqual(supported('setup'),['chart.primary','chat.middle','dialogue.high','manual.middle',
+  'review.high','science.high','science.primary','sijo.high']);
+assert.deepEqual(supported('reveal'),['chart.primary','dialogue.high','science.primary']);
+assert.deepEqual(supported('material'),['science.high','sijo.high']);
+const lessonFacets=new Set(),lessonFocuses=new Set();
+for(const p of passages)for(const {key} of Object.values(p.lessons)){
+  const focus=data.readingFocus[key].find(f=>f.passages.includes(p.id));
+  lessonFocuses.add(focus);
+  lessonFacets.add(focus.facets.find(f=>f.passages.includes(p.id)));
+}
+assert(!lessonFacets.has(undefined));
+assert.equal(lessonFocuses.size,30);
+assert.equal(lessonFacets.size,61);
+assert(sample('sijo').lessons.high.material.source.includes('청구영언'));
+console.log('후속 발문 90개 · 수업 조건 8개 · 단계별 공개 3개 · 비교 자료 2개 · 연결된 세부 초점 61개 확인');
 assert.equal(examples.length,108);
 const coded=examples.filter(e=>e.code),exampleOnly=[];
 assert.equal(coded.length,96);

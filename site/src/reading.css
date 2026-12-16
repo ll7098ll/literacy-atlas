@@ -37,13 +37,47 @@
 .reading-lesson{margin:24px 0 26px}
 .reading-lesson h2{font-size:1.1rem;margin-bottom:8px}
 .lesson-card{padding:12px 0;border-bottom:1px solid var(--line)}
-.lesson-card>div{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.lesson-heading{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
 .lesson-card h3{color:var(--deep)}
-.lesson-card>div span,.lesson-card .flat{font-size:.87rem;line-height:1.55;color:var(--accent)}
-.lesson-card>div span{font-weight:600}
-.lesson-card p{margin:6px 0;line-height:1.72}
-.lesson-card p+p{font-size:.945rem}
-.lesson-card p b{color:#865420;margin-right:6px}
+.lesson-heading span,.lesson-card .flat{font-size:.87rem;line-height:1.55;color:var(--accent)}
+.lesson-heading span{font-weight:600}
+.lesson-content{margin:8px 0;overflow-wrap:anywhere}
+.lesson-content p{margin:7px 0;line-height:1.72;font-size:.94rem}
+.lesson-content b{color:#865420;font-size:.86rem;margin-right:6px}
+.lesson-content .lesson-focus,.lesson-focus b{color:var(--deep);font-weight:650}
+.lesson-content .lesson-question,.lesson-content .lesson-next{font-size:1rem;color:var(--ink);font-weight:600}
+.lesson-content .lesson-setup{border-left:3px solid #b5d2ca;padding-left:10px}
+.lesson-material{margin:10px 0;background:var(--paper);border-radius:7px;padding:0 14px}
+.lesson-material summary{color:var(--accent);font-size:.92rem;font-weight:650;cursor:pointer;min-height:42px;padding:9px 0}
+.lesson-material[open]{padding-bottom:10px}
+.lesson-material ol{padding-left:1.3em;line-height:1.75;font-size:.95rem}
+.lesson-material li+li{margin-top:4px}
+.lesson-poems{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px}
+.lesson-poems p{display:grid;grid-template-columns:2.4em 1fr;align-items:baseline;margin:5px 0}
+.lesson-poems p span{color:var(--muted);font-size:.8rem;font-weight:650}
+.lesson-poems b{display:block;border-bottom:1px solid var(--line);padding-bottom:4px;margin:0 0 6px;color:var(--deep)}
+.lesson-material .fine{margin:10px 0 0;font-size:.85rem}
+.lesson-material a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+.first-tools{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:.91rem;color:var(--accent);margin:10px 0}
+.first-tools a,.first-tools button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;font-weight:650}
+.first-tools svg{width:15px;height:15px}
+.first-tools button,.first-tools .first-link{padding:7px 13px;border:1px solid #b9d1cc;border-radius:7px}
+.first-tools button:hover{background:var(--wash)}
+.first-tools .first-link,#show-next{color:#fff;background:var(--deep);border-color:var(--deep)}
+.first-tools .first-link:hover,#show-next:hover{background:var(--accent)}
+.first-tools .teacher-return{margin-left:auto}
+.first-tools .teacher-return:hover{text-decoration:underline;text-underline-offset:4px}
+.first-reading{max-width:1000px;padding-top:clamp(24px,6vh,80px)}
+.first-reading h1{display:flex;align-items:center;gap:14px;color:var(--deep);font-size:clamp(1.5rem,3vw,2.3rem)}
+.first-reading h1 span{font-size:1rem;font-weight:600;letter-spacing:.05em;color:var(--muted)}
+.first-reading .passage{padding:clamp(16px,3vw,34px);margin:20px 0}
+.first-reading .passage,.first-reading .passage h2,.first-question{font-size:clamp(1.1rem,2.15vw,1.5rem)}
+.first-reading .passage table{font-size:clamp(.84rem,2vw,1.35rem);margin-top:0}
+.first-reading .passage p+table{margin-top:15px}
+.first-reading .passage td,.first-reading .passage th{padding:clamp(4px,1vw,12px)}
+.first-reading h1:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:3px}
+.first-question{color:var(--deep);font-weight:650;line-height:1.7}
+.first-reading .first-tools{padding-top:18px;border-top:1px solid var(--line);margin-top:26px}
 .reading-lesson .fine{margin-top:10px}
 .genre-pair h4{margin:14px 0 4px;color:var(--deep);font-size:.94rem}
 .reading-list a,.reading-questions a,.reading-examples a{
@@ -206,6 +240,7 @@
   #reading-focus{padding-inline:5px}
 }
 @media print{
-  .reading-menu,.reading-heading>span,#compare-genre{display:none}
+  .reading-menu,.reading-heading>span,#compare-genre,.first-tools{display:none}
+  .first-reading{padding:0}
   .demonstration,.passage,.reading-questions,.lesson-card,.reading-evidence{break-inside:avoid}
 }

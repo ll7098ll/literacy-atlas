@@ -26,7 +26,7 @@ const scopedSkills=id=>linked(id).filter(inSchool);
 function skillUrl(id,key='',level=school){
   return '#'+id+(key&&key!=='core'?'/'+key:'')+(level?'?school='+level:'');
 }
-const reading=createReading(db,{esc,norm,icon,right,current,pad,shortBar,pdf,records,modal,dialogHeader,select,schools,schoolOf});
+const reading=createReading(db,{esc,norm,icon,right,current,pad,shortBar,pdf,records,modal,dialogHeader,select,schools,schoolOf,exampleFields});
 $('#curriculum-book').href=encodeURIComponent(db.book);
 $('#curriculum-book').innerHTML='2022 개정 국어과 교육과정 '+external;
 let selectedDecision=0, selectedPractice=false;
@@ -384,7 +384,8 @@ const practiceRows=ids.filter(id=>skills[id].practice).map(id=>{
 });
 function exampleFields(examples){
   return Object.fromEntries(Object.entries(examples).map(([level,ex])=>[level,{
-    core:[schools[level],ex.focus,ex.material?.text,ex.question,ex.check].filter(Boolean).map(norm),
+    core:[schools[level],ex.focus,ex.setup,ex.material?.text,ex.material?.title,...(ex.material?.lines||[]),
+      ex.material?.source,ex.question,ex.reveal?.question,ex.check].filter(Boolean).map(norm),
     voice:[ex.voice].filter(Boolean).map(norm),
     growth:[ex.hint,ex.retry].filter(Boolean).map(norm)
   }]));
@@ -407,8 +408,7 @@ function exampleMatch(row,q,words){
     return {level,key:key||'core'};
   }
 }
-const readingRows=reading.searchRows.map(row=>({...row,examples:exampleFields(row.examples)}));
-const index=[...readingRows,...practiceRows,...ids.map(id=>{
+const index=[...reading.searchRows,...practiceRows,...ids.map(id=>{
   const s=skills[id], fields={
     core:[s.knowledge,...s.decisions.flat(),...s.related.flat()].join(' '),
     voice:[s.scene,s.voice,s.shift].join(' '),
@@ -449,7 +449,7 @@ $('.search-field').onsubmit=e=>{e.preventDefault();$('#results a')?.click()};
 $('#open-search').onclick=openSearch;
 $('#about').onclick=about;
 document.addEventListener('keydown',e=>{
-  if(e.isComposing || e.ctrlKey || e.altKey || e.metaKey)return;
+  if(e.isComposing || e.ctrlKey || e.altKey || e.metaKey || document.body.classList.contains('first-view'))return;
   if(!search.open && !modal.open && e.key==='/' && !e.target.matches('input,select,textarea')){
     e.preventDefault();
     if(mode==='standards'&&finder.input.getClientRects().length){
@@ -466,13 +466,33 @@ function notify(msg){
   clearTimeout(noticeTimer);$('#notice').textContent=msg;
   noticeTimer=setTimeout(()=>$('#notice').textContent='',3500);
 }
-async function copyLink(){
+async function copyLink(button){
+  const first=button.dataset.copyFirst;
   const key=$('.skill-practice[open]')?'practice':selectedDecision?'j'+selectedDecision:section;
-  const anchor=mode==='standards'?finder.detailUrl(code):mode==='reading'?$('.reading-questions [aria-current]').getAttribute('href'):skillUrl(active,key);
+  const anchor=first||(mode==='standards'?finder.detailUrl(code):mode==='reading'?$('.reading-questions [aria-current]').getAttribute('href'):skillUrl(active,key));
   const url=location.href.split('#')[0]+anchor;
-  try{await navigator.clipboard.writeText(url);notify(location.protocol==='file:'?'이 기기에서 열 수 있는 주소를 복사했습니다.':'해설 주소를 복사했습니다.')}
+  const label=first?'처음 읽기 주소':'해설 주소';
+  try{
+    await navigator.clipboard.writeText(url);
+    if(!button.isConnected)return;
+    const message=location.protocol==='file:'?'이 기기에서 열 수 있는 주소를 복사했습니다.':label+'를 복사했습니다.';
+    if(modal.open){
+      const status=button.parentElement.querySelector('[role=status]')||document.createElement('span');
+      status.setAttribute('role','status');
+      button.after(status);
+      status.textContent=message;
+    }else notify(message);
+  }
   catch{
-    modal.className='';modal.innerHTML=dialogHeader('해설 주소')+`<div class="modal-inner"><input aria-label="주소 복사" readonly value="${esc(url)}"></div>`;
+    if(!button.isConnected)return;
+    const input=`<input aria-label="${label} 복사" readonly value="${esc(url)}">`;
+    if(modal.open){
+      // A comparison is already open. Keep both texts and the selected genre in place.
+      if(!button.parentElement.querySelector('input'))button.insertAdjacentHTML('afterend',input);
+      button.parentElement.querySelector('input').select();
+      return;
+    }
+    modal.className='';modal.innerHTML=dialogHeader(label)+`<div class="modal-inner">${input}</div>`;
     modal.showModal();modal.querySelector('input').select();
   }
 }
@@ -561,10 +581,17 @@ function renderSkill(params,focus){
   lastResult=active;
 }
 
+function showFirstReading(p,level,revealed=false){
+  article.innerHTML=reading.firstReading(p,level,revealed);
+  document.title=(revealed?'전체 글 읽기':'처음 읽기')+' | 문해력 도감';
+  article.scrollTop=0;
+  article.querySelector('h1').focus({preventScroll:true});
+  article.querySelector(revealed?'#show-first':'#show-next').onclick=()=>showFirstReading(p,level,!revealed);
+}
 let lastUrl='';
 function render({focus=false,restore=false,offset=0}={}){
   lastUrl=location.href;
-  const {id,params,key,passage,scope}=readLocation(), sMode=mode==='standards';
+  const {id,params,key,passage,scope,first}=readLocation(), sMode=mode==='standards';
   const from=records[params.get('from')];
   const requested=params.get('school');
   school=levels.includes(requested)?requested:from?.ids?.includes(active)?schoolOf(from):'';
@@ -578,6 +605,14 @@ function render({focus=false,restore=false,offset=0}={}){
   $('#finder').hidden=!sMode;
   catalog.hidden=article.hidden=false;
   window.scrollTo(0,0);
+  if(first){
+    document.body.className='first-view';
+    $('.skip').href='#article';
+    catalog.hidden=true;
+    for(const el of [catalog,modal,$('#results'),$('#announce'),$('#notice')])el.replaceChildren();
+    showFirstReading(passage,scope.school);
+    return;
+  }
   if(sMode){
     const view=finder.read(id,params,intro?'':hist.term||'');
     code=view.current?.code||'';
@@ -662,8 +697,8 @@ function navigate(hash,sender,{term=''}={}){
   const fromList=!!sender?.dataset.code && isList;
   const offset=sender?.dataset.code?catalog.scrollTop:0;
   const fromStandard=mode==='standards'&&sender?.closest('.parts')?code:'';
-  rememberPosition(sender);
-  history.pushState({term,fromList,fromStandard},'',hash);
+  if(!document.body.classList.contains('first-view'))rememberPosition(sender);
+  history.pushState({term,fromList,fromStandard,fromReading:sender?.matches('.first-link')},'',hash);
   render({focus:true,offset});
   if(target){
     const selected=$(target+' [aria-current]');
@@ -699,7 +734,7 @@ document.addEventListener('click',e=>{
     if(e.clientX<rect.left||e.clientY<rect.top||e.clientX>rect.right||e.clientY>rect.bottom)el.close();
   }
   if(el.matches('[data-close]'))el.closest('dialog').close();
-  if(el.matches('[data-copy]'))copyLink();
+  if(el.matches('[data-copy],[data-copy-first]'))copyLink(el);
   if(el.matches('[data-jump]')){
     const heading=document.getElementById(el.dataset.jump);
     heading.focus({preventScroll:true});
@@ -724,6 +759,7 @@ document.addEventListener('click',e=>{
   if(el.matches('.skip')){$(href).focus();return}
   if(search.open)search.close();if(modal.open)modal.close();
   if((el.id==='back'&&history.state?.fromList)||
+     (el.matches('.teacher-return')&&history.state?.fromReading)||
      (el.matches('.return')&&history.state?.fromStandard===href.slice(1))){
     history.back();return;
   }
@@ -733,6 +769,12 @@ document.addEventListener('click',e=>{
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('popstate',()=>render({restore:true}));
 window.addEventListener('hashchange',()=>{if(location.href!==lastUrl)render({focus:true})});
-mobile.addEventListener('change',()=>render({offset:catalog.scrollTop}));
+// Resizing a projected page should keep its current step. Reopening it starts over.
+mobile.addEventListener('change',()=>{
+  if(!document.body.classList.contains('first-view'))render({offset:catalog.scrollTop});
+});
+window.addEventListener('pageshow',e=>{
+  if(e.persisted&&document.body.classList.contains('first-view'))render();
+});
 render();
 })();
