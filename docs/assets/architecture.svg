@@ -40,7 +40,7 @@
     <text x="50" y="31" fill="#7DD3FC" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700" text-anchor="middle">STEP 3</text>
     <text x="16" y="64" fill="#F8FAFC" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="700">원문 · 연결 · 배포 검증</text>
     <text x="16" y="94" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 고시 제2022-33호 원문 대조</text>
-    <text x="16" y="118" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 구절 981건 · 색인 257개 검증</text>
+    <text x="16" y="118" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 연결 989건 · 색인 257개 검증</text>
     <text x="16" y="142" fill="#CBD5E1" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12">• 배포 5파일 화이트리스트 확인</text>
     <text x="16" y="178" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">site/tests/* · stage.mjs</text>
   </g>

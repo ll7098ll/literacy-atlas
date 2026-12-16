@@ -25,6 +25,15 @@ for(const [id,s] of Object.entries(skills)){
   assert(pairs(row.decisions,3)&&pairs(row.errors,2)&&pairs(row.related,2),id);
   assert(row.growth.length===3 && row.growth.every(valid),id);
   assert(row.related.every(([key])=>ids.includes(key)&&key!==id),id);
+  if(row.practice){
+    const p=row.practice;
+    assert(Array.isArray(p.targets)&&p.targets.length&&new Set(p.targets).size===p.targets.length,id+' 판단 번호');
+    assert(p.targets.every(n=>Number.isInteger(n)&&n>0&&row.decisions[n-1]),id+' 세부 판단');
+    for(const k of ['title','situation','question','partial','answer','distinction','followUp','voice','check']){
+      assert(valid(p[k]),id+' 학생 수행 비교 '+k);
+    }
+    assert(p.partial.trim()!==p.answer.trim()&&p.question.includes('?')&&p.followUp.endsWith('?')&&p.followUp!==p.question,id);
+  }
   Object.assign(s,row);
 }
 assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);

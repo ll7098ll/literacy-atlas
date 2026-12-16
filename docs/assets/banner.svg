@@ -56,11 +56,11 @@
 
     <rect x="176" y="0" width="174" height="36" rx="10" fill="#12302D" stroke="#FFFFFF" stroke-opacity="0.12"/>
     <circle cx="192" cy="18" r="4" fill="#F5B969"/>
-    <text x="204" y="22.5" fill="#E2E8F0">36개 사고 기능 · 206 판단</text>
+    <text x="204" y="22.5" fill="#E2E8F0">36개 사고 기능 · 215 판단</text>
 
     <rect x="360" y="0" width="176" height="36" rx="10" fill="#12302D" stroke="#FFFFFF" stroke-opacity="0.12"/>
     <circle cx="376" cy="18" r="4" fill="#38BDF8"/>
-    <text x="388" y="22.5" fill="#E2E8F0">981건 구절 연결 · 108 예시</text>
+    <text x="388" y="22.5" fill="#E2E8F0">989건 구절 연결 · 108 예시</text>
 
     <rect x="546" y="0" width="180" height="36" rx="10" fill="#12302D" stroke="#FFFFFF" stroke-opacity="0.12"/>
     <circle cx="562" cy="18" r="4" fill="#A7F3D0"/>

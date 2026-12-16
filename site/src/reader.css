@@ -56,6 +56,18 @@ h1{font-size:clamp(1.7rem,2.45vw,2.55rem);font-weight:800;line-height:1.38;lette
 .knowledge,.statement,.voices section,.error,.compare-text,.no-explain{background:var(--wash);border-radius:9px;padding:21px 24px}
 .knowledge h2{font-size:1rem;color:var(--accent);margin-bottom:6px}
 .knowledge p{font-size:.99rem;line-height:1.78}
+.skill-practice{margin-top:16px;border:1px solid #bdd7cf;border-radius:10px;scroll-margin-top:70px}
+.skill-practice>summary{padding:14px clamp(14px,2vw,23px);font-size:1.07rem;line-height:1.48;border-radius:9px;color:var(--ink)}
+.skill-practice>summary:hover,.skill-practice[open]>summary{background:var(--paper)}
+.skill-practice small{display:block;font-size:.82rem;color:var(--accent);margin-bottom:3px}
+.practice-body{padding:16px clamp(14px,2vw,23px) 8px}
+.practice-body>p+p{margin-top:11px}
+.practice-body b,.practice-body h3{color:var(--deep);margin-right:5px}
+.practice-question{font-weight:650;color:var(--ink)}
+.practice-prompt{background:var(--wash);padding:10px 14px;border-radius:6px}
+.practice-link{display:flex;align-items:center;gap:6px;min-height:44px;font-size:.9rem;font-weight:650;color:var(--accent);line-height:1.55;padding:7px 0}
+.practice-link svg{flex:none;width:16px;height:16px}
+.practice-body .practice-link{border-top:1px solid var(--line);margin-top:12px}
 .review p+h2{margin-top:16px}
 .school-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0;border-bottom:1px solid var(--line)}
 .school-nav a{display:flex;justify-content:center;align-items:center;min-height:44px;color:var(--muted);font-size:.93rem;font-weight:650}

@@ -76,7 +76,7 @@ const start=require('./render.cjs');
    await click('#tile-D3');await click('#article .tabs a[href$="/voice"]');await shot('teacher-voice');
    await click('#article .tabs a[href$="/research"]');
    assert.equal(await count('.source'),28);
-   await p.selectOption('#source-set','all');assert.equal(await count('.source'),80);
+   await p.selectOption('#source-set','all');assert.equal(await count('.source'),97);
    for(const school of ['primary','middle','high']){
      await p.selectOption('#ref-school',school);
      const expected=await p.evaluate(level=>JSON.parse(document.querySelector('#atlas-data').textContent).refs
@@ -84,7 +84,7 @@ const start=require('./render.cjs');
      assert.equal(await count('.source'),expected);
    }
    await p.selectOption('#ref-school','');
-   await p.selectOption('#level','초록');assert.equal(await count('.source'),55);
+   await p.selectOption('#level','초록');assert.equal(await count('.source'),65);
    await p.fill('#ref-query','K40');assert.equal(await count('.source'),1);
    assert.match(await text('.source'),/댓글/);
    await p.selectOption('#level','');await p.fill('#ref-query','K03');assert.equal(await count('.source'),1);
@@ -255,6 +255,18 @@ const start=require('./render.cjs');
        const data=JSON.parse(document.querySelector('#atlas-data').textContent),bad=[];
        const $=s=>document.querySelector(s);
        const levels=new Map(data.courses.map(c=>[c.grade,c.grade.startsWith('초등')?'primary':c.grade==='중학교'?'middle':'high']));
+       for(const [id,{practice:ex}] of Object.entries(data.skills)){
+         if(!ex)continue;
+         const route='#'+id+'/practice?school=middle';
+         history.replaceState(null,'',route);window.dispatchEvent(new HashChangeEvent('hashchange'));
+         const el=$('.skill-practice[open]');
+         if(!el||el.scrollWidth>el.clientWidth+1||$('#article').scrollWidth>$('#article').clientWidth+1||
+            el.querySelectorAll('.answer-pair h3').length!==2||
+            !Object.values(ex).every(v=>typeof v!=='string'||el.textContent.includes(v))||
+            el.querySelectorAll('a').length!==ex.targets.length||
+            !ex.targets.every(n=>el.querySelector('a[href="#'+id+'/j'+n+'?school=middle"]')&&
+              $('#judge-'+n+' .practice-link')?.getAttribute('href')===route))bad.push(route);
+       }
        for(const [id,s] of Object.entries(data.skills))for(const [school,ex] of Object.entries(s.examples)){
          const expected=data.standards.filter(t=>levels.get(t.grade)===school&&t.ids.includes(id)).map(t=>t.code);
          for(const [part,field] of [['','check'],['/voice','voice'],['/growth','hint'],['/links','']]){
@@ -281,6 +293,19 @@ const start=require('./render.cjs');
    assert.equal(await text('#article .tabs [aria-current]'),'사고구술');
    assert.deepEqual(errors,[]);
    console.log('Verified 108 school examples across four tabs on desktop and mobile');
+   await goto('S3?school=middle');
+   assert.equal(await count('.skill-practice[open]'),0);
+   await click('#open-search');await click('[data-term="학생 수행 비교"]');
+   assert.equal(await count('.hit[href*="/practice"]'),20);
+   await p.fill('#query','연극에서 작은 역을 맡은 친구');
+   await click('.hit[href="#S3/practice?school=middle"]');
+   assert(await p.isVisible('.skill-practice[open] .answer-pair'));
+   await click('.skill-practice .practice-link');
+   assert(await p.isVisible('#judge-10.highlight'));
+   await click('#judge-10 .practice-link');
+   assert(await p.isVisible('.skill-practice[open] .answer-pair'));
+   assert.deepEqual(errors,[]);
+   console.log('Verified 20 practice examples, search and two-way links');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 

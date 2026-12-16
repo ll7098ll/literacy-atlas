@@ -29,7 +29,7 @@ function skillUrl(id,key='',level=school){
 const reading=createReading(db,{esc,norm,icon,right,current,pad,shortBar,pdf,records,modal,dialogHeader,select,schools,schoolOf});
 $('#curriculum-book').href=encodeURIComponent(db.book);
 $('#curriculum-book').innerHTML='2022 개정 국어과 교육과정 '+external;
-let selectedDecision=0;
+let selectedDecision=0, selectedPractice=false;
 let active='D3', code='', section='core', mode='functions', isList=true;
 let oldItem=false,lastResult='',noticeTimer;
 const series=['2국02-03','4국02-02','6국02-01','9국02-02','12독작01-05'];
@@ -86,11 +86,34 @@ function shortBar(s,backUrl='#functions',backLabel='기능 색인',action=''){
   return `<div class="crumb">${goBack}<span>${s}</span>${action}
     <button class="copy" data-copy title="이 해설의 주소 복사" aria-label="이 해설의 주소 복사">${svg('M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 4a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2')}</button></div>`;
 }
+function practiceExample(s){
+  const p=s.practice;
+  if(!p)return '';
+  return `<details class="skill-practice"${selectedPractice?' open':''}>
+    <summary><span><small>학생 수행 비교</small>${esc(p.title)}</span></summary>
+    <div class="practice-body">
+      <p>${esc(p.situation)}</p>
+      <p class="practice-question">${esc(p.question)}</p>
+      <div class="answer-pair">
+        <div><h3>첫 수행</h3><p>${esc(p.partial)}</p></div>
+        <div><h3>비교할 수행</h3><p>${esc(p.answer)}</p></div>
+      </div>
+      <p><b>두 수행의 차이</b> ${esc(p.distinction)}</p>
+      <p class="practice-prompt"><b>한 걸음 더 묻기</b> ${esc(p.followUp)}</p>
+      <p><b>교사 사고구술</b> ${esc(p.voice)}</p>
+      <p><b>다른 상황에서 확인하기</b> ${esc(p.check)}</p>
+      <p class="fine">수업을 위해 구성한 예시입니다. 도움을 받은 뒤의 수행과 혼자 해낸 수행을 구분해 살펴보세요.</p>
+      ${p.targets.map(n=>`<a class="practice-link" href="${skillUrl(active,'j'+n)}">세부 판단 ${active}.${n} · ${esc(s.decisions[n-1][0])}${right}</a>`).join('')}
+    </div>
+  </details>`;
+}
 function decisionRow(id,pair,i){
   const [label,detail]=pair;
+  const practice=skills[id].practice;
   const rows=scopedSkills(id).filter(t=>t.parts.some(([,k,,ns])=>k===id&&ns.includes(i+1)));
   return `<div class="decision" id="judge-${i+1}" tabindex="-1"><span>${pad(i+1)}</span>
     <div><h3>${label}</h3><p>${detail}</p>${reading.forDecision(id,i+1,school)}
+    ${practice?.targets.includes(i+1)?`<a class="practice-link" href="${skillUrl(id,'practice')}">학생 수행 비교 · ${esc(practice.title)}${right}</a>`:''}
     ${rows.length?`<details class="decision-links"><summary>${school?schools[school]+' ':''}연결 기준 ${rows.length}개</summary>
     ${rows.map(t=>{
       const direct=t.parts.some(([,k,,ns,kind])=>k===id&&ns.includes(i+1)&&!kind);
@@ -99,6 +122,7 @@ function decisionRow(id,pair,i){
 }
 function core(s){
   return `<div class="knowledge"><h2>바탕이 되는 지식</h2><p>${s.knowledge}</p></div>
+  ${practiceExample(s)}
   ${schoolExamples(s)}
   ${reading.forSkill(active,school)}
   ${titleRow('세부 판단',s.decisions.length+'가지')}
@@ -144,6 +168,8 @@ function links(id){
 }
 
 function research(params){
+  const seriesCount=prefix=>refs.filter(r=>r.id.startsWith(prefix)).length;
+  const levelCount=level=>refs.filter(r=>r.level===level).length;
   return `${titleRow('해설에 참고한 연구와 문서')}
     <p class="fine">연구 대상이나 교재, 지침에서 학교급을 확인할 수 있는 문헌만 학교급별로 분류했습니다. 여러 학교급이 겹칠 수 있습니다.${school?' '+schools[school]+' 관련 문헌을 먼저 보여 줍니다.':''}</p>
     <div class="ref-tools">
@@ -152,7 +178,7 @@ function research(params){
     ${select('ref-school','연구 대상·자료의 학교급',levels.map(k=>[k,schools[k]]),'','학교급 전체')}
     <input type="search" aria-label="문헌 검색" id="ref-query" placeholder="주제, 저자, 문헌 번호" value="${esc(params.get('q'))}"></div>
     <div class="ref-count" role="status"></div><div id="sources"></div>
-    <p class="fine">국내 연구 40건, 해외 연구 30건, 참조 문서 10건을 주제별로 선별했습니다. 초록·요약 55건, 본문 일부 17건, 공식 문서의 관련 부분 8건을 확인했습니다. 외부 링크는 인터넷 연결이 필요하며 제공처에 따라 열람 범위가 다릅니다.</p>`;
+    <p class="fine">국내 연구 ${seriesCount('K')}건, 해외 연구 ${seriesCount('R')}건, 참조 문서 ${seriesCount('P')}건을 주제별로 선별했습니다. 초록·요약 ${levelCount('초록')}건, 본문 일부 ${levelCount('본문 일부')}건, 공식 문서의 관련 부분 ${levelCount('공식 문서')}건을 확인했습니다. 외부 링크는 인터넷 연결이 필요하며 제공처에 따라 열람 범위가 다릅니다.</p>`;
 }
 function showSources(){
   const q=$('#ref-query').value.trim().split(/\s+/).map(norm), level=$('#level').value;
@@ -337,7 +363,12 @@ function about(){
 }
 
 const partsOf=o=>Object.values(o).flat(3).join(' ');
-const index=[...reading.searchRows,...ids.map(id=>{
+const practiceRows=ids.filter(id=>skills[id].practice).map(id=>{
+  const s=skills[id], p=s.practice, sub='학생 수행 비교 · '+id+' · '+s.name;
+  return {id:id+'/practice',mark:id,practice:true,label:p.title,sub,main:norm(sub+p.title),
+    text:norm([sub,...p.targets.map(n=>id+'.'+n+' '+s.decisions[n-1][0]),...Object.values(p).filter(v=>typeof v==='string')].join(' '))};
+});
+const index=[...reading.searchRows,...practiceRows,...ids.map(id=>{
   const s=skills[id], fields={
     core:[s.knowledge,...s.decisions.flat(),...s.related.flat()].join(' '),
     voice:[s.scene,s.voice,s.shift].join(' '),
@@ -347,7 +378,7 @@ const index=[...reading.searchRows,...ids.map(id=>{
   return {id,label:s.title,sub:id+' · '+categories[id[0]],main:norm([s.name,s.title,categories[id[0]]].join(' ')),fields,examples:s.examples,
     text:norm(id+s.name+s.title+categories[id[0]]+s.definition+partsOf(fields)+prompts.join(' '))};
 }),...standards.map(t=>({id:t.code,label:t.name,sub:t.code+' · '+finder.meta(t),main:norm(t.name+t.statement),text:norm([t.code,t.name,t.grade,t.domain,t.statement,t.explanation,t.desc,t.scope,...Object.values(t.guide),t.review.evidence,t.review.caution,...t.parts.flatMap(p=>p.slice(0,3))].join(' '))}))];
-const queries=['사실적 이해','추론적 이해','평가적 이해','감상적 읽기','비판적 읽기','창의적 읽기','초5 읽기','중2 매체','공통국어 1 읽기'];
+const queries=['학생 수행 비교','사실적 이해','추론적 이해','평가적 이해','감상적 읽기','비판적 읽기','창의적 읽기','초5 읽기','중2 매체','공통국어 1 읽기'];
 function find(){
   const raw=query.value.trim(), q=norm(raw), words=raw.split(/\s+/).map(norm);
   if(!q){
@@ -367,7 +398,7 @@ function find(){
         if(norm(ex.voice).includes(q))key='voice';
         else if(norm(ex.hint).includes(q))key='growth';
       }
-      const href=row.examples?skillUrl(row.id,key,example||school):'#'+row.id;
+      const href=row.practice?skillUrl(row.mark,'practice'):row.examples?skillUrl(row.id,key,example||school):'#'+row.id;
       return `<a href="${href}" class="hit">${row.mark?icon(row.mark):row.fields?icon(row.id):svg('M4 4h16v17H4zM8 9h8m-8 4h8m-8 4h4')}
       <span><b>${esc(row.label)}</b><small>${esc(row.sub)}${example?' · '+schools[example]:''}${key?' · '+pages[key]:example?' 질문':''}</small></span>${right}</a>`;
     }).join('')}`;
@@ -399,7 +430,8 @@ function notify(msg){
   noticeTimer=setTimeout(()=>$('#notice').textContent='',3500);
 }
 async function copyLink(){
-  const anchor=mode==='standards'?finder.detailUrl(code):mode==='reading'?$('.reading-questions [aria-current]').getAttribute('href'):skillUrl(active,selectedDecision?'j'+selectedDecision:section);
+  const key=$('.skill-practice[open]')?'practice':selectedDecision?'j'+selectedDecision:section;
+  const anchor=mode==='standards'?finder.detailUrl(code):mode==='reading'?$('.reading-questions [aria-current]').getAttribute('href'):skillUrl(active,key);
   const url=location.href.split('#')[0]+anchor;
   try{await navigator.clipboard.writeText(url);notify(location.protocol==='file:'?'이 기기에서 열 수 있는 주소를 복사했습니다.':'해설 주소를 복사했습니다.')}
   catch{
@@ -448,6 +480,7 @@ function readLocation(){
   mode=id==='standards'||Object.hasOwn(records,id)?'standards':'functions';
   if(ids.includes(id))active=id;
   section=Object.hasOwn(pages,key)?key:'core';
+  selectedPractice=ids.includes(id)&&key==='practice'&&!!skills[id].practice;
   selectedDecision=ids.includes(id)&&/^j\d+$/.test(key)&&skills[id].decisions[Number(key.slice(1))-1]?Number(key.slice(1)):0;
   return {id,params};
 }
@@ -471,6 +504,11 @@ function renderSkill(params,focus){
     else if(!catalog.contains(document.activeElement)||mobile.matches)article.focus({preventScroll:true});
   }
   article.scrollTop=0;
+  if(selectedPractice && !listOnly){
+    const example=$('.skill-practice');
+    example.scrollIntoView({block:'start'});
+    example.querySelector('summary').focus({preventScroll:true});
+  }
   if(selectedDecision && !listOnly){
     const target=$('#judge-'+selectedDecision);
     target.classList.add('highlight');

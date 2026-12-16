@@ -9,7 +9,7 @@
 
 [![Curriculum](https://img.shields.io/badge/2022_국어과-257_성취기준-0A6057?style=flat-square)](https://ll7098ll.github.io/literacy-atlas/#standards)
 [![Commentary](https://img.shields.io/badge/교사용_해설-1,285_문단-114F4A?style=flat-square)](./docs/teacher-guide.md)
-[![Thinking](https://img.shields.io/badge/사고_기능-36_기능_·_206_판단-AA611E?style=flat-square)](https://ll7098ll.github.io/literacy-atlas/#functions)
+[![Thinking](https://img.shields.io/badge/사고_기능-36_기능_·_215_판단-AA611E?style=flat-square)](https://ll7098ll.github.io/literacy-atlas/#functions)
 [![Build](https://img.shields.io/badge/Build-Node_22_Zero--Deps-162B34?style=flat-square&logo=node.js&logoColor=white)](./docs/maintenance.md)
 [![Deploy](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0A6057?style=flat-square&logo=githubpages&logoColor=white)](https://ll7098ll.github.io/literacy-atlas/)
@@ -30,9 +30,9 @@
       초등 87·중학 51·고등 119개 전 성취기준(공식 개별 해설이 없는 104개 포함)마다 <code>의미 · 관련 지식 · 사고 과정과 기능 · 지도 방법 · 도달 모습과 확인 근거</code> 총 1,285문단을 제공합니다.
     </td>
     <td width="50%" valign="top">
-      <img src="./docs/assets/icons/f2.svg" width="32" align="left" hspace="10" alt="36개 사고 기능 · 206가지 세부 판단 · 981건 구절 연결" />
-      <strong>36개 사고 기능 · 206 판단 · 981건 구절 연결</strong><br/><br/>
-      9개 영역의 사고 기능 36개, 세부 판단 206가지, 교사 시범 발화 72편을 성취기준 구절 599개(총 981건 연결)와 대조해 수업 발문의 근거를 한눈에 추적합니다.
+      <img src="./docs/assets/icons/f2.svg" width="32" align="left" hspace="10" alt="36개 사고 기능 · 215가지 세부 판단 · 989건 구절 연결" />
+      <strong>36개 사고 기능 · 215가지 세부 판단 · 989건 구절 연결</strong><br/><br/>
+      성취기준 구절 599개에서 관련 판단을 찾아볼 수 있습니다. 학생 수행 비교 20묶음에서는 두 반응에서 각각 무엇을 확인했고 다음에 어떤 질문을 건넬지 살펴봅니다.
     </td>
   </tr>
   <tr>
@@ -61,7 +61,7 @@
 
 <br/>
 
-`site/curriculum/`의 교육부 고시 제2022-33호 원문 데이터와 교사용 해설·사고 기능·예문 원고를 `site/build.mjs`가 외부 의존성 없이 단일 `index.html`로 조립합니다. `npm test`와 `npm run stage`가 공식 원문 일치, 257개 성취기준 색인, 981건 구절 연결, 웹 배포 5개 파일 목록(`site/pages.mjs`)을 검증한 뒤 GitHub Pages로 자동 배포하며, `npm run release`로 인터넷 없이 열 수 있는 오프라인 묶음(`문해력-도감.zip`)을 함께 생성합니다.
+`site/curriculum/`의 교육부 고시 제2022-33호 원문 데이터와 교사용 해설·사고 기능·예문 원고를 `site/build.mjs`가 외부 의존성 없이 단일 `index.html`로 조립합니다. `npm test`와 `npm run stage`가 공식 원문 일치, 257개 성취기준 색인, 989건 구절 연결, 웹 배포 5개 파일 목록(`site/pages.mjs`)을 검증한 뒤 GitHub Pages로 자동 배포하며, `npm run release`로 인터넷 없이 열 수 있는 오프라인 묶음(`문해력-도감.zip`)을 함께 생성합니다.
 
 ---
 
@@ -79,7 +79,9 @@
 
 ## 🧭 수업 준비에 바로 쓰기
 
-**학생의 두 답을 비교해 보세요.** 읽기 초점 30개를 세부 초점 80개로 나누었습니다. 예문 30편의 150개 활동마다 학생 답 두 가지와 교사가 구별해 들을 점, 다시 물을 말을 담았습니다. [박물관 설명문](https://ll7098ll.github.io/literacy-atlas/#reading/inferential/explanation) · [노선도와 안내](https://ll7098ll.github.io/literacy-atlas/#reading/critical/route) · [집필 지침](docs/reading-editorial-guide.md)
+**학생의 첫 반응에서 무엇을 더 물어볼까요?** [연극에서 작은 역을 맡은 친구](https://ll7098ll.github.io/literacy-atlas/#S3/practice)에서 “속상했겠네”라고 말한 학생이 친구가 바로잡은 까닭까지 이해했는지 살펴보세요. [해당 세부 판단](https://ll7098ll.github.io/literacy-atlas/#S3/j10)에서 사례로 이동할 수 있습니다. **사고 기능** 화면에서 `학생 수행 비교`를 검색하면 20묶음을 찾을 수 있습니다.
+
+**읽기 예문에서 두 답을 비교해 보세요.** 읽기 초점 30개를 세부 초점 80개로 나누었습니다. 예문 30편의 150개 활동마다 학생 답 두 가지와 교사가 구별해 들을 점, 다시 물을 말을 담았습니다. [박물관 설명문](https://ll7098ll.github.io/literacy-atlas/#reading/inferential/explanation) · [노선도와 안내](https://ll7098ll.github.io/literacy-atlas/#reading/critical/route) · [집필 지침](docs/reading-editorial-guide.md)
 
 성취기준 원문 아래에서 **교사용 해설**을 누르면 다섯 항목을 이어 읽을 수 있습니다. **사고 과정**, **지도 방법**, **도달 모습**으로 바로 이동하고, **구절 풀이**와 **학생 반응**에서 판단 근거를 더 살펴볼 수 있습니다. [초등 읽기 동기](https://ll7098ll.github.io/literacy-atlas/#6국02-05), [중학교 공감적 대화](https://ll7098ll.github.io/literacy-atlas/#9국01-04), [고등학교 문학 작품의 내용과 형식](https://ll7098ll.github.io/literacy-atlas/#12문학01-06)에서 기준의 성격에 따라 관찰할 근거가 어떻게 달라지는지 살펴보세요.
 
@@ -99,7 +101,7 @@
 
 도감 오른쪽 위 **도감 안내**에서 검토표 두 종류와 인쇄용 자료를 열 수 있습니다.
 
-- [**성취기준별 검토표 ↗**](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html)에서 기준 코드를 검색하면 구절을 특정 기능과 연결한 이유, 학생의 반응에서 확인할 점, 해석할 때 유의할 점이 나옵니다. [9국01-04](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html#9국01-04)에서 경청을 판단할 때 어떤 말에 귀 기울여야 할지 확인해 보세요.
+- [**성취기준별 검토표 ↗**](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html)에서 기준 코드를 검색하면 구절을 특정 기능과 연결한 이유, 학생의 반응에서 확인할 점, 해석할 때 유의할 점이 나옵니다. **12월 16일 연결 추가**를 선택하면 [9국01-04](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html#9국01-04)를 비롯한 7개 기준의 7개 구절에서 새로 연결한 판단 8건을 볼 수 있습니다.
 - [**갈래별 사고 기능 점검표 ↗**](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-갈래별-사고기능-점검.html)에서 **갈래별 예문 30편**을 선택하면 한 글에 붙은 다섯 질문과 학교급별 후속 질문을 함께 볼 수 있습니다. **번호 없는 구절 찾기**에서는 특정 판단으로 좁히지 않은 이유를 살펴보세요.
 
 ---
@@ -110,11 +112,12 @@
 | :--- | :--- |
 | [**교육과정 원문**](https://ll7098ll.github.io/literacy-atlas/%5B별책5%5D%20국어과%20교육과정.pdf) | 초등학교 87개, 중학교 51개, 고등학교 119개로 총 257개 성취기준. 개별 해설 153개, 공통 고려 사항 45묶음 240문단 |
 | [**성취기준별 교사용 해설**](docs/teacher-guide.md) | 257편, 다섯 항목씩 총 1,285문단. 공식 개별 해설이 없는 104개 기준도 포함합니다. ‘해석 범위와 교육과정 근거’에서 내용 체계와 교수·학습 및 평가 쪽수, 국가교육과정정보센터의 [성취수준 자료 6종](site/curriculum/guide-sources.json)을 확인할 수 있습니다. |
-| [**사고 기능**](https://ll7098ll.github.io/literacy-atlas/#functions) | 9개 영역의 기능 36개, 세부 판단 206가지, 교사 시범 발화 72편, 어려움과 원인 72건 |
-| [**구절과 판단의 연결**](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html) | 623개 구절 중 599개에 세부 판단을 연결했습니다. 한 구절에 여러 판단을 연결할 수 있어 전체 연결은 981건입니다. 이 중 15건을 수업에서 선택할 수 있는 ‘적용 예’로 표시했습니다. 나머지 24개 구절에는 판단 번호를 붙이지 않았습니다. |
+| [**사고 기능**](https://ll7098ll.github.io/literacy-atlas/#functions) | 9개 영역의 기능 36개, 세부 판단 215가지, 교사 시범 발화 72편, 어려움과 원인 72건 |
+| [**학생 수행 비교**](https://ll7098ll.github.io/literacy-atlas/#S3/practice) | 20개 기능에 한 묶음씩 실었습니다. 같은 과제에 대한 두 반응, 둘을 구별할 근거, 되묻기, 교사 시범과 도움 없이 다시 확인할 과제가 있습니다. |
+| [**구절과 판단의 연결**](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html) | 623개 구절 중 599개에 세부 판단을 연결했습니다. 한 구절에 여러 판단을 연결할 수 있어 전체 연결은 989건입니다. 이 중 15건을 수업에서 선택할 수 있는 ‘적용 예’로 표시했습니다. 나머지 24개 구절에는 판단 번호를 붙이지 않았습니다. |
 | [**학교급별 수업 예시**](docs/teacher-guide.md) | 36개 기능마다 초·중·고의 질문, 교사 사고구술, 보조 질문, 답에서 살필 점을 한 묶음씩 제공. 총 108개 중 96개는 기준을 연결하고 12개는 응용 예시로 표시 |
 | [**읽기 이해**](읽기-이해-세부기능-근거와-적용.md) | 주장·보도 8편, 정보·실용 8편, 문학 8편, 생활·디지털 6편. 다섯 읽기 방식마다 사고의 초점 6개를 두고 세부 기능 150개와 학교급별 후속 질문 90개를 연결했습니다. |
-| [**연구·참고 문헌**](https://ll7098ll.github.io/literacy-atlas/#D3/research?all=1) | 총 80건. 초록·요약 55건, 본문 일부 17건, 공식 문서 8건으로 확인한 범위와 해석의 한계를 표시 |
+| [**연구·참고 문헌**](https://ll7098ll.github.io/literacy-atlas/#D3/research?all=1) | 국내 연구 51건, 해외 연구 31건, 참조 문서 15건을 합해 97건입니다. 초록·요약 65건, 본문 일부 19건, 공식 문서의 관련 부분 13건으로 확인 범위와 해석의 한계를 표시했습니다. |
 
 > **해석 및 활용 시 유의사항**  
 > **성취기준 원문, 교육과정 개별 해설, 적용 시 고려 사항**은 교육부 고시 제2022-33호 별책 5를 따릅니다. **교사용 해설, 기능 연결, 예문과 시범 발화**는 도감에서 쓴 편집 원고입니다. 도달한 모습은 수업에서 참고할 관찰 예시입니다. 평가적 이해 안에 감상·비판·창의적 읽기를 묶은 분류는 수업 질문을 설계하기 위한 것입니다. 교실에서 효과나 난도를 검증하지 않았으므로 학생의 수준을 판정하거나 학습 순서를 정하는 데 사용하지 마세요.
@@ -173,6 +176,7 @@ literacy-atlas/
 │   ├── assets/                          # README 배너, 아키텍처 다이어그램, 기능 아이콘 SVG
 │   ├── images/home.png                  # 문해력 도감 첫 화면 스크린샷
 │   ├── teacher-guide.md                 # 교사 활용 안내
+│   ├── reading-editorial-guide.md       # 학생 수행 비교와 읽기 발문 집필 지침
 │   ├── maintenance.md                   # 데이터 구조, 원고 편집 예시 및 검증 방법
 │   ├── deployment.md                    # GitHub Pages 배포와 복구 절차
 │   ├── project-history.md               # 기획 자료 01~16과 개편 기록

@@ -15,12 +15,25 @@ assert.equal(Object.values(groups).flatMap(g=>g.notes).length,240);
 assert.equal(Object.keys(data.categories).length,9);
 assert.equal(new Set(Object.values(skills).map(s=>s.icon.join('|'))).size,36);
 assert.equal(new Set(Object.values(skills).flatMap(s=>[s.voice,s.shift])).size,72);
-assert.equal(refs.length,80);
-assert.equal(refs.filter(r=>r.id.startsWith('K')).length,40);
-assert.equal(refs.filter(r=>r.level==='본문 일부').length,17);
-assert.equal(refs.filter(r=>r.level==='초록').length,55);
-assert.equal(refs.filter(r=>r.level==='공식 문서').length,8);
-assert.equal(Object.values(skills).flatMap(s=>s.decisions).length,206);
+assert.equal(refs.length,97);
+for(const [prefix,n] of Object.entries({K:51,R:31,P:15})){
+  assert.equal(refs.filter(r=>r.id.startsWith(prefix)).length,n);
+}
+assert.equal(refs.filter(r=>r.level==='본문 일부').length,19);
+assert.equal(refs.filter(r=>r.level==='초록').length,65);
+assert.equal(refs.filter(r=>r.level==='공식 문서').length,13);
+assert.equal(Object.values(skills).flatMap(s=>s.decisions).length,215);
+const practiceTargets={A1:[3],B2:[4],B3:[3],C1:[3],C3:[3],E1:[4],E3:[5],E4:[5],F2:[7,8],F3:[2],
+  G1:[5],G2:[7],G3:[6],G4:[10],H1:[3],H2:[7],H3:[6],S1:[4],S3:[10],S4:[5]};
+const practices=Object.entries(skills).filter(([,s])=>s.practice);
+assert.deepEqual(Object.fromEntries(practices.map(([k,s])=>[k,s.practice.targets])),practiceTargets);
+assert.equal(new Set(practices.flatMap(([,s])=>[s.practice.answer,s.practice.partial])).size,40);
+for(const key of ['title','situation','question','distinction','followUp','voice','check']){
+  assert.equal(new Set(practices.map(([,s])=>s.practice[key])).size,20,key);
+}
+for(const [id,targets] of Object.entries({A3:['C1'],A4:['S3'],B4:['H2','E4'],C2:['C3','E1'],S2:['E4']})){
+  for(const other of targets)assert(skills[id].related.some(([k])=>k===other),id+'/'+other);
+}
 
 const branches=readingTypes.evaluative.branches;
 assert.deepEqual(Object.keys(readingTypes),['literal','inferential','evaluative']);
@@ -232,8 +245,18 @@ for(const [i,t] of standards.entries()){
 const by=code=>standards.find(t=>t.code===code);
 assert.equal(mapped,599);
 assert.equal(pending,24);
-assert.equal(links,981);
+assert.equal(links,989);
 assert.equal(applications,15);
+for(const [std,id,ns] of [
+  ['9국01-04','S3',[6,10]],['9국01-11','H3',[1,5,6]],['9국03-08','E4',[1,2,3,4,5]],
+  ['10공국2-01-02','G2',[4,5,7]],['10공국2-03-01','H2',[3,5,7]],
+  ['12화언01-11','G2',[5,6]],['12매의01-04','F2',[1,3,4,5,7,8]]
+]){
+  assert(by(std).parts.some(([,k,,nums,kind])=>k===id&&!kind&&nums.join()===ns.join()),std);
+}
+for(const [id,n] of [['G3',6],['G4',10]]){
+  assert(skills[id].decisions[n-1]&&!standards.some(t=>t.parts.some(([,k,,ns])=>k===id&&ns.includes(n))));
+}
 // A changed interpretation (H3.3) and the effect of changing strategy (H3.5)
 // are distinct, even when a task involves both checking and revising.
 for(const code of ['6국06-01','9국01-11','9국03-08','10공국2-01-01']){
@@ -291,6 +314,32 @@ assert.equal(by('6국02-01').parts.length,3);
 for(const id of Object.keys(skills)){
   assert(standards.some(t=>t.ids.includes(id)),id);
   assert(refs.some(r=>r.codes.includes(id)),id);
+}
+console.log('학생 수행 비교',practices.length,'묶음 · 문헌',refs.length,'건 확인');
+// Compare the dated snapshots only when preparing a matching edition.
+if(process.argv.includes('--review')){
+  function reviewTable(file){
+    const rows=[...read('docs/'+file+'.html').matchAll(/<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/g)];
+    assert.equal(rows.length,1,file);
+    return JSON.parse(rows[0][1]);
+  }
+  const overview=reviewTable('성취기준-갈래별-사고기능-점검');
+  const review=reviewTable('성취기준-연결-검토표');
+  assert.deepEqual(overview.pp,passages,'갈래별 점검표의 읽기 예문과 활동');
+  assert.deepEqual(overview.focus,data.readingFocus,'갈래별 점검표의 세부 초점');
+  for(const [id,s] of Object.entries(skills)){
+    const row=overview.sk[id];
+    assert.deepEqual(row.ex,s.examples,id+' 학교급별 수업 예시');
+    assert.deepEqual(row.d,s.decisions.map(([name])=>name),id+' 판단 이름');
+    assert.deepEqual(row.descriptions,s.decisions.map(([,desc])=>desc),id+' 판단 설명');
+    s.decisions.forEach(([name],i)=>assert.equal(review.names[id+'.'+(i+1)],name,id));
+  }
+  assert.deepEqual(review.rows.map(r=>r.c),standards.map(t=>t.code));
+  standards.forEach((t,i)=>{
+    assert.deepEqual(overview.ss[t.code].parts,t.parts,t.code+' 갈래별 점검표');
+    assert.deepEqual(review.rows[i].parts,t.parts,t.code+' 연결 검토표');
+  });
+  console.log('보조 검토표 2개 대조 완료');
 }
 for(const forbidden of ['자료/','지도서.pdf','활동지','활동집','수업 활동','성장 지도','worksheet_page','genre_cases','view=classroom','id="classroom"','class="classroom','<iframe','<script src=','fetch('])
   assert(!html.includes(forbidden),forbidden);
