@@ -40,6 +40,8 @@ git status --short
 - [6국02-01](https://ll7098ll.github.io/literacy-atlas/#6국02-01)에서 **기준 비교**를 열어 중학교 요약 기준을 확인한다.
 - [9국02-02](https://ll7098ll.github.io/literacy-atlas/#9국02-02)에서 공통 고려 사항의 PDF 53쪽 링크를 연다. 브라우저에 따라 PDF를 내려받아 열 수도 있다.
 - [읽기 예문](https://ll7098ll.github.io/literacy-atlas/#reading/literal/survey)에서 질문을 바꾸고 새로고침해 선택한 화면이 유지되는지 확인한다.
+- [중학교 출처 확인](https://ll7098ll.github.io/literacy-atlas/#F2?school=middle)에서 **이번에 볼 행동**과 첫 자료를 읽고 [형성과 적용](https://ll7098ll.github.io/literacy-atlas/#F2/growth?school=middle)에서 **도움 없이 다시 확인**을 찾는다. [9국02-04](https://ll7098ll.github.io/literacy-atlas/#9국02-04)의 수업 질문과 갈래별 점검표에도 같은 자료가 있는지 확인한다.
+- [초등학교 자료 선택](https://ll7098ll.github.io/literacy-atlas/#F1?school=primary)과 [중학교 지식 탐구](https://ll7098ll.github.io/literacy-atlas/#G3?school=middle)에서는 **선택 뒤 자료 보기**가 처음에 닫혀 있어야 한다. 키보드로 연 다음 탭을 바꾸거나 자료 속 문구를 검색해 다시 들어와도 선택 전에는 내용이 보이지 않는지 확인한다.
 - **사고 기능** 화면에서 `학생 수행 비교`를 검색해 32묶음을 확인한다. [자모와 소리](https://ll7098ll.github.io/literacy-atlas/#B1/practice?school=primary)에서 **B1.2**와 **B1.3**을 각각 열고 사례로 돌아와도 초등학교 선택이 유지되는지 확인한다. [연극 장면](https://ll7098ll.github.io/literacy-atlas/#S3/practice?school=middle)에서 주소를 복사해 다시 열면 중학교가 선택되고 해당 사례가 펼쳐져야 한다.
 - **도감 안내 → 교사용 자료**에서 수업 예시 PDF를 열고 두 검토표의 검색과 이동을 확인한다. 성취기준별 검토표에서 **12월 16일 연결 추가**를 선택하면 7개 기준이 남는다. [9국01-04 검토 기록](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html#9국01-04)에서 ‘도감에서 해설 보기’를 누르면 같은 기준이 열려야 한다.
 

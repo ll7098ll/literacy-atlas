@@ -189,9 +189,24 @@ function checkExamples(rows,label,related){
   }
 }
 assert.deepEqual(Object.keys(examples).sort(),[...ids].sort());
+// Only the skill examples have a second task and optional classroom materials.
+const initialMaterials=new Set([
+  'B4.middle','D2.high','D3.high','E2.primary','E2.high','E3.high','E4.primary','E4.middle',
+  'E4.high','F2.primary','F2.middle','F2.high','F4.middle','F4.high','H2.middle','H3.middle'
+]);
+const delayedMaterials=new Set(['F1.primary','G3.middle']);
 for(const id of ids){
   checkExamples(examples[id],id,(ex,s)=>valid(ex.voice)&&valid(ex.hint)&&ex.hint.includes('?')&&
     (s?s.ids.includes(id):!Object.hasOwn(ex,'code')));
+  for(const [school,ex] of Object.entries(examples[id])){
+    const key=id+'.'+school;
+    assert(valid(ex.focus)&&valid(ex.retry),key+' 관찰 초점·재확인 과제');
+    const stage=initialMaterials.has(key)?'initial':delayedMaterials.has(key)?'afterChoice':null;
+    if(stage){
+      assert.equal(ex.material?.stage,stage,key+' 제시 시점');
+      assert(valid(ex.material.text),key+' 제시 자료');
+    }else assert(!Object.hasOwn(ex,'material'),key+' 제시 자료 대상 확인');
+  }
   skills[id].examples=examples[id];
 }
 for(const r of refs){

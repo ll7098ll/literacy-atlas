@@ -157,7 +157,19 @@ const ix=new Function(read('site/src/standard-index.js')+';return StandardIndex'
 const schools=['primary','middle','high'];
 const schoolOf=t=>ix.byGrade.get(t.grade).school;
 const examples=Object.values(skills).flatMap(s=>Object.values(s.examples));
-for(const field of ['question','voice','hint','check']){
+assert.equal(examples.length,108);
+const coded=examples.filter(e=>e.code),exampleOnly=[];
+assert.equal(coded.length,96);
+assert.equal(new Set(coded.map(e=>e.code)).size,85);
+assert.equal(examples.filter(e=>!Object.hasOwn(e,'code')).length,12);
+const materials=examples.filter(e=>e.material);
+assert.equal(materials.length,18);
+assert.equal(materials.filter(e=>e.material.stage==='initial').length,16);
+assert.deepEqual(materials.filter(e=>e.material.stage==='afterChoice'),
+  [skills.F1.examples.primary,skills.G3.examples.middle]);
+assert(materials.every(e=>e.material.text.trim().length));
+for(const field of ['question','voice','hint','check','focus','retry']){
+  assert(examples.every(e=>typeof e[field]==='string'&&e[field].trim()),field);
   assert.equal(new Set(examples.map(e=>e[field])).size,108,field);
 }
 for(const school of schools){
@@ -167,6 +179,9 @@ for(const school of schools){
     if(matches.length){
       const standard=matches.find(t=>t.code===ex.code);
       assert(standard,school+' '+id);
+      const parts=standard.parts.filter(p=>p[1]===id);
+      assert(parts.length,school+' '+id+' '+standard.code);
+      if(parts.every(p=>p[4]==='example'))exampleOnly.push(id+'.'+school);
       courses.add(standard.grade);
     }else assert(!ex.code,id);
   }
@@ -178,6 +193,8 @@ for(const school of schools){
   }
   assert(refs.some(r=>r.schools?.includes(school)),school);
 }
+assert.deepEqual(exampleOnly.sort(),['C4.high','H4.primary','S1.primary']);
+console.log('학교급별 관찰 초점과 재확인 과제 각 108개 · 제시 자료 16개와 선택 뒤 자료 2개 확인');
 console.log('학교급별 사고 기능 108개 · 읽기 후속 질문 90개 · 갈래와 읽기 방식 60개 조합 확인');
 console.log('학생 답 %d개 · 답 비교 %d개 · 기준 연결 설명 29건 확인',responses.size,distinctions.size);
 for(const [key,type] of Object.entries({...readingTypes,...branches})){

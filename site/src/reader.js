@@ -63,17 +63,31 @@ function schoolNav(id,key,counts=false){
     return `<a href="${skillUrl(id,key,level)}"${current(school===level)}>${schools[level||'all']}${counts?'<small>'+n+'</small>':''}</a>`;
   }).join('')}</nav>`;
 }
+function schoolTask(ex,tab,compact=false){
+  const {focus,material,question,check,voice,hint,retry}=ex;
+  const later=material?.stage==='afterChoice';
+  const source=material?`<p class="task-source">${esc(material.text)}</p>`:'';
+  const support=tab==='growth'?`<p class="task-note"><b>한 걸음씩 되묻기</b> “${esc(hint)}”</p>`:'';
+  const observation=tab==='voice'
+    ?`<p class="task-note"><b>생각을 말로 보여 주기</b> “${esc(voice)}”</p>`
+    :`<p class="task-note"><b>답에서 살필 점</b> ${esc(check)}</p>`;
+  return `<section class="school-task">
+    <p class="task-focus"><b>이번에 볼 행동</b> ${esc(focus)}</p>
+    ${material&&!later?`<details class="task-material"${compact?'':' open'}><summary>제시 자료</summary>${source}</details>`:''}
+    <p class="task-question">“${esc(question)}”</p>
+    ${support}
+    ${later?`<details class="task-material after-choice"><summary>선택 뒤 자료 보기</summary>${source}${observation}</details>`:observation}
+    ${tab==='growth'?`<details class="task-retry"${compact?'':' open'}><summary>도움 없이 다시 확인</summary><p>${esc(retry)}</p></details>`:''}
+  </section>`;
+}
 function schoolExamples(s){
   const headings={core:'학교급별 수업 질문',voice:'학교급별 교사 사고구술',growth:'학생이 막힐 때 건넬 질문'};
   const examples=(school?[school]:levels).map(level=>{
-    const {question,check,voice,hint,code}=s.examples[level];
+    const {code}=s.examples[level];
     const label=code?`<a class="flat" href="#${code}">${code} · ${esc(records[code].name)} ${right}</a>`:'<span class="meta">교사 응용 예시 · 직접 연결한 기준 없음</span>';
     return `<section class="school-example" data-school="${level}">
       <div><h3>${schools[level]}</h3>${label}</div>
-      <p>“${esc(question)}”</p>
-      ${section==='voice'?`<p><b>생각을 말로 보여 주기</b> “${esc(voice)}”</p>`:
-        `${section==='growth'?`<p><b>한 걸음씩 되묻기</b> “${esc(hint)}”</p>`:''}
-        <p><b>답에서 살필 점</b> ${esc(check)}</p>`}
+      ${schoolTask(s.examples[level],section,!school)}
     </section>`;
   }).join('');
   return `<section class="school-examples"><h2>${headings[section]}</h2>
@@ -275,7 +289,7 @@ function standardBody(){
     ${examples.map(id=>{
       const ex=skills[id].examples[school];
       return `<details class="fold"><summary>${schools[school]} 수업 질문 · ${skills[id].name}</summary>
-        <p>“${esc(ex.question)}”</p><p><b>답에서 살필 점</b> ${esc(ex.check)}</p>
+        ${schoolTask(ex,'core')}
         <div class="same-skill"><a class="flat" href="${skillUrl(id,'voice')}">교사 사고구술 ${right}</a>
         <a class="flat" href="${skillUrl(id,'growth')}">학생이 막힐 때 ${right}</a></div></details>`;
     }).join('')}
@@ -368,14 +382,41 @@ const practiceRows=ids.filter(id=>skills[id].practice).map(id=>{
   return {id:id+'/practice',mark:id,practice:true,label:p.title,sub,main:norm(sub+p.title),
     text:norm([sub,...p.targets.map(n=>id+'.'+n+' '+s.decisions[n-1][0]),...Object.values(p).filter(v=>typeof v==='string')].join(' '))};
 });
-const index=[...reading.searchRows,...practiceRows,...ids.map(id=>{
+function exampleFields(examples){
+  return Object.fromEntries(Object.entries(examples).map(([level,ex])=>[level,{
+    core:[schools[level],ex.focus,ex.material?.text,ex.question,ex.check].filter(Boolean).map(norm),
+    voice:[ex.voice].filter(Boolean).map(norm),
+    growth:[ex.hint,ex.retry].filter(Boolean).map(norm)
+  }]));
+}
+function exampleMatch(row,q,words){
+  if(!row.examples||row.main.includes(q)||norm(row.id).startsWith(q))return;
+  let best;
+  for(const [level,fields] of Object.entries(row.examples)){
+    for(const [key,values] of Object.entries(fields)){
+      if(values.includes(q))return {level,key};
+      if(!best&&values.some(value=>value.includes(q)))best={level,key};
+    }
+  }
+  if(best)return best;
+  // Multi-word searches can include the school name and fragments from different fields.
+  for(const [level,fields] of Object.entries(row.examples)){
+    const all=Object.values(fields).flat().join('');
+    if(!words.every(w=>all.includes(w)))continue;
+    const key=['voice','growth'].find(k=>words.some(w=>fields[k].some(x=>x.includes(w))&&!fields.core.some(x=>x.includes(w))));
+    return {level,key:key||'core'};
+  }
+}
+const readingRows=reading.searchRows.map(row=>({...row,examples:exampleFields(row.examples)}));
+const index=[...readingRows,...practiceRows,...ids.map(id=>{
   const s=skills[id], fields={
     core:[s.knowledge,...s.decisions.flat(),...s.related.flat()].join(' '),
     voice:[s.scene,s.voice,s.shift].join(' '),
     growth:[...s.growth,...s.errors.flat(),s.transfer].join(' ')
   };
-  const prompts=Object.entries(s.examples).flatMap(([level,ex])=>[schools[level],ex.question,ex.check,ex.voice,ex.hint]);
-  return {id,label:s.title,sub:id+' · '+categories[id[0]],main:norm([s.name,s.title,categories[id[0]]].join(' ')),fields,examples:s.examples,
+  const examples=exampleFields(s.examples);
+  const prompts=Object.values(examples).flatMap(fields=>Object.values(fields).flat());
+  return {id,label:s.title,sub:id+' · '+categories[id[0]],main:norm([s.name,s.title,categories[id[0]]].join(' ')),fields,examples,
     text:norm(id+s.name+s.title+categories[id[0]]+s.definition+partsOf(fields)+prompts.join(' '))};
 }),...standards.map(t=>({id:t.code,label:t.name,sub:t.code+' · '+finder.meta(t),main:norm(t.name+t.statement),text:norm([t.code,t.name,t.grade,t.domain,t.statement,t.explanation,t.desc,t.scope,...Object.values(t.guide),t.review.evidence,t.review.caution,...t.parts.flatMap(p=>p.slice(0,3))].join(' '))}))];
 const queries=['학생 수행 비교','사실적 이해','추론적 이해','평가적 이해','감상적 읽기','비판적 읽기','창의적 읽기','초5 읽기','중2 매체','공통국어 1 읽기'];
@@ -390,14 +431,10 @@ function find(){
   const found=index.filter(r=>matches.has(r.id)||r.text.includes(q)||words.every(x=>r.text.includes(x))).sort((a,b)=>score(a)-score(b));
   $('#results').innerHTML=`<p class="result-count" role="status">${found.length?found.length+'개 항목':'일치하는 항목이 없습니다. 낱말이나 기준 코드를 확인하세요.'}</p>
     ${found.map(row=>{
-      let key=row.fields&&!row.main.includes(q)&&score(row)>1?Object.keys(row.fields).find(k=>norm(row.fields[k]).includes(q)):'';
-      const example=!key&&score(row)>3&&Object.entries(row.examples||{}).find(([level,x])=>
-        norm([schools[level],x.question,x.check,x.voice,x.hint].join(' ')).includes(q))?.[0];
-      if(example&&row.fields){
-        const ex=row.examples[example];
-        if(norm(ex.voice).includes(q))key='voice';
-        else if(norm(ex.hint).includes(q))key='growth';
-      }
+      const match=score(row)>3&&exampleMatch(row,q,words);
+      const example=match?.level;
+      const key=example?(match.key==='core'?'':match.key):
+        row.fields&&!row.main.includes(q)&&score(row)>1?Object.keys(row.fields).find(k=>norm(row.fields[k]).includes(q)):'';
       const href=row.practice?skillUrl(row.mark,'practice'):row.examples?skillUrl(row.id,key,example||school):'#'+row.id;
       return `<a href="${href}" class="hit">${row.mark?icon(row.mark):row.fields?icon(row.id):svg('M4 4h16v17H4zM8 9h8m-8 4h8m-8 4h4')}
       <span><b>${esc(row.label)}</b><small>${esc(row.sub)}${example?' · '+schools[example]:''}${key?' · '+pages[key]:example?' 질문':''}</small></span>${right}</a>`;

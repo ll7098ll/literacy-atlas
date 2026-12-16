@@ -33,6 +33,7 @@ const start=require('./render.cjs');
      ['primary','6국02-01','D3','9국02-02']
    ]){
      await click('.brand');await click('[data-sample="'+school+'"]');
+     if(school==='middle')assert.match(await text('.sample-right .book-copy'),/도서관 이용/);
      await click('.sample-right');
      assert.equal(await count('.school-example[data-school="'+school+'"]'),1);
      assert.equal(await count('#tile-'+skill+'[aria-current]'),1);
@@ -272,12 +273,24 @@ const start=require('./render.cjs');
        }
        for(const [id,s] of Object.entries(data.skills))for(const [school,ex] of Object.entries(s.examples)){
          const expected=data.standards.filter(t=>levels.get(t.grade)===school&&t.ids.includes(id)).map(t=>t.code);
+         for(const [part,value] of [['',ex.focus],['',ex.material?.text],['/growth',ex.retry]]){
+           if(!value)continue;
+           const route='#'+id+part+'?school='+school;
+           $('#query').value=value.replace(/\s+/g,' ');
+           $('#query').dispatchEvent(new Event('input',{bubbles:true}));
+           if(!$('#results .hit[href="'+route+'"]'))bad.push('search '+route+' '+value);
+         }
          for(const [part,field] of [['','check'],['/voice','voice'],['/growth','hint'],['/links','']]){
            const route='#'+id+part+'?school='+school;
            history.replaceState(null,'',route);window.dispatchEvent(new HashChangeEvent('hashchange'));
            if($('#article').scrollWidth>$('#article').clientWidth+1)bad.push(route);
            if(field){
              const el=$('.school-example');
+             const material=el.querySelector('.task-material'),retry=el.querySelector('.task-retry');
+             if(!el.querySelector('.task-focus')?.textContent.includes(ex.focus)||
+                (ex.material?(!material||material.open!==(ex.material.stage==='initial')||
+                  material.querySelector('.task-source')?.textContent!==ex.material.text):material)||
+                (field==='hint'?(!retry?.open||retry.querySelector('p')?.textContent!==ex.retry):retry))bad.push(route);
              if(el.dataset.school!==school||!el.textContent.includes(ex.question)||!el.textContent.includes(ex[field])||
                (ex.code?!el.querySelector('a[href="#'+ex.code+'"]'):!el.textContent.includes('응용 예시')))bad.push(route);
            }else{
@@ -322,6 +335,22 @@ const start=require('./render.cjs');
    }
    assert.deepEqual(errors,[]);
    console.log('Verified 32 practice examples, search, keyboard and two-way links');
+   for(const [skill,level,term] of [['F1','primary','수목원 운영 안내'],['G3','middle','행인 15명이 보인다']]){
+     await click('#open-search');await p.fill('#query',term);
+     await click('.hit[href="#'+skill+'?school='+level+'"]');
+     const later=p.locator('.school-example .after-choice');
+     assert.equal(await later.locator('.task-source').isVisible(),false);
+     assert.equal(await later.locator('.task-note').isVisible(),false);
+     await later.locator('summary').press('Enter');
+     assert(await later.locator('.task-source').isVisible());
+     await later.locator('summary').press('Space');
+     assert.equal(await later.locator('.task-source').isVisible(),false);
+   }
+   await click('#open-search');await p.fill('#query','별도 표본의 B 조사');
+   await click('.hit[href="#F2/growth?school=middle"]');
+   assert(await p.isVisible('.school-example .task-retry[open] p'));
+   assert.deepEqual(errors,[]);
+   console.log('Verified material timing, keyboard and retry search');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 

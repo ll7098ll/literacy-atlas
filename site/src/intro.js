@@ -3,7 +3,7 @@ function createIntro(db, index, {esc, svg, icon, right, records}) {
   const arrow=svg('M3 12h17m-7-7 7 7-7 7');
   const samples={
     primary:['6국02-01','글 요약','글의 짜임을 살려 요약하려면 무엇을 남겨야 할까?'],
-    middle:['9국02-06','자료 대조','같은 사건을 다룬 두 기사에서 각각 무엇을 강조할까?'],
+    middle:['9국02-06','자료 대조','두 기사에서 ‘도서관 이용이 늘었다’는 말은 같은 뜻일까?'],
     high:['10공국1-02-01','논증 평가','제시한 근거로 결론을 어디까지 뒷받침할 수 있을까?']
   };
   const title=`<p class="intro-edition">초·중·고 국어 교사를 위한 교육과정 해설</p>
