@@ -68,9 +68,9 @@ for(const field of ['id','genre','title','focus','text']){
 const tasks=passages.flatMap(p=>types.map(key=>p[key]));
 assert.equal(tasks.length,150);
 assert.equal(focuses.flatMap(f=>f.facets).length,80);
-const responses=new Set(), distinctions=new Set();
+const responses=new Set(), distinctions=new Set(), observations=new Set();
 for(const task of tasks){
-  const {partial,answer,distinction}=task.evidence??{};
+  const {partial,answer,distinction,seen,after}=task.evidence??{};
   assert(partial?.trim()&&answer?.trim()&&distinction?.trim(),task.name);
   for(const response of [partial.trim(),answer.trim()]){
     assert(!responses.has(response)&&response!==task.voice.trim(),task.name+' 학생 답 중복');
@@ -78,9 +78,41 @@ for(const task of tasks){
   }
   assert(!distinctions.has(distinction.trim()),task.name+' 해설 중복');
   distinctions.add(distinction.trim());
+  for(const note of [seen,after]){
+    assert.match(note,/\S/,task.name+' 관찰 메모');
+    assert(!observations.has(note.trim()),task.name+' 관찰 메모 중복');
+    assert(![partial,answer,distinction,task.voice,task.question,task.check].some(s=>s.trim()===note.trim()),
+      task.name+' 기존 답이나 발문을 반복한 관찰 메모');
+    observations.add(note.trim());
+  }
   assert.match(task.check,/^[^?]+\?$/,task.name+' 학생에게 바로 건넬 되묻기 한 가지');
   assert.notEqual(task.question,task.check,task.name);
 }
+// The teacher's stopping point belongs to the base task, independently of any school lesson.
+const stops={
+  'sources.appreciative':'운동장에서 봄 공연이 열립니다.',
+  'chart.inferential':null, // Show only the table.
+  'manual.inferential':'이 책갈피에는 녹음 한 개를 담을 수 있습니다.',
+  'science.appreciative':'이 물은 어디에서 왔을까?',
+  'fable.appreciative':'다람쥐는 손뼉을 쳤다.',
+  'novel.inferential':'마지막으로 창을 닦고 있었다.',
+  'novel.appreciative':'입장권 도장을 꺼냈다.',
+  'comments.appreciative':'의견을 모으기로 했다.'
+};
+const setupTexts=new Set();
+for(const p of passages)for(const key of types){
+  const ref=p.id+'.'+key,evidence=p[key].evidence;
+  assert.equal(Object.hasOwn(evidence,'setup'),Object.hasOwn(stops,ref),ref+' 읽기 전 안내 대상');
+  if(!Object.hasOwn(stops,ref))continue;
+  const stop=stops[ref],setup=evidence.setup;
+  assert.match(setup,/\S/,ref+' 읽기 전 안내');
+  if(stop)assert(p.text.includes(stop)&&setup.includes(stop),ref+' 본문에서 멈출 대목');
+  else assert(p.table&&setup.includes('표'),ref+' 표 먼저 제시');
+  setupTexts.add(setup.trim());
+}
+assert.equal(setupTexts.size,Object.keys(stops).length,'읽기 전 안내 누락 또는 중복');
+console.log('학생 답',responses.size,'개 · 답 비교',distinctions.size,'개 · 다시 묻기',tasks.length,
+  '개 · 관찰 메모',observations.size,'개 · 읽기 전 안내',setupTexts.size,'개 확인');
 const noted=tasks.filter(t=>t.alignment);
 assert.equal(noted.length,15);
 assert.equal(noted.flatMap(t=>Object.values(t.alignment)).length,29);

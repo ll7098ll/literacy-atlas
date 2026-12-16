@@ -242,6 +242,11 @@ function checkLesson(p,school){
     }else assert(!material.source&&!material.url,id);
   }
 }
+// Basic reading tasks with a stopping point. These are independent of school-specific prompts.
+const readingSetups=new Set([
+  'sources/appreciative','chart/inferential','manual/inferential','science/appreciative',
+  'fable/appreciative','novel/inferential','novel/appreciative','comments/appreciative'
+]);
 assert.equal(new Set(passages.map(p=>p.id)).size,passages.length);
 for(const passage of passages){
   assert(/^[a-z]+$/.test(passage.id)&&[passage.title,passage.genre,passage.text,passage.focus].every(valid),passage.id);
@@ -253,8 +258,11 @@ for(const passage of passages){
   for(const key of types){
     const task=passage[key], label=passage.id+'/'+key;
     assert(task&&[task.name,task.action,task.question,task.voice,task.check].every(valid),label);
-    const {answer,partial,distinction}=task.evidence??{};
+    const {answer,partial,distinction,seen,after,setup}=task.evidence??{};
     assert([answer,partial,distinction].every(valid),label+' 학생 답과 비교 기준');
+    assert(valid(seen)&&valid(after)&&seen.trim()!==after.trim(),label+' 첫 답과 다시 묻기 뒤의 관찰 메모');
+    assert.equal(Object.hasOwn(task.evidence,'setup'),readingSetups.has(label),label+' 읽기 전 안내 대상');
+    if(readingSetups.has(label))assert(valid(setup),label+' 읽기 전 안내');
     assert.equal(new Set([partial,answer,task.voice].map(s=>s.trim())).size,3,label+' 학생 답과 교사 시범');
     assert(task.question.includes('?')&&task.check.includes('?')&&task.question!==task.check,label+' 발문과 되묻기');
     if(task.alignment){

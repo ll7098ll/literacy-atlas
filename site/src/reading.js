@@ -51,9 +51,15 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
     const entries=Object.entries(p.lessons).filter(([,example])=>example.key===key);
     const examples=exampleFields(Object.fromEntries(entries));
     const prompts=Object.values(examples).flatMap(fields=>fields.core);
-    const text=main+norm([sub,p.focus,f.prompt,facet.cue,p.text,...(p.table||p.routes||[]).flat(),task.action,task.question,task.voice,task.check,
-      ...Object.values(task.evidence),...Object.values(task.alignment||{}),...prompts].join(' '));
-    return {id:url(key,p),label,sub,main,text,mark:type.icon,examples};
+    const {seen,after,setup,...answers}=task.evidence;
+    const base=main+norm([sub,p.focus,f.prompt,facet.cue,p.text,...(p.table||p.routes||[]).flat(),task.action,task.question,task.voice,task.check,
+      ...Object.values(answers),...Object.values(task.alignment||{})].join(' '));
+    const folds={
+      notes:seen&&after?norm(['교사용 관찰 메모','첫 답에서 확인한 점',seen,'다시 물은 뒤 살필 점',after].join(' ')):'',
+      setup:setup?norm('읽기 전 안내 '+setup):''
+    };
+    const text=base+folds.notes+folds.setup+prompts.join('');
+    return {id:url(key,p),label,sub,main,text,mark:type.icon,examples,base,folds};
   });
 
   function menu(active='',p,scope={}){
@@ -219,14 +225,19 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       <h2>${esc(focus.name)} · ${focus.facets.length}가지 구별</h2><ul>${items}</ul></details>`;
   }
   function evidence(task){
-    const {answer,partial,distinction}=task.evidence;
+    const {answer,partial,distinction,seen,after}=task.evidence;
     return `<section class="reading-evidence">
       <h2>학생의 두 답 비교하기</h2>
       <div class="answer-pair"><div><h3>더 들어 볼 답</h3><p>“${esc(partial)}”</p></div>
         <div><h3>판단이 드러난 답</h3><p>“${esc(answer)}”</p></div></div>
       <p class="difference"><b>답에서 살필 점</b> ${esc(distinction)}</p>
       <p class="follow-up"><b>다시 묻기</b> ${esc(task.check)}</p>
-      <p class="fine">수업을 위해 구성한 예시입니다. 처음 답과 도움을 받은 뒤의 답을 구분해 보세요.</p>
+      ${seen&&after?`<details class="reading-notes">
+        <summary>교사용 관찰 메모</summary>
+        <p class="note-seen"><b>첫 답에서 확인한 점</b> ${esc(seen)}</p>
+        <p class="note-after"><b>다시 물은 뒤 살필 점</b> ${esc(after)}</p>
+      </details>`:''}
+      <p class="fine">두 답은 수업을 위해 따로 만든 예시입니다. 학생이 처음부터 짚은 점과 교사의 도움을 받은 뒤에 짚은 점을 구분해 보세요.</p>
     </section>`;
   }
   function body(key,p,scope){
@@ -247,6 +258,10 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       <h1>${esc(task.name)}</h1>
       <p class="lead">${esc(task.action)}</p>
       ${distinctions(key,p,f,school)}
+      ${task.evidence.setup?`<details class="reading-setup">
+        <summary>읽기 전 안내</summary>
+        <p>${esc(task.evidence.setup)}</p>
+      </details>`:''}
       ${passage(p)}
       ${sameMode?lesson(key,p,scope):''}
       <div class="reading-heading"><h2>같은 글, 다섯 가지 질문</h2><span>질문을 골라 보세요</span></div>

@@ -60,6 +60,24 @@ const start=require('./render.cjs');
     await p.fill('#query','내 말이 다 끝나야');
     await click('.hit[href="#reading/literal/manual"]');
     assert.match(await p.locator('.answer-pair p').last().innerText(),/내 말이 다 끝나야/);
+    // Searching inside a closed teacher note should reveal it, even on the same page.
+    const chartNotes=await p.evaluate(()=>JSON.parse(document.querySelector('#atlas-data').textContent)
+      .passages.find(row=>row.id==='chart').inferential.evidence);
+    for(const field of ['seen','after','setup']){
+      const details=field==='setup'?'.reading-setup':'.reading-notes';
+      await click('#open-search');
+      await p.fill('#query',chartNotes[field]);
+      await click('.hit[href="#reading/inferential/chart"]');
+      await p.waitForSelector(details+'[open] > summary:focus');
+      assert((await p.locator(details).innerText()).includes(chartNotes[field]),field);
+      await p.keyboard.press('Space');
+      assert.equal(await p.locator(details+'[open]').count(),0);
+    }
+    await go('reading/inferential/chart?school=primary&first=1');
+    await p.waitForSelector('.first-reading');
+    assert.equal(await p.locator('.reading-setup, .reading-notes').count(),0);
+    await click('#show-next');
+    assert.equal(await p.locator('.reading-setup, .reading-notes').count(),0);
     await go('functions');
     await click('#open-search');
     await p.fill('#query','주장에 숨은 전제');
@@ -268,6 +286,20 @@ const start=require('./render.cjs');
         const data=JSON.parse(document.querySelector('#atlas-data').textContent);
         const failures=[];
         const select=s=>document.querySelector(s);
+        const checkNotes=(route,{seen,after,setup})=>{
+          const notes=select('.reading-evidence > details.reading-notes');
+          const guide=select('details.reading-setup');
+          if(!notes||notes.open||notes.querySelector('summary')?.textContent.trim()!=='교사용 관찰 메모'||
+             notes.querySelector('.note-seen')?.textContent!=='첫 답에서 확인한 점 '+seen||
+             notes.querySelector('.note-after')?.textContent!=='다시 물은 뒤 살필 점 '+after)failures.push(route+' notes');
+          if(!!guide!==!!setup||guide&&(guide.open||guide.nextElementSibling!==select('.passage')||
+             guide.querySelector('summary')?.textContent.trim()!=='읽기 전 안내'||
+             guide.querySelector('p')?.textContent!==setup))failures.push(route+' setup');
+          for(const panel of [notes,guide].filter(Boolean)){
+            panel.open=true;
+            if(!panel.querySelector('p')?.clientHeight||panel.scrollWidth>panel.clientWidth+1)failures.push(route+' note layout');
+          }
+        };
         for(const key of ['literal','inferential',...Object.keys(data.readingTypes.evaluative.branches)]){
           for(const passage of data.passages){
             const route='#reading/'+key+'/'+passage.id;
@@ -275,6 +307,7 @@ const start=require('./render.cjs');
             window.dispatchEvent(new HashChangeEvent('hashchange'));
             const task=passage[key];
             select('.reading-facets').open=true;
+            checkNotes(route,task.evidence);
             const badLayout=['html','header','#catalog','#article','.passage','.reading-questions','.reading-list','.genre-filter','.crumb','.reading-lesson','.lesson-schools','.reading-facets','.reading-evidence','.answer-pair'].some(s=>{
               const el=select(s);
               return el.scrollWidth>el.clientWidth+1;
@@ -300,6 +333,7 @@ const start=require('./render.cjs');
                 const card=select('.lesson-card');
                 const material=card.querySelector('.lesson-material');
                 if(material)material.open=true;
+                checkNotes(route,p[key].evidence);
                 const fields={focus:lesson.focus,question:lesson.question,check:lesson.check,
                   setup:lesson.setup,next:lesson.reveal?.question};
                 const invalid=Object.entries(fields).some(([name,value])=>{
@@ -326,6 +360,6 @@ const start=require('./render.cjs');
     }
     await require('./reading-lessons.cjs')(p,url);
     assert.deepEqual(errors,[]);
-    console.log('읽기 세부 기능 150개 · 학교급별 발문 90개 · 9개 화면 폭 · 갈래 비교, 질문 전환, 검색, 기준과 문헌 연결 검증 완료');
+    console.log('읽기 세부 기능 150개 · 교사용 관찰 메모 300개 · 읽기 전 안내 8개 · 학교급별 발문 90개 · 9개 화면 폭 · 갈래 비교, 질문 전환, 검색, 기준과 문헌 연결 검증 완료');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

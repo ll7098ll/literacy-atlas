@@ -363,6 +363,7 @@ function about(){
     <p>36개 기능에서 학교급별 질문과 답에서 살필 점을 확인하세요. 직접 연결한 기준이 없는 경우에는 교사 응용 예시로 표시했습니다. 예문과 발문은 학년별 수준을 판정하는 자료로 검증되지 않았습니다.</p>
     <h3>같은 글을 다섯 가지 질문으로 읽으려면</h3>
     <p>‘사고 기능’에서 사실적·추론적·평가적 이해를 고르세요. 평가적 이해에서는 감상·비판·창의 중 하나를 고를 수 있습니다. 세부 기능을 열고 질문을 바꾸면 교사의 설명과 되묻기가 달라집니다. ‘갈래 비교’로 두 글을 나란히 읽어 보세요.</p>
+    <p>글 위에 ‘읽기 전 안내’가 있으면 학생에게 보여 줄 대목을 먼저 확인하세요. ‘학생의 두 답 비교하기’에서 ‘교사용 관찰 메모’를 펼치면 첫 답에서 확인한 점과 다시 물은 뒤 살필 점을 볼 수 있습니다.</p>
     ${reading.menu('',null,{school})}${reading.rationale(school)}
     <h3>한 기능을 깊이 읽으려면</h3>
     <p>아이콘을 고르면 판단에 필요한 지식과 가까운 기능의 차이를 볼 수 있습니다. ‘사고구술’에서는 조건에 따라 판단이 달라지는 교사의 말을, ‘형성과 적용’에서는 도움의 변화와 오류를 해석할 단서를 살펴보세요.</p>
@@ -408,6 +409,14 @@ function exampleMatch(row,q,words){
     return {level,key:key||'core'};
   }
 }
+// A hit in a teacher note belongs to the basic activity at every school level.
+function readingFold(row,q,words){
+  if(!row.folds||row.base.includes(q))return;
+  const keys=Object.keys(row.folds);
+  if(row.text.includes(q))return keys.find(k=>row.folds[k].includes(q));
+  const extra=words.filter(w=>!row.base.includes(w));
+  if(extra.length)return keys.find(k=>extra.every(w=>row.folds[k].includes(w)));
+}
 const index=[...reading.searchRows,...practiceRows,...ids.map(id=>{
   const s=skills[id], fields={
     core:[s.knowledge,...s.decisions.flat(),...s.related.flat()].join(' '),
@@ -431,13 +440,15 @@ function find(){
   const found=index.filter(r=>matches.has(r.id)||r.text.includes(q)||words.every(x=>r.text.includes(x))).sort((a,b)=>score(a)-score(b));
   $('#results').innerHTML=`<p class="result-count" role="status">${found.length?found.length+'개 항목':'일치하는 항목이 없습니다. 낱말이나 기준 코드를 확인하세요.'}</p>
     ${found.map(row=>{
-      const match=score(row)>3&&exampleMatch(row,q,words);
+      const detail=score(row)>3&&readingFold(row,q,words);
+      const match=score(row)>3&&!detail&&!row.base?.includes(q)&&exampleMatch(row,q,words);
       const example=match?.level;
       const key=example?(match.key==='core'?'':match.key):
         row.fields&&!row.main.includes(q)&&score(row)>1?Object.keys(row.fields).find(k=>norm(row.fields[k]).includes(q)):'';
       const href=row.practice?skillUrl(row.mark,'practice'):row.examples?skillUrl(row.id,key,example||school):'#'+row.id;
-      return `<a href="${href}" class="hit">${row.mark?icon(row.mark):row.fields?icon(row.id):svg('M4 4h16v17H4zM8 9h8m-8 4h8m-8 4h4')}
-      <span><b>${esc(row.label)}</b><small>${esc(row.sub)}${example?' · '+schools[example]:''}${key?' · '+pages[key]:example?' 질문':''}</small></span>${right}</a>`;
+      const note=detail==='notes'?' · 교사용 관찰 메모':detail==='setup'?' · 읽기 전 안내':'';
+      return `<a href="${href}" class="hit"${detail?` data-reading-hit="${detail}"`:''}>${row.mark?icon(row.mark):row.fields?icon(row.id):svg('M4 4h16v17H4zM8 9h8m-8 4h8m-8 4h4')}
+      <span><b>${esc(row.label)}</b><small>${esc(row.sub)}${example?' · '+schools[example]:''}${key?' · '+pages[key]:example?' 질문':note}</small></span>${right}</a>`;
     }).join('')}`;
   $('#results').scrollTop=0;
 }
@@ -700,6 +711,12 @@ function navigate(hash,sender,{term=''}={}){
   if(!document.body.classList.contains('first-view'))rememberPosition(sender);
   history.pushState({term,fromList,fromStandard,fromReading:sender?.matches('.first-link')},'',hash);
   render({focus:true,offset});
+  if(sender?.dataset.readingHit){
+    const detail=article.querySelector('.reading-'+sender.dataset.readingHit);
+    detail.open=true;
+    detail.scrollIntoView({block:'center'});
+    detail.querySelector('summary').focus({preventScroll:true});
+  }
   if(target){
     const selected=$(target+' [aria-current]');
     selected?.focus({preventScroll:true});

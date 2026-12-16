@@ -128,6 +128,13 @@
 .reading-evidence .difference,.reading-evidence .follow-up{font-size:.96rem;margin:8px 0}
 .reading-evidence p b{margin-right:5px}
 .reading-evidence .fine{font-size:.84rem;color:var(--muted)}
+.reading-notes,.reading-setup{margin:12px 0;background:var(--paper);border-radius:7px;padding:0 14px}
+.reading-notes summary,.reading-setup summary{font-size:.93rem;color:var(--accent);padding:9px 0;min-height:44px}
+.reading-notes[open],.reading-setup[open]{padding-bottom:13px}
+.reading-notes p,.reading-setup p{font-size:.94rem;line-height:1.75}
+.reading-notes .note-seen b{color:#80511d}
+.reading-notes .note-after{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
+.reading-setup+.passage{margin-top:12px}
 .alignment-note{font-size:.92rem;border-left:2px solid #b9cfca;padding-left:12px;margin:0 0 10px;line-height:1.65}
 .passage{margin:20px 0 25px;padding:18px 22px;background:#fbf7f0;border-radius:8px}
 .passage h2{display:flex;align-items:baseline;gap:12px;margin-bottom:9px;font-size:1.055rem;color:#543715}
@@ -242,5 +249,7 @@
 @media print{
   .reading-menu,.reading-heading>span,#compare-genre,.first-tools{display:none}
   .first-reading{padding:0}
-  .demonstration,.passage,.reading-questions,.lesson-card,.reading-evidence{break-inside:avoid}
+  .demonstration,.passage,.reading-questions,.lesson-card,.reading-evidence,.reading-setup,.reading-notes{break-inside:avoid}
+  .reading-notes::details-content,.reading-setup::details-content{content-visibility:visible}
+  .reading-notes summary:after,.reading-setup summary:after{display:none}
 }
