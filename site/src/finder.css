@@ -126,7 +126,7 @@
 .official .no-explain{padding:14px 16px;border-radius:4px;background:var(--paper)}
 .by-standard .interpret{padding-top:20px;border-top:1px solid var(--rule)}
 .by-standard .kicker{font-size:.98rem}
-.guide-jumps{display:flex;flex-wrap:wrap;gap:0 18px;margin:-10px 0 15px}
+.guide-jumps{display:flex;flex-wrap:wrap;gap:0 16px;margin:-10px 0 15px}
 .guide-jumps button{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:.92rem;font-weight:700;color:var(--accent)}
 .guide-jumps button:after{content:'';width:6px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .guide-jumps button:hover{text-decoration:underline;text-underline-offset:4px}
@@ -139,7 +139,7 @@
 .interpret .fine{margin:6px 0 18px}
 .by-standard article [id^=guide-]{scroll-margin-top:18px}
 .by-standard article #guide-title{scroll-margin-top:44px}
-.by-standard article #guide-teaching{scroll-margin-top:30px}
+.by-standard article :is(#guide-teaching,#guide-review){scroll-margin-top:32px}
 .guide-sources,.guide-sources span{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px}
 .guide-sources{margin-top:12px;color:var(--muted);font-size:.9rem}
 .guide-sources span{gap:6px}
@@ -150,12 +150,17 @@
 @media(max-width:960px){
   .by-standard article [id^=guide-]{scroll-margin-top:74px}
   .by-standard article #guide-title{scroll-margin-top:84px}
-  .by-standard article #guide-teaching{scroll-margin-top:78px}
+  .by-standard article :is(#guide-teaching,#guide-review){scroll-margin-top:78px}
+}
+@media(max-width:610px),(min-width:961px) and (max-width:1130px){
+  .guide-jumps{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;margin-bottom:12px}
+  .guide-jumps button{justify-content:space-between;border-bottom:1px solid var(--line);padding:0 7px}
 }
 @media(max-width:480px){
-  .guide-jumps{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-bottom:12px}
-  .guide-jumps button{justify-content:space-between;border-bottom:1px solid var(--line);padding:0 7px}
   .guide-item[data-guide=teaching]{padding:15px}
+}
+@media(max-width:369px){
+  .guide-jumps{grid-template-columns:1fr 1fr}
 }
 @media print{.guide-jumps{display:none}}
 .by-standard .parts .small-link,.by-standard .go-to a,.by-standard .flat{min-height:44px}

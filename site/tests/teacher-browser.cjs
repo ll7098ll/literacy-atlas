@@ -102,7 +102,7 @@ const start=require('./render.cjs');
    await shot('teacher-decision');await click('#article .return');await standard('6국02-01');
    assert.equal(await count('.official .fold[open]'),1);
    assert(await p.isVisible('.official .fold:first-of-type[open] p'));
-   for(const id of ['guide-title','guide-teaching','guide-attainment','guide-parts']){
+   for(const id of ['guide-title','guide-thinking','guide-teaching','guide-attainment','guide-parts','guide-review']){
      await click('[data-jump="'+id+'"]');
      assert.equal(await p.evaluate(()=>document.activeElement.id),id);
      assert(await p.locator('#'+id).evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().top<innerHeight));
@@ -184,6 +184,15 @@ const start=require('./render.cjs');
        if(w===390&&loc==='functions')await shot('teacher-mobile-functions');
        if(w===390&&loc==='D3')await shot('teacher-small');
        if(w===320&&loc==='9국02-02')await shot('teacher-smallest');
+       if(loc==='9국02-02' && (w===320 || w===390)){
+         for(const id of ['guide-thinking','guide-teaching','guide-attainment','guide-review']){
+           await click('[data-jump="'+id+'"]');
+           assert(await p.locator('#'+id).evaluate(el=>{
+             const r=el.getBoundingClientRect(), bar=document.querySelector('#back').getBoundingClientRect();
+             return document.activeElement===el && r.top>=bar.bottom && r.bottom<innerHeight;
+           }),w+' '+id);
+         }
+       }
        if(w===1280&&loc==='D3/research')await shot('teacher-research');
      }
      await click('#compare');assert.deepEqual(await overflow(),[],w+' compare');

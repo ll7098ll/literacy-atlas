@@ -152,6 +152,7 @@ for(const [key,type] of Object.entries({...readingTypes,...branches})){
 }
 let mapped=0, links=0, pending=0, applications=0;
 const guideFields=['meaning','knowledge','thinking','teaching','attainment'];
+const guidePairs={'‘':'’','“':'”','(':')','[':']'};
 const sections=standards.flatMap(t=>Object.values(t.guide));
 assert.deepEqual(data.guideSources.map((src,i)=>standards.filter(t=>t.levelRef.source===i).length),[23,30,34,51,29,90]);
 assert.equal(new Set(data.guideSources.map(s=>s.url)).size,6);
@@ -163,6 +164,13 @@ for(const t of standards){
   const previous=new Set([t.statement,t.explanation,t.desc,t.scope,...Object.values(t.review),...t.parts.map(p=>p[2])]);
   for(const [key,paragraph] of Object.entries(t.guide)){
     assert(!previous.has(paragraph) && paragraph.endsWith('.') && paragraph.length>=30,t.code+' '+key);
+    // Quoted classroom dialogue can contain another speaker's words.
+    const closing=[];
+    for(const mark of paragraph.match(/[‘’“”()\[\]]/gu)||[]){
+      if(guidePairs[mark])closing.push(guidePairs[mark]);
+      else assert.equal(mark,closing.pop(),t.code+' '+key+' 인용 부호 또는 괄호의 짝 확인');
+    }
+    assert.equal(closing.length,0,t.code+' '+key+' 닫지 않은 인용 부호 또는 괄호');
   }
 }
 console.log('교사용 해설',standards.length,'개 · 다섯 항목',sections.length,'문단 확인');

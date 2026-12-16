@@ -226,9 +226,11 @@ function standardBody(){
     <div class="statement"><div class="row-info"><b>성취기준 원문</b>${pdf(t.page)}</div><p>${esc(t.statement)}</p></div>
     <nav class="guide-jumps" aria-label="성취기준 상세 바로가기">
       <button data-jump="guide-title">교사용 해설</button>
+      <button data-jump="guide-thinking">사고 과정</button>
       <button data-jump="guide-teaching">지도 방법</button>
       <button data-jump="guide-attainment">도달 모습</button>
       <button data-jump="guide-parts">구절 풀이</button>
+      <button data-jump="guide-review">학생 반응</button>
     </nav>
     ${notes(t)}
     ${teacherGuide(t)}
@@ -241,7 +243,7 @@ function standardBody(){
       return `<div><div class="phrase"><h3>${heading}</h3>${relation}</div><p>${esc(why)}</p>
        ${ns.length?`<div class="go-to">${ns.map(n=>`<a href="#${id}/j${n}?from=${code}"><span>${id} · ${pad(n)}</span>${skills[id].decisions[n-1][0]} ${right}</a>`).join('')}</div>`:''}</div>`;
     }).join('')}</div>
-    <section class="knowledge review"><h2>학생의 반응에서 확인할 점</h2><p>${esc(t.review.evidence)}</p>
+    <section class="knowledge review"><h2 id="guide-review" tabindex="-1">학생의 반응에서 확인할 점</h2><p>${esc(t.review.evidence)}</p>
       <h2>해석할 때 유의할 점</h2><p>${esc(t.review.caution)}</p></section>
     <p class="fine">구절과 기능의 연결은 도감의 해석입니다. ${!t.ids.length?'참여 태도가 중심이어서 특정 사고 기능을 지정하지 않았습니다.':''}${t.parts.some(p=>p[4])?'‘적용 예’는 수업에서 활용할 수 있는 한 가지 방법으로, 반드시 수행해야 하는 절차는 아닙니다.':''}${t.parts.some(p=>p[1]&&!p[3].length)?'‘관련 기능’은 특정 판단으로 좁히기 어려워 기능만 연결한 구절입니다.':''}</p>
     ${examples.map(id=>{
