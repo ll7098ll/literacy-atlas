@@ -79,6 +79,8 @@
 
 ## 🧭 수업 준비에 바로 쓰기
 
+**학생의 두 답을 비교해 보세요.** 읽기 초점 30개를 세부 초점 80개로 나누었습니다. 예문 30편의 150개 활동마다 학생 답 두 가지와 교사가 구별해 들을 점, 다시 물을 말을 담았습니다. [박물관 설명문](https://ll7098ll.github.io/literacy-atlas/#reading/inferential/explanation) · [노선도와 안내](https://ll7098ll.github.io/literacy-atlas/#reading/critical/route) · [집필 지침](docs/reading-editorial-guide.md)
+
 성취기준 원문 아래에서 **교사용 해설**을 누르면 다섯 항목을 이어 읽을 수 있습니다. **사고 과정**, **지도 방법**, **도달 모습**으로 바로 이동하고, **구절 풀이**와 **학생 반응**에서 판단 근거를 더 살펴볼 수 있습니다. [초등 읽기 동기](https://ll7098ll.github.io/literacy-atlas/#6국02-05), [중학교 공감적 대화](https://ll7098ll.github.io/literacy-atlas/#9국01-04), [고등학교 문학 작품의 내용과 형식](https://ll7098ll.github.io/literacy-atlas/#12문학01-06)에서 기준의 성격에 따라 관찰할 근거가 어떻게 달라지는지 살펴보세요.
 
 | 수업을 준비하며 떠오른 질문 | 도감에서 해 볼 일 |

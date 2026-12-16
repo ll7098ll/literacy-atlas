@@ -145,6 +145,14 @@ assert.deepEqual(Object.keys(readingFocus),types);
 for(const key of types){
   const focuses=readingFocus[key];
   assert.equal(new Set(focuses.map(f=>f.id)).size,focuses.length,key);
+  for(const f of focuses){
+    assert(f.facets.length>1 && new Set(f.facets.map(x=>x.name)).size===f.facets.length,f.id);
+    for(const {name,cue,passages:examples} of f.facets){
+      assert(valid(name)&&valid(cue)&&Array.isArray(examples)&&examples.length,f.id);
+    }
+    // Derive the original filter index from the more specific classroom distinctions.
+    f.passages=f.facets.flatMap(x=>x.passages);
+  }
   // A primary focus makes the filter unambiguous. Other judgments can
   // still be reached through the task's full list of linked decisions.
   assert.deepEqual(focuses.flatMap(f=>f.passages).sort(),passages.map(p=>p.id).sort(),key);
@@ -190,6 +198,13 @@ for(const passage of passages){
   for(const key of types){
     const task=passage[key], label=passage.id+'/'+key;
     assert(task&&[task.name,task.action,task.question,task.voice,task.check].every(valid),label);
+    const {answer,partial,distinction}=task.evidence??{};
+    assert([answer,partial,distinction].every(valid),label+' 학생 답과 비교 기준');
+    assert.equal(new Set([partial,answer,task.voice].map(s=>s.trim())).size,3,label+' 학생 답과 교사 시범');
+    assert(task.question.includes('?')&&task.check.includes('?')&&task.question!==task.check,label+' 발문과 되묻기');
+    if(task.alignment){
+      for(const [code,note] of Object.entries(task.alignment))assert(task.standards.includes(code)&&valid(note),label+' '+code);
+    }
     if(task.compareWith)assert(passages.some(p=>p!==passage&&p.id===task.compareWith),label+' 비교 작품');
     assert(!names.has(task.name),label+' '+task.name);
     names.add(task.name);

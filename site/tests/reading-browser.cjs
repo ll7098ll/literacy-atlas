@@ -15,6 +15,11 @@ const start=require('./render.cjs');
     await click('#catalog a[href="#reading/literal"]');
     assert.equal(await p.locator('.reading-list a').count(),30);
     assert.equal(await pageTitle(),'수치와 조사 대상 짝짓기');
+    assert.equal(await p.locator('.answer-pair p').count(),2);
+    await click('.reading-facets summary');
+    await click('.reading-facets a[href*="/chart?focus=detail"]');
+    assert.match(await pageTitle(),/행과 열/);
+    await go('reading/literal/survey');
     await shot('teacher-literal');
     const passage=await p.locator('.passage').innerText();
     await click('.reading-questions a[href*="/inferential/"]');
@@ -52,6 +57,11 @@ const start=require('./render.cjs');
     assert.equal(await p.locator('.hit[href^="#reading/critical/"]').count(),30);
     await p.fill('#query','공감적 읽기');
     assert.equal(await p.locator('.hit[href^="#reading/appreciative/"]').count(),30);
+    await p.fill('#query','내 말이 다 끝나야');
+    await click('.hit[href="#reading/literal/manual"]');
+    assert.match(await p.locator('.answer-pair p').last().innerText(),/내 말이 다 끝나야/);
+    await go('functions');
+    await click('#open-search');
     await p.fill('#query','주장에 숨은 전제');
     await p.press('#query','Enter');
     await p.waitForSelector('.reading-page');
@@ -111,7 +121,7 @@ const start=require('./render.cjs');
     assert.equal(await p.locator('.lesson-card').count(),1);
     assert.match(await p.locator('.lesson-card').innerText(),/80명/);
     assert.equal(await p.locator('#article .passage').innerText(),passage);
-    assert.equal(await p.locator('.demonstration + .reading-lesson h2').innerText(),'다른 읽기 방식으로 이어 묻기');
+    assert.equal(await p.locator('.demonstration + .reading-evidence + .reading-lesson h2').innerText(),'다른 읽기 방식으로 이어 묻기');
     assert.match(await p.locator('.lesson-card div a').innerText(),/비판적 읽기/);
     assert.equal(await p.inputValue('#reading-focus'),'reading/literal?group=media&focus=detail&school=middle');
     await click('.reading-lesson .lesson-schools a[href*="school=high"]');
@@ -201,6 +211,14 @@ const start=require('./render.cjs');
         const focus=readingFocus[key].find(f=>f.passages.includes(p.id));
         const parent=readingTypes.evaluative.branches[key]?'evaluative':key;
         const text=s=>document.querySelector(s)?.textContent;
+        const facet=focus.facets.find(x=>x.passages.includes(p.id));
+        if(text('.reading-facets summary strong')!==facet.name||
+           text('.reading-facets .here p')!==facet.cue)failures.push(hash+' facet');
+        check(hash+' alignment',all('.alignment-note').map(el=>el.textContent),Object.values(t.alignment||{}));
+        const pair=all('.answer-pair > div').map(el=>[el.querySelector('h3')?.textContent,el.querySelector('p')?.textContent]);
+        const expectedPair=[['더 들어 볼 답','“'+t.evidence.partial+'”'],['판단이 드러난 답','“'+t.evidence.answer+'”']];
+        if(JSON.stringify(pair)!==JSON.stringify(expectedPair))failures.push(hash+' responses');
+        if(text('.reading-evidence .difference')!=='답에서 살필 점 '+t.evidence.distinction)failures.push(hash+' distinction');
         if(text('.type-guide')!==types[key].description||text('.reading-page .lead')!==t.action||
           text('.reading-menu [aria-current] b')!==types[parent].name||
           (parent==='evaluative'&&text('.reading-branches [aria-current]')!==types[key].name)||
@@ -256,7 +274,8 @@ const start=require('./render.cjs');
             history.replaceState(null,'',route);
             window.dispatchEvent(new HashChangeEvent('hashchange'));
             const task=passage[key];
-            const badLayout=['html','header','#catalog','#article','.passage','.reading-questions','.reading-list','.genre-filter','.crumb','.reading-lesson','.lesson-schools'].some(s=>{
+            select('.reading-facets').open=true;
+            const badLayout=['html','header','#catalog','#article','.passage','.reading-questions','.reading-list','.genre-filter','.crumb','.reading-lesson','.lesson-schools','.reading-facets','.reading-evidence','.answer-pair'].some(s=>{
               const el=select(s);
               return el.scrollWidth>el.clientWidth+1;
             });
@@ -264,7 +283,7 @@ const start=require('./render.cjs');
                 select('.passage p').textContent!==passage.text||
                 select('.reading-questions [aria-current] span').textContent!==task.question||
                 !select('.demonstration blockquote').textContent.includes(task.voice)||
-                select('.demonstration p').textContent!==task.check||
+                select('.reading-evidence .follow-up')?.textContent!=='다시 묻기 '+task.check||
                 select('.reading-list [aria-current]').hash!==route||
                 select('.genre-focus').textContent!=='읽을 때'+passage.focus||
                 document.querySelectorAll('.lesson-card').length!==3||

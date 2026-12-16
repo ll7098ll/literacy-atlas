@@ -17,6 +17,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
   }
   const inGroup=({group,focus})=>passages.filter(p=>(!group||p.group===group)&&(!focus||focus.passages.includes(p.id)));
   const focusOf=(key,p)=>readingFocus[key].find(f=>f.passages.includes(p.id));
+  const facetOf=(focus,p)=>focus.facets.find(item=>item.passages.includes(p.id));
   // Keep all five questions available for each passage. A school adds a
   // follow-up, not a recommended grade or a restriction on the text.
   const ordered=(key,scope)=>{
@@ -43,10 +44,12 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
     const label=task.name, sub=type.name+' · '+p.genre+' · '+p.title;
     const umbrella=parent(key)==='evaluative'?[evaluative.name,...evaluative.aliases]:[];
     const f=focusOf(key,p);
-    const main=norm([p.genre,type.name,...type.aliases,...umbrella,genreGroups[p.group],f.name,label].join(' '));
+    const facet=facetOf(f,p);
+    const main=norm([p.genre,type.name,...type.aliases,...umbrella,genreGroups[p.group],f.name,facet.name,label].join(' '));
     const entries=Object.entries(p.lessons).filter(([,example])=>example.key===key);
     const prompts=entries.flatMap(([level,{question,check}])=>[schools[level],question,check]);
-    const text=main+norm([sub,p.focus,f.prompt,p.text,...(p.table||p.routes||[]).flat(),task.action,task.question,task.voice,task.check,...prompts].join(' '));
+    const text=main+norm([sub,p.focus,f.prompt,facet.cue,p.text,...(p.table||p.routes||[]).flat(),task.action,task.question,task.voice,task.check,
+      ...Object.values(task.evidence),...Object.values(task.alignment||{}),...prompts].join(' '));
     return {id:url(key,p),label,sub,main,text,mark:type.icon,examples:Object.fromEntries(entries)};
   });
 
@@ -90,7 +93,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
         ${select('reading-focus','사고의 초점으로 좁히기',options,url(key,null,scope))}
         <a class="flat" href="#standards?skill=${key}${school?'&amp;school='+school:''}">관련 성취기준 ${right}</a></div>
       <div class="reading-list">${visible.map((p,i)=>`${heading(i)}<a href="#${url(key,p,scope)}"${current(p===selected)}>
-        <span>${pad(passages.indexOf(p)+1)}</span><small>${esc(p.genre)}</small><b>${esc(p[key].name)}</b>${right}</a>`).join('')}</div>
+        <span>${pad(passages.indexOf(p)+1)}</span><small>${esc(p.genre)}</small><b>${focus?`<em>${esc(facetOf(focus,p).name)}</em>`:''}${esc(p[key].name)}</b>${right}</a>`).join('')}</div>
       <p class="index-note">글 한 편을 열어 사실·추론·감상·비판·창의 질문을 바꿔 읽어 보세요.</p>`;
   }
 
@@ -148,6 +151,30 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       <p class="fine">학교급별로 한 가지 발문을 제안합니다. 같은 글의 다섯 질문은 어느 학교급에서나 볼 수 있습니다.</p>
     </section>`;
   }
+  function distinctions(key,p,focus,school){
+    const selected=facetOf(focus,p);
+    const items=focus.facets.map(facet=>{
+      const examples=facet.passages.map(id=>{
+        const other=passages.find(row=>row.id===id);
+        return other===p?`<span aria-current="page">${esc(p.genre)} · 현재 글</span>`:
+          `<a href="#${url(key,other,{focus,school})}" title="${esc(other.title)}">${esc(other.genre)}</a>`;
+      }).join('');
+      return `<li${facet===selected?' class="here"':''}><b>${esc(facet.name)}</b><p>${esc(facet.cue)}</p><div>${examples}</div></li>`;
+    }).join('');
+    return `<details class="reading-facets"><summary><span>세부 초점</span> <strong>${esc(selected.name)}</strong></summary>
+      <h2>${esc(focus.name)} · ${focus.facets.length}가지 구별</h2><ul>${items}</ul></details>`;
+  }
+  function evidence(task){
+    const {answer,partial,distinction}=task.evidence;
+    return `<section class="reading-evidence">
+      <h2>학생의 두 답 비교하기</h2>
+      <div class="answer-pair"><div><h3>더 들어 볼 답</h3><p>“${esc(partial)}”</p></div>
+        <div><h3>판단이 드러난 답</h3><p>“${esc(answer)}”</p></div></div>
+      <p class="difference"><b>답에서 살필 점</b> ${esc(distinction)}</p>
+      <p class="follow-up"><b>다시 묻기</b> ${esc(task.check)}</p>
+      <p class="fine">수업을 위해 구성한 예시입니다. 처음 답과 도움을 받은 뒤의 답을 구분해 보세요.</p>
+    </section>`;
+  }
   function body(key,p,scope){
     const type=modes[key], task=p[key], f=focusOf(key,p);
     const {school}=scope;
@@ -165,6 +192,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       ${shortBar(label,'#'+url(key,null,scope),'세부 기능',compareButton)}
       <h1>${esc(task.name)}</h1>
       <p class="lead">${esc(task.action)}</p>
+      ${distinctions(key,p,f,school)}
       ${passage(p)}
       ${sameMode?lesson(key,p,scope):''}
       <div class="reading-heading"><h2>같은 글, 다섯 가지 질문</h2><span>질문을 골라 보세요</span></div>
@@ -174,15 +202,16 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       </nav>
       <section class="demonstration"><h2>교사 사고구술 <span>· ${type.name}</span></h2>
         <blockquote>“${esc(task.voice)}”</blockquote>
-        <h3>학생이 헷갈릴 때</h3><p>${esc(task.check)}</p>
         ${parent(key)==='evaluative'?'<p class="fine">다른 답도 들려 달라고 해 보세요. 글의 어느 부분이 그 생각으로 이어졌는지 함께 짚어 봅니다.</p>':''}</section>
+      ${evidence(task)}
       ${sameMode?'':lesson(key,p,scope)}
       <section class="reading-links">
         <h2>다른 갈래에서도 묻기</h2>
         <p>${esc(f.prompt)}</p>
         <a class="flat" href="#${url(key,null,{focus:f,school})}">${esc(f.name)} · 예문 ${f.passages.length}편 ${right}</a>
         <h2>관련 세부 판단 · ${type.name}</h2>${decisionLinks}
-        <h2>관련 성취기준 · ${type.name}</h2>${codes.map(code=>`<a class="flat" href="#${code}"><b>${code}</b>${esc(records[code].grade)} · ${esc(records[code].name)} ${right}</a>`).join('')}
+        <h2>관련 성취기준 · ${type.name}</h2>${codes.map(code=>`<a class="flat" href="#${code}"><b>${code}</b>${esc(records[code].grade)} · ${esc(records[code].name)} ${right}</a>
+          ${task.alignment?.[code]?`<p class="alignment-note">${esc(task.alignment[code])}</p>`:''}`).join('')}
         <h2>참고한 문헌</h2><div class="reading-refs">${bibliography(task.refs,task.links[0].split('.')[0],school)}</div>
       </section>
       <p class="fine">예문과 교사 발화는 도감에서 구성했습니다. 성취기준은 이 판단과 관련된 예이며 글의 권장 학년을 뜻하지 않습니다.</p>
@@ -211,7 +240,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       modal.querySelector('.genre-pair').innerHTML=[first,others.find(p=>p.id===other.value)].map(p=>{
         const t=p[k], extra=p.lessons[school];
         return `<div>${passage(p)}
-          <small>${modes[k].name} · ${esc(focusOf(k,p).name)}</small>
+          <small>${modes[k].name} · ${esc(facetOf(focusOf(k,p),p).name)}</small>
           <h3>${esc(t.name)}</h3><p class="compare-text">${esc(t.question)}</p>
           <blockquote>“${esc(t.voice)}”</blockquote>
           ${extra?`<h4>${schools[school]} ${extra.key===k?'발문':'다른 방식으로 이어 묻기'} · ${modes[extra.key].name}</h4><p>${esc(extra.question)}</p>`:''}

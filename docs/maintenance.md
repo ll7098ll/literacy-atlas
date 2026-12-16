@@ -88,9 +88,10 @@ Node.js 22 이상과 npm을 준비하고 `package.json`이 있는 폴더에서 �
 - 기능 해설은 `teacher-abc.json`, `teacher-dhs.json`, `teacher-d3.json`, `teacher-efg.json`에 나뉜다. D3는 단독 파일에 있다. `decisions`를 삽입하거나 재정렬할 때는 기존 번호를 쓰는 **모든 기준의 `judgment-*.txt`와 읽기 예문의 `links`**를 함께 점검한다.
 - [reading-types.json](../site/curriculum/reading-types.json)에 유형 이름과 검색 별칭이 있다. 예문은 [주장·보도](../site/curriculum/reading-media.json), [정보·실용](../site/curriculum/reading-information.json), [문학](../site/curriculum/reading-literature.json), [생활·디지털](../site/curriculum/reading-digital.json) 파일에서 편집한다. 예문 `id`는 영문 소문자만 허용하며 공유 주소에도 쓰인다. `genre`, `title`, `text`, 읽을 때 살필 점인 `focus`를 함께 쓴다. 비교 화면에서 처음 보여 줄 짝은 `reading.js`의 `compare` 함수에서 정한다.
 - 예문 하나에 사실(`literal`), 추론(`inferential`), 감상(`appreciative`), 비판(`critical`), 창의(`creative`) 다섯 항목을 둔다. `evaluative`는 감상·비판·창의를 묶는 상위 분류로만 쓴다. 평가적 이해로 검색했을 때 한 기준에 여러 갈래의 판단이 연결되어도 한 번만 센다.
-- [reading-focus.json](../site/curriculum/reading-focus.json)에서 읽기 방식별로 여섯 가지 사고 초점을 관리한다. `name`은 좁혀 보기 목록에, 물음표로 끝나는 `prompt`는 ‘다른 갈래에서도 묻기’에 표시된다. 초점마다 예문이 두 편 이상 필요하다. 예문을 추가하면 다섯 읽기 방식 각각에서 해당하는 초점 한 곳의 `passages`에 예문 ID를 넣는다. 빌드가 중복과 누락을 검사한다.
+- [reading-focus.json](../site/curriculum/reading-focus.json)에서 읽기 방식별로 여섯 가지 사고 초점을 관리한다. `name`은 좁혀 보기 목록에, `prompt`는 ‘다른 갈래에서도 묻기’에 표시된다. 각 초점의 `facets`에는 세부 초점 이름, 판단을 구별하는 발문 `cue`, 예문 ID 목록 `passages`를 기록한다. 새 예문 ID는 읽기 방식마다 정확히 한 세부 초점에 넣는다. 빌드가 초점별 예문 목록을 만들고 중복과 누락을 검사한다.
+- [사고 기능과 읽기 발문 집필 지침](reading-editorial-guide.md)을 참고한다. 모든 활동에 `evidence`를 둔다. `partial`, `answer`, `distinction`에는 각각 더 들어 볼 답, 판단이 드러난 답, 두 답에서 구별해 들을 점을 쓴다. `check`에는 첫 답에서 아직 드러나지 않은 판단을 확인할 질문을 쓴다. 활동과 관련 기준의 세부 판단 번호가 하나도 겹치지 않으면 `alignment`에 성취기준 코드별로 연결 근거와 한계를 적는다.
 - 질문이나 되묻기에서 도감의 다른 작품을 함께 읽도록 했다면 해당 항목의 `compareWith`에 그 예문의 ID를 넣는다. 이 값은 `reading.js`의 기본 짝보다 우선한다. 예를 들어 수필과 희곡의 감상 항목에는 `"compareWith": "poem"`을 지정해 ‘갈래 비교’를 열 때 시 「골목 어귀」를 먼저 보여 준다.
-- 다섯 항목은 기능명(`name`), 행동(`action`), 질문(`question`), 사고구술(`voice`), 되묻기(`check`)를 각각 갖는다. 각 필드의 값은 150개 질문 전체에서 중복되지 않아야 한다. 질문에는 물음표를 넣는다.
+- 다섯 읽기 방식마다 기능명(`name`), 행동(`action`), 질문(`question`), 사고구술(`voice`), 되묻기(`check`)를 쓴다. 질문에는 물음표를 넣는다. 되묻기는 학생에게 바로 건넬 질문 하나로 마친다. 기본 검사에서 150개 활동의 필드별 중복과 학생 답 300개 및 해설 150개의 중복을 확인한다.
 - `links`에는 기능과 판단 번호(`D1.5`), `standards`에는 기준 코드(`4국02-04`), `refs`에는 문헌 번호(`P02`)를 배열로 담는다. 세 배열 모두 하나 이상의 값이 필요하다. 성취기준 검색의 읽기 유형은 각 질문의 `standards`에서 계산한다.
 - 기능명이나 초점 질문을 바꾸면 [읽기 이해 대조표](../읽기-이해-세부기능-근거와-적용.md)도 함께 갱신한다. 기본 검사는 대조표의 예문 링크와 초점 질문, 각 질문의 판단과 관련 기준에 공통으로 등장하는 기능, 문헌의 관련 기능 또는 공통 근거를 확인한다. 같은 기능 안에서도 판단이 다를 수 있으므로 질문·교사 시범·되묻기가 실제로 같은 판단을 다루는지 원고를 읽어 확인한다.
 
@@ -139,7 +140,7 @@ npm test
 | 명령 | 준비 및 확인 범위 |
 | --- | --- |
 | `npm run test:browser` | Node.js용 Playwright로 탐색·비교·키보드·모바일 복귀와 해설 437개 화면, 학교급별 108개 예시의 핵심 판단·사고구술·형성과 적용·성취기준 탭을 검사한다. |
-| `npm run test:reading` | 같은 환경에서 읽기 세부 기능 150개와 학교급별 질문 90개, 질문 전환, 갈래 비교, 9개 화면 폭을 검사한다. 읽기 질문과 세부 판단·성취기준 사이의 양방향 링크 및 문헌 번호별 검색 결과도 대조한다. |
+| `npm run test:reading` | 읽기 활동 150개의 학생 답 순서, 해설, 되묻기, 학교급별 질문 90개, 질문 전환, 갈래 비교, 9개 화면 폭을 검사한다. 세부 판단·성취기준과의 양방향 링크 및 문헌 번호와 학생 답을 이용한 검색도 확인한다. |
 | `npm run test:standards` | Python용 Playwright와 Edge로 오프라인에서 36칸과 선택 과목 9개, 검색·복귀와 13개 화면 폭을 검사한다. |
 | `npm run release` | `npm test` 후 Python 3으로 ZIP을 다시 만들고 임시 폴더에 풀어 두 파일의 내용이 일치하는지 확인한다. 브라우저 검사는 별도로 실행한다. |
 

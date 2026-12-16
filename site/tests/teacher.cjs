@@ -46,6 +46,24 @@ for(const field of ['id','genre','title','focus','text']){
 }
 const tasks=passages.flatMap(p=>types.map(key=>p[key]));
 assert.equal(tasks.length,150);
+assert.equal(focuses.flatMap(f=>f.facets).length,80);
+const responses=new Set(), distinctions=new Set();
+for(const task of tasks){
+  const {partial,answer,distinction}=task.evidence??{};
+  assert(partial?.trim()&&answer?.trim()&&distinction?.trim(),task.name);
+  for(const response of [partial.trim(),answer.trim()]){
+    assert(!responses.has(response)&&response!==task.voice.trim(),task.name+' 학생 답 중복');
+    responses.add(response);
+  }
+  assert(!distinctions.has(distinction.trim()),task.name+' 해설 중복');
+  distinctions.add(distinction.trim());
+  assert.match(task.check,/^[^?]+\?$/,task.name+' 학생에게 바로 건넬 되묻기 한 가지');
+  assert.notEqual(task.question,task.check,task.name);
+}
+const noted=tasks.filter(t=>t.alignment);
+assert.equal(noted.length,15);
+assert.equal(noted.flatMap(t=>Object.values(t.alignment)).length,29);
+for(const t of noted)assert.deepEqual(Object.keys(t.alignment).sort(),t.standards.slice().sort(),t.name);
 const guide=read('읽기-이해-세부기능-근거와-적용.md');
 for(const f of focuses)assert(guide.includes('| '+f.name+' | '+f.prompt+' |'),f.name);
 for(const field of ['name','action','question','voice','check']){
@@ -62,6 +80,10 @@ for(const p of passages){
     for(const ref of task.refs)assert(refs.some(r=>r.id===ref),ref);
     // A task can use supporting judgments beyond the scope of a single standard.
     const linkedSkills=new Set(task.links.map(target=>target.split('.')[0]));
+    const related=standards.filter(s=>task.standards.includes(s.code));
+    const joint=related.some(s=>s.parts.some(([,id,,nums])=>
+      nums?.some(n=>task.links.includes(id+'.'+n))));
+    assert(joint||task.alignment,route+' 구절과 세부 판단이 다르면 기준별로 연결 근거를 쓰세요.');
     assert(standards.some(t=>task.standards.includes(t.code)&&t.ids.some(id=>linkedSkills.has(id))),route+' 기준과 공통 기능');
     assert(refs.some(r=>task.refs.includes(r.id)&&r.codes.some(id=>id==='전체'||linkedSkills.has(id))),route+' 문헌과 공통 기능');
     for(const target of task.links){
@@ -136,6 +158,7 @@ for(const school of schools){
   assert(refs.some(r=>r.schools?.includes(school)),school);
 }
 console.log('학교급별 사고 기능 108개 · 읽기 후속 질문 90개 · 갈래와 읽기 방식 60개 조합 확인');
+console.log('학생 답 %d개 · 답 비교 %d개 · 기준 연결 설명 29건 확인',responses.size,distinctions.size);
 for(const [key,type] of Object.entries({...readingTypes,...branches})){
   const expected=standards.filter(t=>t.reading?.includes(key));
   assert(expected.length>0,key);
