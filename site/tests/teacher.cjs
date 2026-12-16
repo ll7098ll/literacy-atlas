@@ -23,13 +23,21 @@ assert.equal(refs.filter(r=>r.level==='본문 일부').length,19);
 assert.equal(refs.filter(r=>r.level==='초록').length,65);
 assert.equal(refs.filter(r=>r.level==='공식 문서').length,13);
 assert.equal(Object.values(skills).flatMap(s=>s.decisions).length,215);
-const practiceTargets={A1:[3],B2:[4],B3:[3],C1:[3],C3:[3],E1:[4],E3:[5],E4:[5],F2:[7,8],F3:[2],
-  G1:[5],G2:[7],G3:[6],G4:[10],H1:[3],H2:[7],H3:[6],S1:[4],S3:[10],S4:[5]};
+const practiceTargets={
+  A1:[3],A2:[4],A3:[3,4],A4:[2,3], B1:[2,3],B2:[4],B3:[3],B4:[4,5],
+  C1:[3],C2:[2],C3:[3],C4:[5], E1:[4],E2:[4,6],E3:[5],E4:[5],
+  F1:[3,4],F2:[7,8],F3:[2],F4:[4,5], G1:[5],G2:[7],G3:[6],G4:[10],
+  H1:[3],H2:[7],H3:[6],H4:[2,4], S1:[4],S2:[3],S3:[10],S4:[5]
+};
 const practices=Object.entries(skills).filter(([,s])=>s.practice);
+assert.equal(practices.length,32);
+assert.deepEqual(Object.keys(skills).filter(id=>!skills[id].practice).sort(),['D1','D2','D3','D4']);
 assert.deepEqual(Object.fromEntries(practices.map(([k,s])=>[k,s.practice.targets])),practiceTargets);
-assert.equal(new Set(practices.flatMap(([,s])=>[s.practice.answer,s.practice.partial])).size,40);
+assert.equal(practices.flatMap(([,s])=>s.practice.targets).length,41);
+assert.equal(new Set(practices.flatMap(([,s])=>[s.practice.answer.trim(),s.practice.partial.trim()])).size,64);
+for(const [id,{practice:p}] of practices)assert.match(p.followUp,/^[^?]+\?$/,id+' 되묻기 한 가지');
 for(const key of ['title','situation','question','distinction','followUp','voice','check']){
-  assert.equal(new Set(practices.map(([,s])=>s.practice[key])).size,20,key);
+  assert.equal(new Set(practices.map(([,s])=>s.practice[key].trim())).size,32,key);
 }
 for(const [id,targets] of Object.entries({A3:['C1'],A4:['S3'],B4:['H2','E4'],C2:['C3','E1'],S2:['E4']})){
   for(const other of targets)assert(skills[id].related.some(([k])=>k===other),id+'/'+other);
@@ -315,7 +323,7 @@ for(const id of Object.keys(skills)){
   assert(standards.some(t=>t.ids.includes(id)),id);
   assert(refs.some(r=>r.codes.includes(id)),id);
 }
-console.log('학생 수행 비교',practices.length,'묶음 · 문헌',refs.length,'건 확인');
+console.log('학생 수행 비교',practices.length,'묶음 · 판단 연결',practices.flatMap(([,s])=>s.practice.targets).length,'건 · 문헌',refs.length,'건 확인');
 // Compare the dated snapshots only when preparing a matching edition.
 if(process.argv.includes('--review')){
   function reviewTable(file){

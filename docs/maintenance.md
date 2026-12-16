@@ -87,20 +87,20 @@ Node.js 22 이상과 npm을 준비하고 `package.json`이 있는 폴더에서 �
 
 기능 해설은 [A·B·C](../site/curriculum/teacher-abc.json), [D1·D2·D4·H·S](../site/curriculum/teacher-dhs.json), [D3](../site/curriculum/teacher-d3.json), [E·F·G](../site/curriculum/teacher-efg.json)에 나뉜다. `decisions` 배열의 첫 항목이 그 기능의 1번 판단이다. 기존 215개 판단의 번호와 뜻을 유지하고 새 판단은 해당 기능의 맨 뒤에 붙인다. 설명을 고친 뒤에는 같은 번호를 쓰는 `judgment-*.txt`, 읽기 활동의 `links`, 학생 수행 비교의 `targets`가 여전히 같은 판단을 가리키는지 확인한다.
 
-학생 수행 비교 20묶음은 기능 원고의 `practice`에 한 묶음씩 둔다. 학교급별 수업 예시와 읽기 예문의 학생 답은 각각 `school-examples.json`과 읽기 활동의 `evidence`에서 편집한다.
+읽기 이해 D1~D4를 제외한 32개 기능의 원고에 `practice`를 한 묶음씩 둔다. 23묶음은 판단 하나에, 9묶음은 판단 두 개에 연결한다. 사례와 세부 판단 사이를 오가는 링크 한 쌍을 한 건으로 세면 총 41건이다. 성취기준 구절과 판단 사이의 989건은 따로 집계한다. 학교급별 수업 예시 108묶음은 `school-examples.json`에서, 읽기 활동 150개의 학생 답 300개는 각 활동의 `evidence`에서 편집한다.
 
 | `practice` 항목 | 작성하고 확인할 내용 |
 | --- | --- |
 | `targets` | 해당 기능에서 이 사례로 확인할 판단 번호를 중복 없이 정수 배열로 적는다. S3.10은 `[10]`, F2.7과 F2.8을 함께 살피는 등산화 광고는 `[7, 8]`로 쓴다. |
 | `title`, `situation`, `question` | 장면 제목, 두 수행에 공통으로 주는 상황과 자료, 학생에게 건넬 질문을 적는다. 질문에 물음표를 넣는다. |
-| `partial`, `answer`, `distinction` | 첫 수행과 비교할 수행을 학생의 말이나 행동으로 보여 준다. 교사에게는 첫 수행에서 확인한 점과 두 번째 수행에서 더 드러난 점을 구체적으로 설명한다. |
+| `partial`, `answer`, `distinction` | 두 학생의 말·행동·결과물을 각각 적는다. 두 수행의 공통점과 차이, 아직 판단하기 어려운 점을 교사에게 설명한다. B4처럼 두 기록에 다른 오류가 있을 수도 있고, H4처럼 같은 결론에 이르기까지 받은 도움이 다를 수도 있다. |
 | `followUp`, `voice`, `check` | 첫 수행에 이어 물을 질문 하나를 물음표로 끝낸다. 교사가 단서를 고르고 판단하는 과정을 일인칭으로 쓴다. 마지막에는 조건을 바꾸고 도움 없이 할 수 있는지 확인할 행동을 적는다. |
 
 읽기 활동에서 `check`는 학생에게 다시 물을 말이다. 학생 수행 비교에서 그 역할은 `followUp`이 맡는다. `practice.check`는 **다른 상황에서 확인하기**에 표시된다. [집필 지침](reading-editorial-guide.md)에서 두 반응에 따른 발문 예시를 대조한다.
 
-기본 검사는 20개 사례의 기능과 판단 번호, 수행 40개의 중복, 각 항목의 누락을 확인한다. 화면에서는 `학생 수행 비교`를 검색해 [S3 사례](https://ll7098ll.github.io/literacy-atlas/#S3/practice)를 열고 [세부 판단 S3.10](https://ll7098ll.github.io/literacy-atlas/#S3/j10)으로 이동한 뒤 같은 사례로 돌아와 본다. 학교급을 고른 경우 `#S3/practice?school=middle`처럼 선택한 학교급이 유지되는지 확인한다.
+기본 검사는 32개 사례의 기능과 판단 번호, 수행 64개의 중복, 각 항목의 누락을 확인한다. 화면에서 `학생 수행 비교`를 검색하면 32개가 나오는지, 제목이나 학생의 반응 일부로도 원하는 사례를 찾을 수 있는지 확인한다.
 
-[등산화 광고](https://ll7098ll.github.io/literacy-atlas/#F2/practice)는 [F2.7](https://ll7098ll.github.io/literacy-atlas/#F2/j7)과 [F2.8](https://ll7098ll.github.io/literacy-atlas/#F2/j8)에서 모두 열리고 사례에서도 두 판단으로 각각 이동해야 한다. 검색 결과에서는 한 묶음으로 센다.
+[자모와 소리](https://ll7098ll.github.io/literacy-atlas/#B1/practice?school=primary)에서 [B1.2](https://ll7098ll.github.io/literacy-atlas/#B1/j2?school=primary)와 [B1.3](https://ll7098ll.github.io/literacy-atlas/#B1/j3?school=primary)을 각각 열고 같은 사례로 돌아와 본다. 왕복 후에도 `#B1/practice?school=primary`처럼 초등학교 선택이 유지되어야 한다. 키보드로 사례를 접고 펼쳐 보고, 너비 320px에서도 두 번째 판단 링크까지 보이는지 살핀다.
 
 ### 읽기 예문 수정하기
 
@@ -158,7 +158,7 @@ npm test
 
 | 명령 | 준비 및 확인 범위 |
 | --- | --- |
-| `npm run test:browser` | Node.js용 Playwright로 탐색·비교·키보드·모바일 복귀와 해설 437개 화면, 학교급별 108개 예시의 핵심 판단·사고구술·형성과 적용·성취기준 탭을 검사한다. 학생 수행 비교 20묶음의 표시와 검색, 세부 판단과의 양방향 이동도 확인한다. |
+| `npm run test:browser` | Node.js용 Playwright로 탐색·비교·키보드·모바일 복귀와 해설 437개 화면, 학교급별 108개 예시의 핵심 판단·사고구술·형성과 적용·성취기준 탭을 검사한다. 학생 수행 비교 32묶음의 표시와 검색, 세부 판단과의 양방향 이동도 확인한다. |
 | `npm run test:reading` | 읽기 활동 150개의 학생 답 순서, 해설, 되묻기, 학교급별 질문 90개, 질문 전환, 갈래 비교, 9개 화면 폭을 검사한다. 세부 판단·성취기준과의 양방향 링크 및 문헌 번호와 학생 답을 이용한 검색도 확인한다. |
 | `npm run test:standards` | Python용 Playwright와 Edge로 오프라인에서 36칸과 선택 과목 9개, 검색·복귀와 13개 화면 폭을 검사한다. |
 | `npm run release` | `npm test` 후 Python 3으로 ZIP을 다시 만들고 임시 폴더에 풀어 두 파일의 내용이 일치하는지 확인한다. 브라우저 검사는 별도로 실행한다. |

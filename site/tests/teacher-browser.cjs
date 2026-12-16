@@ -262,6 +262,9 @@ const start=require('./render.cjs');
          const el=$('.skill-practice[open]');
          if(!el||el.scrollWidth>el.clientWidth+1||$('#article').scrollWidth>$('#article').clientWidth+1||
             el.querySelectorAll('.answer-pair h3').length!==2||
+            el.querySelector('.answer-pair > div:first-child p')?.textContent!==ex.partial||
+            el.querySelector('.answer-pair > div:last-child p')?.textContent!==ex.answer||
+            document.querySelectorAll('#article .decision .practice-link').length!==ex.targets.length||
             !Object.values(ex).every(v=>typeof v!=='string'||el.textContent.includes(v))||
             el.querySelectorAll('a').length!==ex.targets.length||
             !ex.targets.every(n=>el.querySelector('a[href="#'+id+'/j'+n+'?school=middle"]')&&
@@ -296,7 +299,7 @@ const start=require('./render.cjs');
    await goto('S3?school=middle');
    assert.equal(await count('.skill-practice[open]'),0);
    await click('#open-search');await click('[data-term="학생 수행 비교"]');
-   assert.equal(await count('.hit[href*="/practice"]'),20);
+   assert.equal(await count('.hit[href*="/practice"]'),32);
    await p.fill('#query','연극에서 작은 역을 맡은 친구');
    await click('.hit[href="#S3/practice?school=middle"]');
    assert(await p.isVisible('.skill-practice[open] .answer-pair'));
@@ -304,8 +307,21 @@ const start=require('./render.cjs');
    assert(await p.isVisible('#judge-10.highlight'));
    await click('#judge-10 .practice-link');
    assert(await p.isVisible('.skill-practice[open] .answer-pair'));
+   await goto('B1?school=primary');
+   await click('#open-search');await p.fill('#query','니은, 미음');
+   await click('.hit[href="#B1/practice?school=primary"]');
+   const toggle=p.locator('.skill-practice summary');
+   await toggle.press('Enter');assert.equal(await count('.skill-practice[open]'),0);
+   await toggle.press('Space');assert(await p.isVisible('.skill-practice[open] .answer-pair'));
+   for(const n of [2,3]){
+     await click('.skill-practice a[href="#B1/j'+n+'?school=primary"]');
+     assert(await p.isVisible('#judge-'+n+'.highlight'));
+     await click('#judge-'+n+' .practice-link');
+     assert(await p.isVisible('.skill-practice[open] .answer-pair'));
+     assert.equal(await count('.school-example[data-school="primary"]'),1);
+   }
    assert.deepEqual(errors,[]);
-   console.log('Verified 20 practice examples, search and two-way links');
+   console.log('Verified 32 practice examples, search, keyboard and two-way links');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 

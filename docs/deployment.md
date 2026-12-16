@@ -20,6 +20,7 @@ Node.js 22 이상, npm, Python 3을 준비한다. 저장소 최상위 폴더에�
 
 ```sh
 npm run release
+node site/tests/teacher.cjs --review
 npm run test:browser
 npm run test:reading
 npm run test:standards
@@ -39,7 +40,7 @@ git status --short
 - [6국02-01](https://ll7098ll.github.io/literacy-atlas/#6국02-01)에서 **기준 비교**를 열어 중학교 요약 기준을 확인한다.
 - [9국02-02](https://ll7098ll.github.io/literacy-atlas/#9국02-02)에서 공통 고려 사항의 PDF 53쪽 링크를 연다. 브라우저에 따라 PDF를 내려받아 열 수도 있다.
 - [읽기 예문](https://ll7098ll.github.io/literacy-atlas/#reading/literal/survey)에서 질문을 바꾸고 새로고침해 선택한 화면이 유지되는지 확인한다.
-- [학생 수행 비교](https://ll7098ll.github.io/literacy-atlas/#S3/practice?school=middle)를 열면 중학교가 선택되고 연극 장면이 펼쳐져야 한다. **세부 판단 S3.10**에서 같은 사례로 돌아간 뒤, **사고 기능** 화면에서 `학생 수행 비교`를 검색해 20묶음을 찾을 수 있는지 확인한다.
+- **사고 기능** 화면에서 `학생 수행 비교`를 검색해 32묶음을 확인한다. [자모와 소리](https://ll7098ll.github.io/literacy-atlas/#B1/practice?school=primary)에서 **B1.2**와 **B1.3**을 각각 열고 사례로 돌아와도 초등학교 선택이 유지되는지 확인한다. [연극 장면](https://ll7098ll.github.io/literacy-atlas/#S3/practice?school=middle)에서 주소를 복사해 다시 열면 중학교가 선택되고 해당 사례가 펼쳐져야 한다.
 - **도감 안내 → 교사용 자료**에서 수업 예시 PDF를 열고 두 검토표의 검색과 이동을 확인한다. 성취기준별 검토표에서 **12월 16일 연결 추가**를 선택하면 7개 기준이 남는다. [9국01-04 검토 기록](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html#9국01-04)에서 ‘도감에서 해설 보기’를 누르면 같은 기준이 열려야 한다.
 
 검토표의 내장 데이터와 인쇄용 PDF는 `npm run release`로 갱신되지 않는다. 원고가 바뀌면 두 검토표가 어느 시점의 내용을 보여 주는지 표시하고, 인쇄용 예문의 본문과 학교급별 질문도 최신 원고와 대조한다.

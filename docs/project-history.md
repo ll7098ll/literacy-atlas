@@ -18,13 +18,34 @@
 | 구절별 연결 재검토 | 기준의 요구와 교사가 선택할 수 있는 수업 방법을 어떻게 구분할까? 257개 기준에 학생의 반응에서 볼 근거와 해석할 때의 유의점을 기록했다. | [성취기준별 검토표](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-연결-검토표.html) · [갈래별 점검표](https://ll7098ll.github.io/literacy-atlas/docs/성취기준-갈래별-사고기능-점검.html) |
 | 16 · 성취기준별 교사용 해설 | 교사는 무엇을 가르치고 학생의 어떤 수행에서 배움을 확인할까? 257편에 의미, 관련 지식, 사고 과정과 기능, 지도 방법, 도달 모습과 확인 근거를 담았다. | [집필 계획](../16-성취기준-해설-집필계획.md) · [기준별 점검 질문](../16-부록-성취기준별-집필점검표.md) · [원고와 근거 관리](maintenance.md) |
 
-## 2026년 12월 16일 학생 수행 비교와 세부 판단 보강
+## 2026년 12월 16일 학생 수행 비교 12묶음 추가
 
-읽기 이해 D1~D4를 제외한 32개 기능을 다시 검토했다. 기존 번호와 순서를 유지하면서 세부 판단 9개를 보태 36개 기능에 총 215개 판단을 담았다. 20개 기능에는 같은 과제에 대한 학생의 두 반응과 교사가 다음에 확인할 일을 실었다. **사고 기능**에서 `학생 수행 비교`를 검색하거나 [세부 판단 S3.10](https://ll7098ll.github.io/literacy-atlas/#S3/j10)에서 [연극 장면](https://ll7098ll.github.io/literacy-atlas/#S3/practice)을 열 수 있다.
+[앞선 판](https://github.com/ll7098ll/literacy-atlas/tree/451ef5ac64a4f0f7d472b618ab1abb4a0edecffd)의 20묶음을 그대로 두고 나머지 12개 기능에 한 묶음씩 보탰다. 이제 읽기 이해 D1~D4를 제외한 32개 기능에서 학생의 말·행동·결과물 64개를 비교할 수 있다. **사고 기능** 화면에서 `학생 수행 비교`를 검색하면 32묶음이 나온다.
+
+| 추가한 사례 | 연결한 세부 판단 | 같은 과제에서 구별할 점 |
+| --- | --- | --- |
+| [A2 말과 글 대응](https://ll7098ll.github.io/literacy-atlas/#A2/practice) | A2.4 | 같은 말이 두 번 나왔을 때 앞말을 단서로 스스로 제자리를 찾았는가? |
+| [A3 개념과 어휘](https://ll7098ll.github.io/literacy-atlas/#A3/practice) | A3.3 · A3.4 | ‘연기’의 풀이에서 취소를 제외하고 같은 날 늦추는 경우도 포함했는가? |
+| [A4 사건과 관점](https://ll7098ll.github.io/literacy-atlas/#A4/practice) | A4.2 · A4.3 | 알림이 도착한 때와 읽은 때를 가려 출발 당시의 행동을 예상했는가? |
+| [B1 자모와 소리](https://ll7098ll.github.io/literacy-atlas/#B1/practice?school=primary) | B1.2 · B1.3 | 낱자 이름을 말한 뒤 들은 첫소리에 맞는 카드도 고를 수 있는가? |
+| [B4 문자 기록](https://ll7098ll.github.io/literacy-atlas/#B4/practice) | B4.4 · B4.5 | 끝말을 빠뜨린 기록과 말을 모두 적되 붙여 쓴 기록에 각각 어떤 도움이 필요한가? |
+| [C2 의미 단위](https://ll7098ll.github.io/literacy-atlas/#C2/practice) | C2.2 | 처음 듣는 친구에게 꾸미는 말과 그 대상의 관계가 들리는가? |
+| [C4 조건과 예외](https://ll7098ll.github.io/literacy-atlas/#C4/practice) | C4.5 | 비가 올 때만 다룬 공지로 비가 오지 않을 때의 공연 여부까지 확정할 수 있는가? |
+| [E2 내용 조직](https://ll7098ll.github.io/literacy-atlas/#E2/practice) | E2.4 · E2.6 | 같은 여섯 정보를 두 해의 차이가 드러나게 배열했는가? |
+| [F1 자료 선택](https://ll7098ll.github.io/literacy-atlas/#F1/practice) | F1.3 · F1.4 | 검색 결과에서 한 예상과 본문에서 확인한 내용을 가려 다음 자료를 찾는가? |
+| [F4 자료 종합](https://ll7098ll.github.io/literacy-atlas/#F4/practice) | F4.4 · F4.5 | 설문과 근무표로 제안할 수 있는 일과 운영 뒤 확인할 효과를 구별하는가? |
+| [H4 전이](https://ll7098ll.github.io/literacy-atlas/#H4/practice) | H4.2 · H4.4 | 작년 막차 안내를 올해에 적용하기 전에 앞선 과제의 원리를 누가 먼저 떠올렸는가? |
+| [S2 경험과 독자](https://ll7098ll.github.io/literacy-atlas/#S2/practice) | S2.3 | 친구를 알아볼 단서를 덜어 내면서도 전하고 싶은 경험을 남겼는가? |
+
+사례와 세부 판단 사이의 연결은 기존 21건에 20건을 더해 41건이다. 사례와 판단 사이를 오가는 링크 한 쌍을 한 건으로 셌다. 세부 판단 215개의 번호와 설명, 성취기준 257개의 구절과 판단 사이의 연결 989건, 문헌 97건은 그대로 두었다. 학교급별 수업 예시 108묶음과 읽기 예문 30편의 활동 150개, 학생 답 300개, 학교급별 후속 발문 90개도 유지했다.
+
+## 2026년 12월 16일 학생 수행 비교 20묶음과 세부 판단 보강
+
+읽기 이해 D1~D4를 제외한 32개 기능을 다시 검토했다. 기존 번호와 순서를 유지하면서 세부 판단 9개를 보태 36개 기능에 총 215개 판단을 담았다. 이때 처음으로 20개 기능에 학생의 두 반응과 교사가 다음에 확인할 일을 실었다. 그중 [등산화 광고](https://ll7098ll.github.io/literacy-atlas/#F2/practice)는 두 판단에 연결해 당시 20묶음의 판단 연결은 21건이었다. [세부 판단 S3.10](https://ll7098ll.github.io/literacy-atlas/#S3/j10)에서 [연극 장면](https://ll7098ll.github.io/literacy-atlas/#S3/practice)을 열어 볼 수 있다.
 
 성취기준 257개의 구절 623개 중 판단 번호가 있는 구절은 599개로 유지했다. 이미 번호가 있던 7개 구절에 연결 8건을 추가해 총 989건이 되었다. 이 중 직접 연결이 974건, 수업에서 선택할 수 있는 ‘적용 예’가 15건이다.
 
-| 기준 | 이번에 연결한 판단 | 구분해 볼 수행 |
+| 기준 | 이때 추가한 연결 | 구분해 볼 수행 |
 | --- | --- | --- |
 | [9국01-04](https://ll7098ll.github.io/literacy-atlas/#9국01-04) | [S3.10](https://ll7098ll.github.io/literacy-atlas/#S3/j10) | 친구가 바로잡은 뜻을 다음 말에 반영한다. |
 | [9국01-11](https://ll7098ll.github.io/literacy-atlas/#9국01-11) | [H3.6](https://ll7098ll.github.io/literacy-atlas/#H3/j6) | 막힌 부분을 좁혀 도움을 요청한다. |
