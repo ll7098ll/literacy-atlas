@@ -205,6 +205,15 @@ const start=require('./render.cjs');
        }
        if(w===1280&&loc==='D3/research')await shot('teacher-research');
      }
+     await click('#about');
+     const guide=p.locator('#modal[open] .explain');
+     const release=guide.getByRole('link',{name:'v2.0.0 정식 릴리스',exact:true});
+     const zip=guide.getByRole('link',{name:'오프라인 ZIP 다운로드',exact:true});
+     assert(await release.isVisible() && await zip.isVisible(),w+' 도감 안내');
+     assert.equal(await release.getAttribute('href'),'https://github.com/ll7098ll/literacy-atlas/releases/tag/v2.0.0');
+     assert.equal(await zip.getAttribute('href'),'https://github.com/ll7098ll/literacy-atlas/releases/download/v2.0.0/literacy-atlas-v2.0.0.zip');
+     assert.deepEqual(await overflow(),[],w+' 도감 안내');
+     await p.keyboard.press('Escape');
      await click('#compare');assert.deepEqual(await overflow(),[],w+' compare');
      await p.keyboard.press('Escape');
    }

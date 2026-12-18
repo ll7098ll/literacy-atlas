@@ -181,6 +181,8 @@ dialog.compare{width:min(1030px,94vw)}
 .partner-tools{display:grid;grid-template-columns:1fr 3fr;gap:12px}
 .partner-tools label{font-weight:650;font-size:.92rem;min-width:0}
 .partner-tools select{display:block;margin-top:6px;font-weight:450;text-overflow:ellipsis}
+.explain .ref-links{column-gap:18px}
+.explain .ref-links .flat{min-height:44px}
 .explain p+h3{margin-top:20px}
 #search{margin:10vh auto auto;overflow:hidden}
 #results{max-height:calc(79dvh - 72px);padding:10px 20px 22px}

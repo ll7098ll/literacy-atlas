@@ -348,6 +348,12 @@ function compareStandards(){
 function about(){
   modal.className='';
   modal.innerHTML=dialogHeader('문해력 도감 안내')+`<div class="modal-inner explain">
+    <h3>오프라인에서 도감 열기</h3>
+    <p class="fine">ZIP 파일의 압축을 모두 풀고 <strong>index.html</strong>을 열면 인터넷 없이 도감과 교육과정 PDF를 볼 수 있습니다.</p>
+    <p class="ref-links">
+      <a class="flat" href="https://github.com/ll7098ll/literacy-atlas/releases/tag/v2.0.0" target="_blank" rel="noopener">v2.0.0 정식 릴리스 ${external}</a>
+      <a class="flat" href="https://github.com/ll7098ll/literacy-atlas/releases/download/v2.0.0/literacy-atlas-v2.0.0.zip">오프라인 ZIP 다운로드 ${svg('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')}</a>
+    </p>
     <h3>국어 성취기준 찾기</h3>
     <p>‘초5 읽기’, ‘중2 매체’, ‘공통국어 1 읽기’, ‘고등 문학 과목’처럼 검색하세요. 중학교 1~3학년은 한 학년군이고 고등학교는 과목별로 나뉩니다. ‘고2’는 고등학교 전체에서 찾습니다.</p>
     <h3>교사용 자료</h3>
