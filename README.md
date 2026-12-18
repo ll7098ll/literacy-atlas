@@ -14,7 +14,9 @@
 [![Deploy](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0A6057?style=flat-square&logo=githubpages&logoColor=white)](https://ll7098ll.github.io/literacy-atlas/)
 
-[🌐 문해력 도감 열기](https://ll7098ll.github.io/literacy-atlas/) · [✨ 핵심 기능](#-핵심-기능) · [🔄 아키텍처](#-아키텍처-및-워크플로) · [🧭 수업 준비 활용](#-수업-준비에-바로-쓰기) · [📊 수록 범위](#-수록-범위와-해석) · [🚀 빠른 시작](#-빠른-시작-및-오프라인-실행) · [📁 프로젝트 구조](#-프로젝트-구조) · [📚 문서 안내](#-문서-안내)
+**[🌐 문해력 도감 열기](https://ll7098ll.github.io/literacy-atlas/) · [🏷️ v2.0.0 정식 릴리스](https://github.com/ll7098ll/literacy-atlas/releases/tag/v2.0.0) · [📦 오프라인 ZIP 다운로드](https://github.com/ll7098ll/literacy-atlas/releases/download/v2.0.0/literacy-atlas-v2.0.0.zip)**
+
+[✨ 핵심 기능](#-핵심-기능) · [🔄 아키텍처](#-아키텍처-및-워크플로) · [🧭 수업 준비 활용](#-수업-준비에-바로-쓰기) · [📊 수록 범위](#-수록-범위와-해석) · [🚀 빠른 시작](#-빠른-시작-및-오프라인-실행) · [📁 프로젝트 구조](#-프로젝트-구조) · [📚 문서 안내](#-문서-안내)
 
 </div>
 
@@ -73,7 +75,7 @@
 
 [![문해력 도감 첫 화면. 성취기준 검색창, 펼친 책의 해설과 기능 바로가기, 학교급과 읽기 이해별 색인](./docs/images/home.png)](https://ll7098ll.github.io/literacy-atlas/)
 
-<sub>🌐 <a href="https://ll7098ll.github.io/literacy-atlas/"><b>문해력 도감 열기 ↗</b></a> · 📘 <a href="./docs/teacher-guide.md"><b>교사 활용 안내</b></a> · 📄 <a href="https://ll7098ll.github.io/literacy-atlas/docs/lesson-notes.pdf"><b>인쇄용 수업 예시 2쪽 ↗</b></a> · 📦 <a href="https://github.com/ll7098ll/literacy-atlas/raw/refs/heads/main/문해력-도감.zip"><b>오프라인 ZIP 받기</b></a></sub>
+<sub>🌐 <a href="https://ll7098ll.github.io/literacy-atlas/"><b>문해력 도감 열기 ↗</b></a> · 📘 <a href="./docs/teacher-guide.md"><b>교사 활용 안내</b></a> · 📄 <a href="https://ll7098ll.github.io/literacy-atlas/docs/lesson-notes.pdf"><b>인쇄용 수업 예시 2쪽 ↗</b></a> · 📦 <a href="https://github.com/ll7098ll/literacy-atlas/releases/download/v2.0.0/literacy-atlas-v2.0.0.zip"><b>v2.0.0 오프라인 ZIP 받기</b></a></sub>
 
 </div>
 
@@ -136,7 +138,12 @@
 별도 설치 없이 [**문해력 도감 교사판 ↗**](https://ll7098ll.github.io/literacy-atlas/)에 접속해 검색·교사용 해설·검토표·인쇄용 수업 예시 PDF를 바로 이용할 수 있습니다.
 
 ### 방법 2. 오프라인에서 열기
-[문해력-도감.zip](문해력-도감.zip)을 모두 풀고 `index.html`과 `[별책5] 국어과 교육과정.pdf`를 같은 폴더에 둡니다. `index.html`을 브라우저로 열면 인터넷 없이 검색과 해설, 교육과정 PDF를 이용할 수 있습니다. 국가교육과정정보센터의 성취수준 자료, 도감 안내의 검토표·수업 예시 링크와 외부 문헌은 인터넷 연결이 필요합니다. 검토표와 수업 예시까지 오프라인에서 보려면 [저장소 전체](https://github.com/ll7098ll/literacy-atlas/archive/refs/heads/main.zip)를 내려받아 압축을 풀고 `docs` 폴더에서 해당 파일을 여세요.
+
+1. [**v2.0.0 오프라인 ZIP 다운로드**](https://github.com/ll7098ll/literacy-atlas/releases/download/v2.0.0/literacy-atlas-v2.0.0.zip)를 눌러 `literacy-atlas-v2.0.0.zip`을 받습니다. 변경 사항은 [v2.0.0 정식 릴리스](https://github.com/ll7098ll/literacy-atlas/releases/tag/v2.0.0)에서 확인할 수 있습니다.
+2. 압축을 모두 풀고 `index.html`과 `[별책5] 국어과 교육과정.pdf`를 같은 폴더에 둡니다.
+3. `index.html`을 브라우저로 열면 인터넷 없이 도감 검색, 교사용 해설과 교육과정 원문 PDF를 이용할 수 있습니다.
+
+성취수준 자료와 외부 문헌을 보거나 도감 안내에서 검토표와 수업 예시를 열려면 인터넷 연결이 필요합니다. 검토표와 수업 예시도 오프라인에서 보려면 [v2.0.0 저장소 전체 ZIP](https://github.com/ll7098ll/literacy-atlas/archive/refs/tags/v2.0.0.zip)을 내려받아 압축을 풀고 `docs` 폴더에서 해당 파일을 여세요.
 
 ### 방법 3. 로컬에서 빌드 및 검증하기
 Node.js 22 이상에서 저장소 최상위 폴더로 이동해 실행합니다. 기본 빌드와 검증에는 별도 패키지 설치가 필요 없습니다.
