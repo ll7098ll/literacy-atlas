@@ -65,7 +65,10 @@
 
 <br/>
 
-`site/curriculum/`의 교육부 고시 제2022-33호 원문 데이터와 교사용 해설·사고 기능·예문 원고를 `site/build.mjs`가 외부 의존성 없이 단일 `index.html`로 조립합니다. `npm test`와 `npm run stage`가 공식 원문 일치, 257개 성취기준 색인, 990건 구절 연결, 웹 배포 5개 파일 목록(`site/pages.mjs`)을 검증한 뒤 GitHub Pages로 자동 배포하며, `npm run release`로 인터넷 없이 열 수 있는 오프라인 묶음(`문해력-도감.zip`)을 함께 생성합니다.
+`site/build.mjs`가 교육부 고시 제2022-33호 원문 데이터와 교사용 원고를 단일 `index.html`로 조립합니다. `npm run release`로 검사와 빌드를 실행하면 로컬에 `문해력-도감.zip`이 생성됩니다.
+
+- **웹 배포**　`main`에 푸시하면 [Pages 워크플로](.github/workflows/pages.yml)가 공식 원문, 성취기준 257개 색인, 구절 연결 990건과 배포 파일 5개를 검증한 뒤 웹사이트를 갱신합니다.
+- **정식 릴리스**　`v2.0.1` 같은 버전 태그를 푸시하면 [릴리스 워크플로](.github/workflows/release.yml)가 해당 커밋에서 오프라인 ZIP을 만들고 검증해 [GitHub Releases](https://github.com/ll7098ll/literacy-atlas/releases)에 자동으로 첨부합니다. [태그 사용법과 게시 전 검사](docs/deployment.md#버전-태그로-정식-릴리스-게시하기)를 참고하세요.
 
 ---
 
@@ -176,11 +179,13 @@ literacy-atlas/
 ├── 문해력-도감.zip                        # 오프라인 묶음 (index.html + 교육과정 PDF)
 ├── package.json                         # Node.js 22 무의존 빌드·검증·배포 스크립트
 ├── .github/workflows/pages.yml          # main 푸시 시 원문 검증 후 GitHub Pages 자동 배포
+├── .github/workflows/release.yml        # 버전 태그 푸시 시 ZIP 자동 생성과 정식 릴리스 게시
 ├── site/
 │   ├── build.mjs                        # 원고·화면·색인을 단일 index.html로 조립하는 빌더
 │   ├── serve.mjs                        # 로컬 미리보기 서버 (127.0.0.1:4178)
 │   ├── pages.mjs · stage.mjs            # GitHub Pages 5파일 화이트리스트 및 스테이징 검증
 │   ├── package.py · release.json        # 오프라인 ZIP 생성 및 압축 무결성 검증
+│   ├── publish-release.cjs              # 태그 및 첨부 파일 검증과 GitHub 릴리스 게시
 │   ├── verify-live.mjs                  # 라이브 Pages 파일 SHA-256 대조 스크립트
 │   ├── curriculum/                      # 257개 성취기준 원문, 교사용 해설(PSV), 사고 기능·예문(JSON)
 │   ├── src/                             # 교사판 HTML·CSS·JS (검색, 색인, 비교, 읽기 이해 뷰)
