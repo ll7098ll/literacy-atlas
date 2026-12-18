@@ -212,7 +212,7 @@ const start=require('./render.cjs');
     }
     // Check both endpoints, including many-to-many links and exact citation lookups.
     const broken=await p.evaluate(()=>{
-      const {skills,standards,passages,readingTypes,readingFocus,refs}=JSON.parse(document.querySelector('#atlas-data').textContent);
+      const {book,skills,standards,passages,readingTypes,readingFocus,refs}=JSON.parse(document.querySelector('#atlas-data').textContent);
       const types={...readingTypes,...readingTypes.evaluative.branches};
       const failures=[],citations=new Map();
       const visit=hash=>{
@@ -233,6 +233,13 @@ const start=require('./render.cjs');
         if(text('.reading-facets summary strong')!==facet.name||
            text('.reading-facets .here p')!==facet.cue)failures.push(hash+' facet');
         check(hash+' alignment',all('.alignment-note').map(el=>el.textContent),Object.values(t.alignment||{}));
+        check(hash+' reference notes',all('.reading-reference').map(el=>[
+          new URLSearchParams(el.querySelector('a').hash.split('?')[1]).get('q'),
+          el.querySelector('.reference-note').textContent
+        ]),t.refs.map(id=>[id,t.refNotes[id]]));
+        const cited=standards.filter(s=>t.refNotes.P01?.includes(s.code));
+        check(hash+' curriculum pages',all('.reading-reference a.pdf').map(a=>decodeURIComponent(a.getAttribute('href'))),
+          [...new Set(cited.map(s=>book+'#page='+s.page))]);
         const pair=all('.answer-pair > div').map(el=>[el.querySelector('h3')?.textContent,el.querySelector('p')?.textContent]);
         const expectedPair=[['더 들어 볼 답','“'+t.evidence.partial+'”'],['판단이 드러난 답','“'+t.evidence.answer+'”']];
         if(JSON.stringify(pair)!==JSON.stringify(expectedPair))failures.push(hash+' responses');
@@ -251,7 +258,7 @@ const start=require('./render.cjs');
           const a=document.querySelector('.reading-links a[href="#'+id+'/j'+n+'"]');
           if(a?.textContent.trim()!==skills[id].decisions[n-1][0])failures.push(hash+' '+target);
         }
-        check(hash+' refs',all('.reading-links .reading-refs a').map(a=>{
+        check(hash+' refs',all('.reading-links .reading-refs a.flat').map(a=>{
           const id=new URLSearchParams(a.hash.split('?')[1]).get('q');
           citations.set(id,a.hash);
           return id;

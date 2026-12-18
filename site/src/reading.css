@@ -169,6 +169,10 @@
 .reading-links .flat b{white-space:nowrap}
 .reading-refs{display:flex;flex-wrap:wrap;gap:0 20px}
 .reading-refs .flat{font-size:.87rem}
+.reading-reference{width:100%;min-width:0}
+.reading-reference .reference-note{font-size:.92rem;line-height:1.65;margin:0 0 10px}
+.reading-reference .reference-code{white-space:nowrap}
+.reading-reference .reference-pages{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;margin:-6px 0 10px;font-size:.87rem}
 .reading-guide p{font-size:.94rem}
 .reading-guide .reading-refs{margin-top:12px}
 .reading-more{margin-top:20px}

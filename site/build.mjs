@@ -265,8 +265,9 @@ for(const passage of passages){
     if(readingSetups.has(label))assert(valid(setup),label+' 읽기 전 안내');
     assert.equal(new Set([partial,answer,task.voice].map(s=>s.trim())).size,3,label+' 학생 답과 교사 시범');
     assert(task.question.includes('?')&&task.check.includes('?')&&task.question!==task.check,label+' 발문과 되묻기');
-    if(task.alignment){
-      for(const [code,note] of Object.entries(task.alignment))assert(task.standards.includes(code)&&valid(note),label+' '+code);
+    // Keep one explanation per standard, including those with a shared judgment.
+    for(const code of Object.keys(task.alignment??{})){
+      assert(task.standards.includes(code),label+' '+code+' 연결하지 않은 기준의 설명');
     }
     if(task.compareWith)assert(passages.some(p=>p!==passage&&p.id===task.compareWith),label+' 비교 작품');
     assert(!names.has(task.name),label+' '+task.name);
@@ -278,10 +279,21 @@ for(const passage of passages){
       const [id,n]=target.split('.');
       assert(/^[A-Z]\d+\.[1-9]\d*$/.test(target)&&skills[id]?.decisions[n-1],label+' '+target);
     }
-    for(const id of task.refs)assert(refs.some(r=>r.id===id),label+' '+id);
+    // Curriculum citations must point to standards already linked to this activity.
+    for(const id of task.refs){
+      const ref=refs.find(r=>r.id===id);
+      assert(ref,label+' '+id);
+      assert(valid(task.refNotes?.[id]),label+' '+id+' 문헌에서 참고한 대목과 적용 범위를 적어 주세요.');
+      if(id==='P01'){
+        const cited=task.refNotes[id].match(/\d+[가-힣]+(?:\d-)?\d{2}-\d{2}/g);
+        assert(cited?.length&&cited.every(code=>task.standards.includes(code)),label+' P01 설명에는 이 활동에 연결한 성취기준 코드를 적어 주세요.');
+      }
+    }
+    assert.deepEqual(Object.keys(task.refNotes),task.refs,label+' 문헌별 설명 순서');
     for(const code of task.standards){
       const t=byCode.get(code);
       assert(t,label+' '+code);
+      assert(valid(task.alignment?.[code]),label+' '+code+' 학생 답으로 확인할 근거와 범위를 적어 주세요.');
       t.reading??=[];
       if(Object.hasOwn(branches,key)&&!t.reading.includes('evaluative'))t.reading.push('evaluative');
       if(!t.reading.includes(key))t.reading.push(key);

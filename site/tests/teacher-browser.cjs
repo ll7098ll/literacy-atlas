@@ -85,7 +85,16 @@ const start=require('./render.cjs');
      assert.equal(await count('.source'),expected);
    }
    await p.selectOption('#ref-school','');
-   await p.selectOption('#level','초록');assert.equal(await count('.source'),65);
+   await p.selectOption('#level','본문 일부');assert.equal(await count('.source'),29);
+   for(const [id,other] of [['K32','K50'],['K50','K32']]){
+     await p.fill('#ref-query',id);
+     assert.equal(await count('.source'),1);
+     assert((await text('.source summary')).includes(id));
+     const limit=await text('.source dd:last-child');
+     assert(limit.includes(other)&&limit.includes('표본'),id);
+   }
+   await p.fill('#ref-query','');
+   await p.selectOption('#level','초록');assert.equal(await count('.source'),55);
    await p.fill('#ref-query','K40');assert.equal(await count('.source'),1);
    assert.match(await text('.source'),/댓글/);
    await p.selectOption('#level','');await p.fill('#ref-query','K03');assert.equal(await count('.source'),1);

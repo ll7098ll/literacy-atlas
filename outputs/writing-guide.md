@@ -8,7 +8,7 @@
 
 **작문은 여러 판단을 오간다**  목표를 정하고 글을 쓰는 중에도 방금 쓴 문장을 읽고 애초 생각을 바꾼다. 내용 생성, 언어 표현, 글자 기록, 평가가 서로 영향을 준다. 단계 번호는 수업을 설명하기 위한 순서다. [P4] [X1]
 
-**생각하는 힘과 기록하는 힘을 따로 본다**  한국어 아동 201명을 살핀 연구에서 초1 쓰기는 철자·필기 유창성과, 초3 쓰기는 추론·철자 등과 직접 관련됐다. 집단에서 관찰한 관계만으로 한 학생의 어려움이나 원인을 확정할 수 없다. [K10]
+**생각하는 힘과 기록하는 힘을 따로 본다**  한국어를 사용하는 아동 201명을 추적한 연구에서 초1 쓰기는 같은 시기의 철자·손글씨 유창성과, 초3 쓰기는 초1 때의 추론·철자 등과 직접 관련됐다. 집단에서 관찰한 관계만으로 한 학생의 어려움이나 원인을 확정할 수 없다. [K10]
 
 **독자의 해석을 글에 반영한다**  아는 것을 풀어놓고, 목적에 맞게 재구성하고, 독자에게 어떻게 읽힐지까지 조율하는 차이를 살핀다. 같은 학생도 익숙한 이야기와 낯선 논증에서 다르게 수행할 수 있다. [R6]
 
@@ -3441,7 +3441,7 @@ J21
 
 - **K1** [교육부 고시 제2022-33호 · 국어과 교육과정, 별책 5](https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458&lev=0&m=040401&opType=N&s=moe)  초중등학교 교육과정 총론 및 각론 고시, 2022. 아래 K2~K5는 성취기준을 대조한 교육청 자료.
 
-- **K10** [Kim & Park (2019) · Unpacking pathways using the DIEW](https://files.eric.ed.gov/fulltext/ED602711.pdf)  Reading and Writing 32, 1319~1343. 한국어 아동의 초1 및 초3 작문과 관련된 요인.
+- **K10** [Kim & Park (2019) · Unpacking pathways using the direct and indirect effects model of writing (DIEW) and the contributions of higher order cognitive skills to writing](https://files.eric.ed.gov/fulltext/ED602711.pdf)  Reading and Writing 32, 1319~1343. 한국어 사용 아동의 초1·초3 작문과 관련된 요인. 이 자료의 K10은 [현행 교사판 문헌 목록](../site/curriculum/research.json)에서 R21이다.
 
 - **K13** [경기도교육청 · 공통국어1·2 국어과 성취평가 자료 전체](https://www.goe.go.kr/resource/goe/na/bbs_2675/2025/11/bc7e9f2a-7e3d-4c08-a90b-9db8992ee716.pdf)  
 

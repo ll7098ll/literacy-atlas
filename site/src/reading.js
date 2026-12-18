@@ -53,7 +53,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
     const prompts=Object.values(examples).flatMap(fields=>fields.core);
     const {seen,after,setup,...answers}=task.evidence;
     const base=main+norm([sub,p.focus,f.prompt,facet.cue,p.text,...(p.table||p.routes||[]).flat(),task.action,task.question,task.voice,task.check,
-      ...Object.values(answers),...Object.values(task.alignment||{})].join(' '));
+      ...Object.values(answers),...Object.values(task.alignment||{}),...Object.values(task.refNotes||{})].join(' '));
     const folds={
       notes:seen&&after?norm(['교사용 관찰 메모','첫 답에서 확인한 점',seen,'다시 물은 뒤 살필 점',after].join(' ')):'',
       setup:setup?norm('읽기 전 안내 '+setup):''
@@ -121,10 +121,17 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       <div class="genre-focus"><b>읽을 때</b>${esc(p.focus)}</div>
     </section>`;
   }
-  function bibliography(ids,skill,school){
+  function bibliography(ids,skill,school,task){
     return ids.map(id=>{
       const ref=refs.find(r=>r.id===id);
-      return `<a class="flat" href="#${skill}/research?all=1&amp;q=${id}${school?'&amp;school='+school:''}">${id} · ${esc(ref.who)}${right}</a>`;
+      const link=`<a class="flat" href="#${skill}/research?all=1&amp;q=${id}${school?'&amp;school='+school:''}">${id} · ${esc(ref.who)}${right}</a>`;
+      if(!task)return link;
+      const note=task.refNotes[id];
+      const cited=id==='P01'?task.standards.filter(code=>note.includes(code)):[];
+      const pages=[...new Set(cited.map(code=>records[code].page))];
+      const text=cited.reduce((html,code)=>html.replaceAll(code,`<span class="reference-code">${code}</span>`),esc(note));
+      const source=pages.length?`<div class="reference-pages">성취기준 원문 ${pages.map(page=>pdf(page)).join(' ')}</div>`:'';
+      return `<div class="reading-reference">${link}<p class="reference-note">${text}</p>${source}</div>`;
     }).join('');
   }
   function rationale(school){
@@ -171,7 +178,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
       :`<ol>${lines.map(line=>`<li>${esc(line)}</li>`).join('')}</ol>`;
     return `<details class="lesson-material">
       <summary>제시 자료 · ${esc(title)}</summary>${text}
-      ${source?`<p class="fine">출전 · ${esc(source)}${url?` <a href="${esc(url)}" target="_blank" rel="noopener">강의자료 보기 (새 창)</a>`:''}</p>`:''}
+      ${source?`<p class="fine">출전 · ${esc(source)}${url?` <a href="${esc(url)}" target="_blank" rel="noopener">강의 목록 보기 (새 창)</a>`:''}</p>`:''}
     </details>`;
   }
   function lessonContent(p,level){
@@ -281,7 +288,7 @@ function createReading(db, {esc, norm, icon, right, current, pad, shortBar, pdf,
         <h2>관련 세부 판단 · ${type.name}</h2>${decisionLinks}
         <h2>관련 성취기준 · ${type.name}</h2>${codes.map(code=>`<a class="flat" href="#${code}"><b>${code}</b>${esc(records[code].grade)} · ${esc(records[code].name)} ${right}</a>
           ${task.alignment?.[code]?`<p class="alignment-note">${esc(task.alignment[code])}</p>`:''}`).join('')}
-        <h2>참고한 문헌</h2><div class="reading-refs">${bibliography(task.refs,task.links[0].split('.')[0],school)}</div>
+        <h2>참고한 문헌</h2><div class="reading-refs">${bibliography(task.refs,task.links[0].split('.')[0],school,task)}</div>
       </section>
       <p class="fine">예문과 교사 발화는 도감에서 구성했습니다. 성취기준은 이 판단과 관련된 예이며 글의 권장 학년을 뜻하지 않습니다.</p>
       ${rationale(school)}

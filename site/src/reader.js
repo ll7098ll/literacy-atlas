@@ -207,7 +207,7 @@ function showSources(){
   $('#sources').innerHTML=rows.sort((a,b)=>rank(a)-rank(b)).map((r,i)=>`<details class="source fold"${i===0?' open':''}><summary>
     <span><span class="row-info"><b>${r.id} · ${esc(r.topic)}</b> ${r.level} ${r.schools?.map(k=>schools[k]).join(' · ')||''}</span><strong>${esc(r.title)}</strong><span class="meta">${esc(r.who)}</span></span></summary>
     <dl><dt>대상과 방법</dt><dd>${esc(r.method)}</dd><dt>확인한 내용</dt><dd>${esc(r.result)}</dd><dt>해석의 한계</dt><dd>${esc(r.limit)}</dd></dl>
-    <div class="out">${refLink(r.url,'출처 열기')}${r.second?refLink(r.second,r.id==='P01'?'별책 5 · 14쪽':'추가 출처'):''}</div>
+    <div class="out">${refLink(r.url,'출처 열기')}${r.second?refLink(r.second,r.id==='P01'?'읽기 내용 체계 · 14쪽':'추가 출처'):''}</div>
     <div class="ref-links">${r.codes.filter(id=>ids.includes(id)).map(id=>small(id)).join('')}</div></details>`).join('');
 }
 function skillBody(params){
