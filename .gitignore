@@ -14,3 +14,5 @@ __pycache__/
 /site/qa/teacher-*.png
 /site/qa/standards-*.png
 /site/qa/intro-*.png
+
+/tmp/
