@@ -15,13 +15,14 @@
 <a class="brand" href="#home" aria-label="문해력 도감 첫 화면">
 <svg viewBox="0 0 40 39" aria-hidden="true"><path fill="currentColor" d="M2 5h9c4 0 6 1 8 3v27c-2-2-5-3-8-3H2zm36 0h-9c-4 0-6 1-8 3v27c2-2 5-3 8-3h9z"/><path stroke="#fff" stroke-width="1.9" d="M6 14h8m-8 6h8m12 1h8m-8 5h8"/><path fill="#cb853a" d="M26 1h6v16l-3-2-3 2z"/></svg>
 문해력 도감</a>
-<nav aria-label="주 메뉴"><a href="#standards" id="nav-s">성취기준 찾기</a><a href="#functions" id="nav-f">사고 기능</a></nav>
+<nav aria-label="주 메뉴"><a href="#standards" id="nav-s">성취기준 찾기</a><a href="#functions" id="nav-f">사고 기능</a><a href="#map" id="nav-map">연결 지도</a></nav>
 <a id="curriculum-book" class="pdf" target="_blank" rel="noopener"></a>
 <button type="button" id="open-search" aria-label="통합 검색" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><span>기능명, 성취기준 코드, 원문 검색</span><kbd>/</kbd></button>
 <button id="about" aria-label="도감 안내" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.6" stroke-width="2.3"/></svg><span>도감 안내</span></button>
 </div>
 </header>
 <main>
+<section id="connection-map" aria-label="연결 지도" tabindex="-1" hidden></section>
 <section id="finder" aria-label="성취기준 찾기" tabindex="-1" hidden>
   <div class="search-line">
     <div id="finder-title"></div>
@@ -45,6 +46,7 @@
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
 <div id="notice" role="status"></div>
 <div class="sr" id="announce" role="status"></div>
+<template id="connection-template"><style>/*MAP_STYLE*/</style><div class="map-shell"><!--MAP_LAYOUT--></div></template>
 <noscript>도감을 사용하려면 브라우저에서 자바스크립트를 허용해 주세요.</noscript>
 <script id="atlas-data" type="application/json">/*DATA*/</script>
 <script>/*APP*/</script>

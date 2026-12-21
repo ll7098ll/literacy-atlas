@@ -1,0 +1,77 @@
+<div class="map-layout">
+<section id="canvas" aria-label="연결 지도">
+<div class="tools">
+<div class="left">
+<div class="segment"><button id="combined"><i data-i="net"></i>전체 지도</button><button id="global"><i data-i="f"></i>기능만</button><button id="local"><i data-i="local"></i>주변 연결</button></div>
+<button class="tool" id="filterBtn" aria-label="연결 필터" aria-controls="filter" aria-expanded="false"><i data-i="filter"></i><span>필터</span></button>
+</div>
+<div id="mapHelp"><span class="info"><i class="schoolRing" aria-hidden="true"></i>보라색 점을 누르면 초·중·고 기준이 펼쳐집니다</span><button class="tool" id="levelBtn" aria-label="학교급 비교" title="학교급별 사고 기능 비교" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16M16 4v16"/></svg><span>학교급 비교</span></button></div>
+<div class="float"><button class="icon" id="prev" title="이전 항목" aria-label="이전 항목"><i data-i="back"></i></button><button class="icon" id="next" title="다음 항목" aria-label="다음 항목"><i data-i="arr"></i></button><i class="line"></i><button class="icon" id="wide" aria-label="지도 넓게 보기" title="지도 넓게 보기"><i data-i="expand"></i></button></div>
+</div>
+<div id="plot" role="group" aria-label="관계 그래프. 점을 선택해 이동하고 빈 곳을 끌어 움직일 수 있습니다." tabindex="0"><div id="world"></div></div>
+<div id="mapText" aria-hidden="true"></div><div id="mapPeek" hidden></div>
+<div id="whyLine" hidden aria-live="polite"></div>
+<div id="trail"></div>
+<div id="pages"></div>
+<div id="legend" class="legend"></div>
+<div class="zoom"><button class="icon" id="minus" aria-label="축소" title="축소"><i data-i="minus"></i></button><output id="scale">100%</output><button class="icon" id="plus" aria-label="확대" title="확대"><i data-i="plus"></i></button><i></i><button class="icon" id="fit" aria-label="화면에 맞추기" title="화면에 맞추기"><i data-i="fit"></i></button></div>
+<div id="filter" hidden>
+<div class="row"><h3>연결 필터</h3><button class="inline" id="resetFilter">초기화</button></div>
+<b>연결된 성취기준의 학교급</b>
+<div class="school" id="school"></div><hr>
+<label><input type="checkbox" id="example" checked>수업 적용 예 포함</label>
+<label id="contextRow"><input type="checkbox" id="context" checked>주변 항목의 연결도 표시</label>
+<div id="atlasOptions" hidden>
+<label><input type="checkbox" id="relations" checked>사고 기능끼리의 해설 연결</label>
+<label><input type="checkbox" id="codes">축소해도 성취기준 코드 표시</label>
+<p class="note">글자가 겹치는 곳은 확대하거나 점을 선택해 확인하세요.</p></div>
+<p class="note">학교급은 성취기준에 적용됩니다. 전체 지도의 기능 36개는 유지됩니다.</p>
+</div>
+</section>
+<aside aria-label="선택한 항목의 해설"><div id="detail" tabindex="-1"></div><div class="footactions" id="actions"></div></aside>
+</div>
+<section id="flow" aria-labelledby="flowTitle" hidden>
+ <div class="flowPage">
+  <div class="flowHead">
+   <button id="leaveFlow" class="flowBack"><i data-i="back"></i>지도로 돌아가기</button>
+   <div class="flowHeaderTitle"><h1 id="flowTitle" tabindex="-1"></h1><p id="flowSub" class="flowSub"></p></div>
+   <button id="seeLinks" class="tool"><i data-i="net"></i>연결망과 해설</button>
+  </div>
+  <div id="flowOverview" aria-label="학교급별 과제 바로 가기"></div>
+  <div id="flowGrid" class="flowGrid"></div>
+  <p class="flowNote" id="flowNote"></p>
+ </div>
+</section>
+<dialog id="flowEvidence" aria-labelledby="evidenceHeading">
+ <div class="dhead"><h2 id="evidenceHeading"></h2><button class="icon" data-close aria-label="설명 닫기"><i data-i="x"></i></button></div>
+ <div id="evidenceBody" class="dbody"></div>
+</dialog>
+<dialog id="levelDialog" aria-labelledby="levelHeading" aria-describedby="levelIntro">
+<div class="dhead"><h2 id="levelHeading">사고 기능별 연결 성취기준 수</h2><button class="icon" data-close aria-label="학교급 비교 닫기"><i data-i="x"></i></button></div>
+<p id="levelIntro"></p>
+<div id="levelTabs" role="group" aria-label="연결된 학교급 수로 좁히기"></div>
+<div id="levelGrid"></div>
+</dialog>
+<dialog id="searchDialog" aria-label="도감 검색"><div class="dhead"><label class="field"><i data-i="search"></i><input id="query" autocomplete="off" placeholder="코드, 기능 이름, 원문으로 검색" aria-label="도감 검색어"></label><button class="icon" data-close aria-label="검색 닫기"><i data-i="x"></i></button></div><div class="findtop"><div class="tags" id="kinds"></div></div><div id="results" class="list"></div></dialog>
+<dialog id="compare" aria-label="성취기준 비교"></dialog>
+<dialog id="help" aria-label="연결 지도 사용법">
+<div class="dhead"><h2>연결 지도 읽는 법</h2><button class="icon" data-close aria-label="닫기"><i data-i="x"></i></button></div>
+<div class="dbody">
+<h3>먼저 전체 지도를 둘러보세요</h3>
+<p>성취기준 257개를 학교급별로 구분했습니다. <b class="dot lev0">초등</b>은 청록색, <b class="dot lev1">중등</b>은 파란색, <b class="dot lev2">고등</b>은 주황색입니다. 보라색 점은 사고 기능 36개입니다. 기준과 기능 사이에 540쌍, 기능 사이에 74쌍의 연결이 있습니다. 여러 구절이 같은 기능을 가리키면 한 선으로 합쳤습니다. 속이 빈 점은 현재 필터에서 연결이 없는 항목입니다.</p>
+<p class="sep"><i class="schoolRing" aria-hidden="true"></i> 사고 기능의 테두리는 위쪽이 초등, 오른쪽 아래가 중등, 왼쪽 아래가 고등입니다. 연결된 성취기준이 있는 학교급만 색을 채웁니다. ‘학교급 비교’에서 학교급별 기준 수를 확인하고 원하는 기능을 선택하세요.</p>
+<h3>학교급에 따라 무엇이 달라지나요?</h3><p>보라색 사고 기능을 누르면 초등학교, 중학교, 고등학교의 대표 기준과 구절 풀이를 나란히 볼 수 있습니다. 아래 목록에서 비교할 기준을 바꾸거나 ‘세부 판단 비교’를 열어 어떤 판단을 함께 쓰는지 확인하세요. ‘연결망과 해설’을 누르면 선택한 기능의 이웃이 강조됩니다.</p>
+<p class="sep">점에 마우스를 올리면 직접 연결된 항목이 강조됩니다. 점을 선택해 해설을 읽고 선을 눌러 구절별 근거를 확인하세요. 빈 곳이나 ‘전체 지도’를 누르면 선택이 풀립니다. 확대하면 기준 코드가 보입니다. 같은 색의 점끼리 비교하면 연결이 많을수록 점이 큽니다.</p>
+<p class="sep">‘기능만’에서는 사고 기능끼리의 연결을, ‘주변 연결’에서는 세부 판단까지 볼 수 있습니다. 아래에서 예시를 선택해 보세요.</p>
+<h3>어디서 시작할까요?</h3>
+<p>관심 있는 항목을 고르면 그 주변의 관계가 펼쳐집니다. 선은 도감에서 두 항목을 연결한 근거가 있다는 뜻입니다. 학습 순서나 난도를 나타내지 않습니다.</p>
+<div class="tags"><button data-id="D3.5" class="tag j">면담과 요약</button><button class="tag j" data-id="D3.8">여러 학년의 요약</button><button class="tag f" data-id="D2">추론의 심화 과정</button><button class="tag s" data-id="9국02-06">자료 대조와 종합</button></div>
+<h3>점을 고르면 무엇이 보이나요?</h3>
+<p><b class="s dot">성취기준</b>　교육과정 원문을 읽고 각 구절에 붙은 기능과 판단을 찾습니다. 두 기준을 골라 공통점과 차이를 비교할 수 있습니다.</p>
+<p class="sep"><b class="f dot">사고 기능</b>　이 해설에서 직접 소개한 기능과 다른 해설에서만 나를 언급한 기능을 함께 봅니다. 함께 등장한 횟수는 별도로 셉니다.</p>
+<p class="sep"><b class="j dot">세부 판단</b>　이 판단이 여러 기준에서 어떻게 달라지는지 원문과 풀이를 나란히 읽습니다. 수업 적용 예는 선택 가능한 사례입니다.</p>
+<h3>지도 조작</h3>
+<p>빈 곳을 끌면 이동하고, 휠이나 ＋와 −로 확대·축소합니다. 점은 끌어 옮길 수 있습니다. 화면 맞춤으로 배치를 복원하세요. 주변 연결에서 굵은 선은 선택한 항목의 직접 연결, 옅은 선은 주변 항목 사이의 연결입니다. 주변 연결의 점선은 기능 간 해설이나 수업 적용 예입니다. 선을 누르면 연결된 두 항목과 그 근거를 읽을 수 있습니다.</p>
+<p class="sep">검색은 /, 선택은 Enter, 닫기는 Esc입니다. 그래프에 초점을 두면 방향키로 이동합니다. 화면에 모두 담기 어려운 관계는 쪽을 넘기거나 해설 목록에서 볼 수 있습니다.</p>
+<div class="source">문해력 도감 교사판 · 성취기준 257개, 사고 기능 36개, 세부 판단 215개<br>교육부 고시 제2022-33호 별책 5와 도감의 편집 원고를 바탕으로 연결했습니다. 해설 링크는 이 도감 안에서 열립니다.</div>
+</div></dialog>

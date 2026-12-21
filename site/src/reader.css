@@ -287,3 +287,57 @@ dialog.compare{width:min(1030px,94vw)}
  .decision,.parts>div,.knowledge,.voices section,.growth li,.error{break-inside:avoid}
  .school-nav{display:none}
 }
+
+/* Connection map entry points and the shared reader header. */
+.by-map #curriculum-book{display:none}
+.by-map main{display:block;max-width:none;border:none}
+#connection-map{width:100%;min-width:0;outline:none}
+.map-link,.decision-map{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:650;letter-spacing:-.025em;white-space:nowrap}
+.map-link{flex:none;margin-left:auto;border-radius:7px;font-size:.9rem;background:var(--wash);padding:8px 12px;min-height:42px}
+.map-link:hover{background:#dcedea}
+.map-link svg,.decision-map svg{width:17px;height:17px}
+.decision-map{font-size:.87rem;padding-block:7px;margin-top:3px}
+.decision-map:hover{text-decoration:underline}
+.headline,.std-head{flex-wrap:wrap;row-gap:9px}
+.headline h1{flex:1;min-width:min(100%,196px)}
+@media(min-width:961px) and (max-width:1280px){
+  .bar nav{gap:22px}
+  .bar,.by-map .bar{gap:23px}
+  .bar #open-search{width:min(28vw,340px);min-width:0}
+  #open-search span{overflow:hidden;text-overflow:ellipsis}
+  .by-map .bar #about span{display:none}
+}
+@media(max-width:960px){
+  .bar nav{gap:18px}
+  .bar #open-search span,.bar #open-search kbd{display:none}
+  .bar #open-search{justify-content:center;padding:0;width:38px;border:0;background:none}
+  .bar #about span{display:none}
+}
+@media(max-width:830px){
+  body.by-map{overflow:auto;height:auto}
+  .by-map>header{position:sticky;top:0;z-index:5}
+  .by-map main{height:auto;min-height:calc(100dvh - var(--head))}
+}
+@media(max-width:640px){
+  .map-link{min-height:39px;font-size:.83rem;gap:5px;padding:7px 9px}
+  .std-head{gap:7px}
+  .headline h1{min-width:min(100%,150px)}
+  .bar{padding-inline:12px;gap:10px}
+  .bar nav{gap:12px}
+}
+@media(max-width:490px){
+  body .bar{gap:5px;padding-inline:0;width:calc(100% - 20px)}
+  body .bar .brand{font-size:0;gap:0;min-width:27px}
+  body .bar .brand svg{width:27px;height:30px}
+  body .bar nav{margin-inline:auto;gap:clamp(9px,3.7vw,16px);font-size:.87rem}
+  .bar #open-search{width:30px;margin:0}
+  .bar #about{width:28px}
+}
+@media(max-width:370px){
+  body .bar{gap:4px}
+  body .bar nav{font-size:.81rem;gap:9px}
+  .bar #open-search,.bar #about{width:26px;min-width:25px}
+  .std-head .map-link svg,.std-head #compare svg{display:none}
+  .std-head .map-link,.std-head #compare{font-size:.8rem;padding-inline:7px}
+}
+@media print{.map-link,.decision-map{display:none}}

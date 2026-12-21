@@ -300,13 +300,21 @@ for(const passage of passages){
     }
   }
 }
-const data={book,categories,skills,standards,groups,refs,areas,courses,marks,readingTypes,passages,genreGroups,readingFocus,
+// The diagrams use keyed coordinates, so changes to the catalogue order
+// cannot silently attach a point to a different standard.
+const connections={
+  layout:JSON.parse(read('src/connection-layout.json')),
+  examples:file('connection-examples')
+};
+const data={book,categories,skills,standards,groups,refs,connections,areas,courses,marks,readingTypes,passages,genreGroups,readingFocus,
   guideSources:guideSources.map(({name,url})=>({name,url}))};
 const json=JSON.stringify(data).replaceAll('<','\\u003c');
-const js=['standard-index','intro','finder','reading','reader'].map(name=>read('src/'+name+'.js')).join('\n;\n');
+const js=['standard-index','intro','finder','reading','connection-data','connection-map','reader'].map(name=>read('src/'+name+'.js')).join('\n;\n');
 new Function(js);
 const html=read('src/teacher.html')
   .replace('/*STYLE*/',()=>['reader','finder','reading','intro'].map(name=>read('src/'+name+'.css')).join('\n'))
+  .replace('/*MAP_STYLE*/',()=>read('src/connection-map.css'))
+  .replace('<!--MAP_LAYOUT-->',()=>read('src/connection-map.html'))
   .replace('/*DATA*/',()=>json)
   .replace('/*APP*/',()=>js);
 writeFileSync('index.html',html);

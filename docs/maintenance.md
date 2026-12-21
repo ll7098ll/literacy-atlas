@@ -24,6 +24,7 @@ Node.js 22 이상과 npm을 준비하고 `package.json`이 있는 폴더에서 �
 | 첫 화면과 공통 틀 | [teacher.html](../site/src/teacher.html)이 문서 뼈대다. [intro.js](../site/src/intro.js)와 `intro.css`가 검색 예시와 펼친 책을 구성한다. |
 | 성취기준 | [standard-index.js](../site/src/standard-index.js)가 학교급·과목·영역을 분류하고 검색한다. [finder.js](../site/src/finder.js)와 `finder.css`가 선택 표와 결과를 표시한다. |
 | 기능 해설과 비교 | [reader.js](../site/src/reader.js)와 `reader.css`가 주소 이동, 기준 비교, 해설, 연구 문헌, 통합 검색을 담당한다. |
+| 연결 지도 | [connection-data.js](../site/src/connection-data.js)가 도감의 성취기준과 사고 기능에서 지도 자료를 구성한다. [connection-map.js](../site/src/connection-map.js), `connection-map.html`, `connection-map.css`가 지도와 학교급별 비교 화면을 만든다. |
 | 읽기 예문 | [reading.js](../site/src/reading.js)와 `reading.css`가 글마다 다섯 가지 질문을 표시하고 다른 갈래의 글과 비교하는 화면을 만든다. |
 | 아이콘 | [teacher-index.json](../site/curriculum/teacher-index.json)에 기능별 이름·아이콘이 있다. 기준별 SVG는 [lesson-marks.mjs](../기획도구/lesson-marks.mjs)가 만든다. |
 
@@ -68,6 +69,14 @@ Node.js 22 이상과 npm을 준비하고 `package.json`이 있는 폴더에서 �
 | 번호 묶음 앞에 `~` 표시 | `6국02-05`의 두 구절에 ‘적용 예’ 표시 | 10 | 15 |
 | 기능을 지정하고 번호는 `0` | `2국06-01` 첫 구절에 ‘관련 기능’과 S4 표시 | 1 | 0 |
 | 기능 없이 번호는 `0` | `2국01-05`의 두 구절에 ‘구절 해석만’ 표시 | 23 | 0 |
+
+### 연결 지도에서 확인하기
+
+전체 지도(`#map`)에서는 한 성취기준의 여러 구절에 같은 기능이 나와도 한 쌍으로 센다. 기본 설정에서 성취기준과 기능 사이에는 540쌍, 기능 사이에는 74쌍의 연결이 있다. `#map/all/6국01-04`에서 선을 눌러 근거 구절을 확인하고, `#map/D3.5`에서 같은 세부 판단을 쓰는 다른 기준을 확인한다.
+
+학교급별 심화 예시(`#map/flow/D2`)에서는 초·중·고 대표 기준을 바꿔 가며 강조한 원문과 **세부 판단 비교**가 함께 바뀌는지 확인한다. 대표 기준은 수업에서 비교할 사례로 고른다. 해당 기능을 연결한 기준이 없는 학교급은 비워 둔다.
+
+[학교급별 대표 사례](../site/curriculum/connection-examples.json)는 기능마다 초·중·고 순으로 기준 코드, 짧은 제목, 필요한 경우 구절 풀이를 담는다. 해당 학교급에 연결된 기준이 없으면 `null`로 둔다. [지도 좌표](../site/src/connection-layout.json)는 기능과 기준의 코드로 찾는다. `functions`는 기능만 보는 지도의 위치이고, `points`는 전체 지도를 넓은 화면과 좁은 화면에 배치하기 위한 두 쌍의 상대 좌표다. 코드를 바꾸면 두 파일에서도 확인한다.
 
 ### 검토표와 대조하기
 
@@ -188,7 +197,7 @@ npm test
 
 ## 검사 범위와 추가 점검
 
-`npm test`는 빌드 후 [teacher.cjs](../site/tests/teacher.cjs)와 [standard-index.cjs](../site/tests/standard-index.cjs)를 실행한다. HTML의 원문과 `official.json`의 일치 여부, 구절과 판단의 연결, 분류별 건수, 코드 변형 및 검색 결과를 확인한다. 예문 수나 문헌 수를 의도적으로 바꾸면 변경 전후 차이를 확인하고 테스트의 기대값과 화면 안내, README를 함께 갱신한다.
+`npm test`는 빌드 후 [도감 본문](../site/tests/teacher.cjs), [성취기준 색인](../site/tests/standard-index.cjs), [연결 지도](../site/tests/connections.cjs)를 검사한다. HTML의 원문과 `official.json`의 일치 여부, 구절과 판단의 연결, 분류별 건수, 코드 변형 및 검색 결과를 확인한다. 예문 수나 문헌 수를 의도적으로 바꾸면 변경 전후 차이를 확인하고 테스트의 기대값과 화면 안내, README를 함께 갱신한다.
 
 검색을 수정했다면 `고1`·`고2`·`고3`이 모두 고등학교 기준 119개를 찾고 `고1 공통`은 29개, `고3 선택`은 90개를 찾는지 확인한다. 고등학교 학년 표기는 학교급을 고르는 약칭이다. `고1 문학`에는 공통 과목의 문학 영역과 선택 과목 ‘문학’이 함께 포함된다.
 

@@ -16,6 +16,8 @@ const right=svg('m9 5 7 7-7 7'),back=svg('m15 5-7 7 7 7'),external=svg('M6 18 18
 const pdf=(n,end=n)=>`<a class="pdf" target="_blank" rel="noopener" href="${encodeURIComponent(db.book)}#page=${n}">PDF ${n}${end>n?'–'+end:''}쪽${external}</a>`;
 const current=b=>b?' aria-current="page"':'';
 const select=(name,label,options,chosen='',placeholder='')=>`<select aria-label="${label}" id="${name}">${placeholder?'<option value="">'+placeholder+'</option>':''}${options.map(o=>{const [value,text]=Array.isArray(o)?o:[o,o];return `<option value="${esc(value)}"${value===chosen?' selected':''}>${esc(text)}</option>`}).join('')}</select>`;
+const mapIcon=svg('M9 6h6M7 8l4 8m6-8-4 8M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m12 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0m-6 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0');
+const mapLink=(target,label)=>`<a class="map-link" href="#map/${target}">${mapIcon}${label}</a>`;
 const small=(id,label=skills[id].name)=>`<a class="small-link" href="${skillUrl(id)}">${icon(id)}${label}${right}</a>`;
 const finder=createFinder(db,{$,esc,svg,icon,right,select,records,mobile,navigate});
 const {schools,schoolOf}=finder;
@@ -132,7 +134,8 @@ function decisionRow(id,pair,i){
     ${rows.map(t=>{
       const direct=t.parts.some(([,k,,ns,kind])=>k===id&&ns.includes(i+1)&&!kind);
       return `<a href="#${t.code}"><b>${t.code}</b>${esc(t.name)}${direct?'':' · 적용 예'}${right}</a>`;
-    }).join('')}</details>`:''}</div></div>`;
+    }).join('')}</details>`:''}
+    <a class="decision-map" href="#map/${id}.${i+1}" aria-label="${esc(label)} 주변 연결 보기">${mapIcon} 주변 연결 보기</a></div></div>`;
 }
 function core(s){
   return `<div class="knowledge"><h2>바탕이 되는 지식</h2><p>${s.knowledge}</p></div>
@@ -214,7 +217,7 @@ function skillBody(params){
   const s=skills[active], n=scopedSkills(active).length;
   const pane={core:()=>core(s),voice:()=>thinkAloud(s),growth:()=>growth(s),links:()=>links(active),research:()=>research(params)};
   article.innerHTML=`<article>${shortBar(categories[active[0]]+' <i>/</i> '+active+(school?' · '+schools[school]:''),skillUrl('functions'))}
-    <div class="headline">${icon(active)}<h1>${s.title}</h1></div>
+    <div class="headline">${icon(active)}<h1>${s.title}</h1>${mapLink('flow/'+active,'학교급별 심화')}</div>
     <p class="lead">${s.definition}</p>
     <nav class="tabs" aria-label="기능 해설 항목">${Object.entries(pages).map(([key,title])=>`<a href="${skillUrl(active,key)}"${current(section===key)}>${title}${key==='links'?'<em>'+n+'</em>':''}</a>`).join('')}</nav>
     <section class="bodycopy">${pane[section]()}</section></article>`;
@@ -262,7 +265,7 @@ function standardBody(){
   const t=records[code];
   const examples=t.ids.filter(id=>skills[id].examples[school].code===code);
   article.innerHTML=`<article>${shortBar(finder.meta(t))}
-    <div class="std-head"><h1>${code}</h1><button id="compare">${svg('M3 4h7v16H3zM14 4h7v16h-7z')}기준 비교</button></div>
+    <div class="std-head"><h1>${code}</h1>${mapLink('all/'+code,'연결 지도')}<button id="compare">${svg('M3 4h7v16H3zM14 4h7v16h-7z')}기준 비교</button></div>
     <div class="statement"><div class="row-info"><b>성취기준 원문</b>${pdf(t.page)}</div><p>${esc(t.statement)}</p></div>
     <nav class="guide-jumps" aria-label="성취기준 상세 바로가기">
       <button data-jump="guide-title">교사용 해설</button>
@@ -365,6 +368,8 @@ function about(){
     </p>
     <h3>성취기준 한 편으로 수업 준비하기</h3>
     <p>모든 성취기준에 의미, 관련 지식, 사고 과정과 기능, 지도 방법, 도달 모습과 확인 근거를 담았습니다. 원문 아래 바로가기로 원하는 대목을 열어 보세요. ‘해석 범위와 교육과정 근거’에서 내용 체계, 교수·학습, 평가의 해당 쪽을 확인할 수 있습니다. 국가교육과정정보센터의 성취수준 자료는 인터넷 연결이 필요합니다.</p>
+    <h3>연결 지도에서 학교급별로 비교하기</h3>
+    <p><a class="flat" href="#map">연결 지도</a>에서 보라색 사고 기능을 고르면 초등학교, 중학교, 고등학교의 성취기준이 펼쳐집니다. 기준을 바꿔 가며 원문과 세부 판단을 비교하세요. <a class="flat" href="#map/flow/D2">추론 예시 보기</a></p>
     <h3>사고 기능으로 성취기준 읽기</h3>
     <p>36개 기능에서 학교급별 질문과 답에서 살필 점을 확인하세요. 직접 연결한 기준이 없는 경우에는 교사 응용 예시로 표시했습니다. 예문과 발문은 학년별 수준을 판정하는 자료로 검증되지 않았습니다.</p>
     <h3>같은 글을 다섯 가지 질문으로 읽으려면</h3>
@@ -463,9 +468,10 @@ function openSearch(){
 }
 query.addEventListener('input',find);
 $('.search-field').onsubmit=e=>{e.preventDefault();$('#results a')?.click()};
-$('#open-search').onclick=openSearch;
-$('#about').onclick=about;
+$('#open-search').onclick=()=>mode==='map'?connectionMap.search():openSearch();
+$('#about').onclick=()=>mode==='map'?connectionMap.help():about();
 document.addEventListener('keydown',e=>{
+  if(mode==='map'){connectionMap.keydown(e);return}
   if(e.isComposing || e.ctrlKey || e.altKey || e.metaKey || document.body.classList.contains('first-view'))return;
   if(!search.open && !modal.open && e.key==='/' && !e.target.matches('input,select,textarea')){
     e.preventDefault();
@@ -541,6 +547,10 @@ function readLocation(){
     const sample=params.get('sample');
     return {id:'home',params:new URLSearchParams(levels.includes(sample)?{sample}:{})};
   }
+  if(id==='map'){
+    mode='map';isList=false;
+    return {id,params,mapPath:route.slice(4)};
+  }
   if(id==='reading'){
     const view=reading.resolve(key,passageId,params);
     mode='reading';
@@ -606,22 +616,49 @@ function showFirstReading(p,level,revealed=false){
   article.querySelector(revealed?'#show-first':'#show-next').onclick=()=>showFirstReading(p,level,!revealed);
 }
 let lastUrl='';
+const mapHost=$('#connection-map');
+let connectionMap, mapVisit, visits=0;
+function updateMapRoute(hash,mapIndex,push){
+  const state={...(push?{}:history.state),mapVisit,mapIndex};
+  if(push)history.pushState(state,'',hash);
+  else history.replaceState(state,'',hash);
+  lastUrl=location.href;
+}
 function render({focus=false,restore=false,offset=0}={}){
   lastUrl=location.href;
-  const {id,params,key,passage,scope,first}=readLocation(), sMode=mode==='standards';
+  const {id,params,key,passage,scope,first,mapPath}=readLocation(), sMode=mode==='standards', inMap=mode==='map';
   const from=records[params.get('from')];
   const requested=params.get('school');
   school=levels.includes(requested)?requested:from?.ids?.includes(active)?schoolOf(from):'';
   let menuSchool=school;
   for(const d of [modal,search])if(d.open)d.close();
   const intro=id==='home';
-  for(const [selector,yes] of [['.brand',intro],['#nav-f',!sMode],['#nav-s',sMode&&!intro]]){
+  for(const [selector,yes] of [['.brand',intro],['#nav-f',!sMode&&!inMap],['#nav-s',sMode&&!intro],['#nav-map',inMap]]){
     if(yes)$(selector).setAttribute('aria-current','page');else $(selector).removeAttribute('aria-current');
   }
   const hist=history.state||{};
   $('#finder').hidden=!sMode;
   catalog.hidden=article.hidden=false;
   window.scrollTo(0,0);
+  const mapHelp=inMap?'연결 지도 사용법':'도감 안내';
+  $('#open-search').setAttribute('aria-label',inMap?'지도 검색':'통합 검색');
+  $('#about').setAttribute('aria-label',mapHelp);
+  $('#about span').textContent=mapHelp;
+  if(inMap){
+    document.body.className='by-map';
+    catalog.hidden=article.hidden=true;
+    mapHost.hidden=false;
+    $('.brand').href='#home';
+    $('#nav-s').href='#standards';$('#nav-f').href='#functions';
+    $('.skip').href='#connection-map';
+    connectionMap??=createConnectionMap(mapHost,db,{navigate,updateMapRoute,go:delta=>history.go(delta)});
+    // Map controls can only traverse contiguous entries from this visit.
+    const resume=mapVisit && hist.mapVisit===mapVisit;
+    if(!resume)mapVisit=performance.timeOrigin+'-'+(++visits);
+    connectionMap.show(mapPath,resume?hist.mapIndex:undefined,focus);
+    return;
+  }
+  if(!mapHost.hidden){connectionMap?.hide();mapHost.hidden=true}
   if(first){
     document.body.className='first-view';
     $('.skip').href='#article';
@@ -714,7 +751,7 @@ function navigate(hash,sender,{term=''}={}){
   const fromList=!!sender?.dataset.code && isList;
   const offset=sender?.dataset.code?catalog.scrollTop:0;
   const fromStandard=mode==='standards'&&sender?.closest('.parts')?code:'';
-  if(!document.body.classList.contains('first-view'))rememberPosition(sender);
+  if(mode!=='map'&&!document.body.classList.contains('first-view'))rememberPosition(sender);
   history.pushState({term,fromList,fromStandard,fromReading:sender?.matches('.first-link')},'',hash);
   render({focus:true,offset});
   if(sender?.dataset.readingHit){
@@ -794,7 +831,7 @@ window.addEventListener('popstate',()=>render({restore:true}));
 window.addEventListener('hashchange',()=>{if(location.href!==lastUrl)render({focus:true})});
 // Resizing a projected page should keep its current step. Reopening it starts over.
 mobile.addEventListener('change',()=>{
-  if(!document.body.classList.contains('first-view'))render({offset:catalog.scrollTop});
+  if(mode!=='map'&&!document.body.classList.contains('first-view'))render({offset:catalog.scrollTop});
 });
 window.addEventListener('pageshow',e=>{
   if(e.persisted&&document.body.classList.contains('first-view'))render();
