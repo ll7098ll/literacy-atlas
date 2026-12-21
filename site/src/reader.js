@@ -265,7 +265,7 @@ function standardBody(){
   const t=records[code];
   const examples=t.ids.filter(id=>skills[id].examples[school].code===code);
   article.innerHTML=`<article>${shortBar(finder.meta(t))}
-    <div class="std-head"><h1>${code}</h1>${mapLink('all/'+code,'연결 지도')}<button id="compare">${svg('M3 4h7v16H3zM14 4h7v16h-7z')}기준 비교</button></div>
+    <div class="std-head"><h1>${code}</h1>${mapLink('peers/'+code,'연결 지도')}<button id="compare">${svg('M3 4h7v16H3zM14 4h7v16h-7z')}기준 비교</button></div>
     <div class="statement"><div class="row-info"><b>성취기준 원문</b>${pdf(t.page)}</div><p>${esc(t.statement)}</p></div>
     <nav class="guide-jumps" aria-label="성취기준 상세 바로가기">
       <button data-jump="guide-title">교사용 해설</button>
@@ -370,6 +370,7 @@ function about(){
     <p>모든 성취기준에 의미, 관련 지식, 사고 과정과 기능, 지도 방법, 도달 모습과 확인 근거를 담았습니다. 원문 아래 바로가기로 원하는 대목을 열어 보세요. ‘해석 범위와 교육과정 근거’에서 내용 체계, 교수·학습, 평가의 해당 쪽을 확인할 수 있습니다. 국가교육과정정보센터의 성취수준 자료는 인터넷 연결이 필요합니다.</p>
     <h3>연결 지도에서 학교급별로 비교하기</h3>
     <p><a class="flat" href="#map">연결 지도</a>에서 보라색 사고 기능을 고르면 초등학교, 중학교, 고등학교의 성취기준이 펼쳐집니다. 기준을 바꿔 가며 원문과 세부 판단을 비교하세요. <a class="flat" href="#map/flow/D2">추론 예시 보기</a></p>
+    <p>성취기준을 누르면 같은 사고 기능을 쓰는 다른 기준이 학교급 순으로 펼쳐집니다. <a class="flat" href="#map/peers/6국01-04">면담 기준</a>에서 ‘구조와 요지’를 고른 뒤 중학교 ‘9국02-02’를 눌러 두 기준의 원문과 풀이를 비교하세요.</p>
     <h3>사고 기능으로 성취기준 읽기</h3>
     <p>36개 기능에서 학교급별 질문과 답에서 살필 점을 확인하세요. 직접 연결한 기준이 없는 경우에는 교사 응용 예시로 표시했습니다. 예문과 발문은 학년별 수준을 판정하는 자료로 검증되지 않았습니다.</p>
     <h3>같은 글을 다섯 가지 질문으로 읽으려면</h3>
@@ -625,6 +626,7 @@ function updateMapRoute(hash,mapIndex,push){
   lastUrl=location.href;
 }
 function render({focus=false,restore=false,offset=0}={}){
+  connectionMap?.rememberPeers();
   lastUrl=location.href;
   const {id,params,key,passage,scope,first,mapPath}=readLocation(), sMode=mode==='standards', inMap=mode==='map';
   const from=records[params.get('from')];

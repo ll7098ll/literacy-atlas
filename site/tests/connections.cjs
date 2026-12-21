@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
-const {createConnectionData, createConnectionIndex, connectionSchool} = require('../src/connection-data.js');
+const {createConnectionData, createConnectionIndex, connectionSchool, peersFor} = require('../src/connection-data.js');
 
 const html = readFileSync('index.html', 'utf8');
 const atlas = JSON.parse(html.split('<script id="atlas-data" type="application/json">')[1].split('</script>')[0]);
@@ -68,4 +68,44 @@ for (const id of skills) {
 assert.equal(count, 96);
 assert.deepEqual(schools.map(level => entries(level).D2.size), [10, 7, 20]);
 assert(examples.D2.every(([code]) => links[code].has('D2.4')));
+
+// Derive expected peers from the original clauses, independently of the graph index.
+const bySchool = schools.map(level => standards.filter(code => connectionSchool(code) === level)
+  .sort((a, b) => parseInt(a) - parseInt(b)));
+for (const index of [links, withoutExamples]) {
+  const includeExamples = index === links;
+  const assigned = Object.fromEntries(standards.map(code => [code, new Set(s[code].parts
+    .filter(p => f[p[1]] && (includeExamples || p[4] !== 'example')).map(p => p[1]))]));
+  let directed = 0;
+  for (const code of standards) {
+    const ids = [...assigned[code]];
+    const expected = bySchool.map(codes => codes.flatMap(other => {
+      const shared = ids.filter(id => assigned[other].has(id));
+      return other !== code && shared.length ? [{code: other, shared}] : [];
+    }));
+    const peers = expected.flat(), total = peers.length;
+    directed += total;
+    const counts = Object.fromEntries(ids.map(id => [id, peers.filter(row => row.shared.includes(id)).length]));
+    for (const focus of ['', ...ids]) {
+      const groups = expected.map(rows => rows.filter(row => !focus || row.shared.includes(focus)));
+      const sizes = groups.map(rows => rows.length);
+      assert.deepEqual(peersFor(code, focus, s, index), {
+        code, skills: ids, focus, counts, total, groups, sizes, shown: focus ? counts[focus] : total
+      }, code + ' ' + focus + ' examples=' + includeExamples);
+    }
+  }
+  assert.equal(directed / 2, includeExamples ? 6405 : 6307);
+}
+
+const middleOnly = entries('중학');
+assert.deepEqual(peersFor('9국02-02', '', s, middleOnly), peersFor('9국02-02', '', s, links));
+assert.deepEqual(peersFor('6국01-04', '', s, middleOnly).sizes, [16, 12, 42]);
+assert.deepEqual(peersFor('10공국2-02-01', '', s, links).sizes, [35, 27, 64]);
+assert.deepEqual(peersFor('10공국2-02-01', '', s, withoutExamples).sizes, [34, 27, 64]);
+assert.equal(peersFor('2국01-05', '', s, links).shown, 0);
+assert(peersFor('2국02-05', 'S1', s, links).shown > 0);
+const missing = peersFor('2국02-05', 'S1', s, withoutExamples);
+assert.equal(missing.focus, '');
+assert.equal(missing.shown, 0);
+assert.deepEqual(peersFor('2국01-04', 'S4', s, withoutExamples), peersFor('2국01-04', '', s, withoutExamples));
 console.log('연결 지도 293개 항목 · 614개 연결 · 학교급별 대표 사례 96개 검증 완료');

@@ -42,7 +42,7 @@ const defaults={school:'전체',example:true,context:true,codes:false,relations:
 const prefs={...defaults};
 let current=intro,mode='local',section='',page=0,navStack=[],idx=-1,view,graphCache,relationMap;
 
-const schoolKeys=['초등','중학','고등'],schoolNames=['초등','중등','고등'];
+const schoolKeys=connectionLevels,schoolNames=['초등','중등','고등'];
 const levelIndex=c=>schoolKeys.indexOf(school(c));
 const levClass=c=>S[c]?' lev'+levelIndex(c):'';
 const dot='<i class="mapDot" aria-hidden="true"></i>';
@@ -56,8 +56,8 @@ const visibleSchool=i=>prefs.school==='전체'||prefs.school===schoolKeys[i];
 function schoolText(ns,allLevels=false){
  return ns.map((n,i)=>allLevels||visibleSchool(i)?schoolNames[i]+' '+n+'개':'').filter(Boolean).join(', ')
 }
-function countLine(ns){
- return '<div class="schoolNums">'+ns.map((n,i)=>visibleSchool(i)?`<span class="lev${i}${n?'':' none'}">${dot}${schoolNames[i]} <b>${n}</b></span>`:'').join('')+'</div>'
+function countLine(ns,allLevels=false){
+ return '<div class="schoolNums">'+ns.map((n,i)=>allLevels||visibleSchool(i)?`<span class="lev${i}${n?'':' none'}">${dot}${schoolNames[i]} <b>${n}</b></span>`:'').join('')+'</div>'
 }
 function bySchool(cs){
  const ns=distribution(cs);
@@ -90,9 +90,9 @@ function similar(c){
 }
 const examples=(c,x)=>parts(c,x).length&&parts(c,x).every(p=>p[4]==='example');
 const badge=(k,x)=>`<span class="badge ${k}${levClass(x)}">${ic(k)}${labels[k]}</span>`;
-function readerLink(x){
+function readerLink(x,context=false){
  const label=S[x]?'교사용 해설':F[x]?'사고 기능 해설':'세부 판단 해설';
- return `<a class="book" href="#${x.replace('.','/j')}">${label}${ic('arr')}</a>`
+ return `<a class="book" href="#${x.replace('.','/j')}"${context?` aria-label="${x} ${label}"`:''}>${label}${ic('arr')}</a>`
 }
 function marked(c,ps){
  const s=S[c].statement,h=[...s].map(()=>0);
@@ -158,6 +158,7 @@ function renderDetails(){
  }else{
   const sim=similar(x);
   h+=`<p class="context">${levelIndex(x)===2?'고등 · ':''}${grade(x)}　·　교육과정 PDF ${v.page}쪽</p><p class="statement">${esc(v.statement)}</p>`;
+  h+=`<button class="flowLaunch peerLink" data-peers="${x}">${ic('s')}같은 사고 기능의 기준 보기${ic('arr')}</button>`;
   h+=tabs([['clauses','구절 풀이',v.parts.length],['related','관련 성취기준',sim.length]]);
   if(section==='clauses'){
    if(!rs.length)h+=`<div class="note warn">${!v.parts.some(p=>p[1])?'관심과 흥미를 다루는 기준이라 사고 기능을 지정하지 않았습니다.':'이 기준의 연결은 모두 수업 적용 예입니다. 필터를 바꾸면 다시 볼 수 있습니다.'}</div>`;
@@ -256,6 +257,7 @@ function flowOverview(rows){
 }
 function renderFlow(){
  const id=current,entry=navStack[idx];
+ $('#leaveFlow').innerHTML=ic('back')+(navStack.slice(0,idx).findLast(r=>r.m!=='flow')?.m==='peers'?'이전 기준으로':'지도로 돌아가기');
  const rows=flowData=schoolJourney(id,entry?.picked);
  const counts=rows.map(s=>s.cs.length),n=counts.reduce((a,b)=>a+b,0);
  const ops=Fs.map(t=>`<option value="${t}" ${id===t?'selected':''}>${t}　${esc(names[t])}</option>`).join('');
@@ -270,6 +272,117 @@ function renderFlow(){
  $('#flowTitle').focus({preventScroll:true});
  fitFlow();alignPicks();
 }
+const peerPane=$('#peers'),peerGrid=$('#peerGrid'),peerCompare=$('#peerCompare');
+const peerParts=(code,skills)=>raw(code).filter(p=>allowed(p)&&skills.includes(p[1]));
+const peerSkill=(id,example)=>`<span class="peerF">${ic('f')}${esc(names[id])}${example?'<em>· 적용 예</em>':''}</span>`;
+const peerMeta=c=>grade(c).replace(/^초등 /,'').replace(/^중학교 · /,'');
+function peerCard(source,{code:c,shared},focus){
+ const active=focus?[focus]:shared;
+ const badges=active.map(id=>peerSkill(id,examples(c,id)||examples(source,id))).join('');
+ return `<button class="peerCard" data-peer-compare="${c}" aria-haspopup="dialog">
+ <span class="peerCardHead"><span class="code">${c}</span><strong>${esc(names[c])}</strong>${ic('arr')}</span>
+ <span class="peerClause">${marked(c,peerParts(c,active))}</span>
+ <span class="peerFoot">${badges}${focus&&shared.length>1?'<span class="peerF">외 '+(shared.length-1)+'개</span>':''}<small>${esc(peerMeta(c))}</small></span>
+ </button>`
+}
+function peerColumn(m,rows,i,expanded){
+ const count=rows.length,more=count>3;
+ return `<section class="peerColumn lev${i}${expanded?' expanded':''}" aria-labelledby="peerSchool${i}" style="--i:${i};--next:${i===0?'var(--mi)':'var(--hi)'}">
+  <h2 class="flowStep" id="peerSchool${i}" tabindex="-1">${dot}<strong>${courseNames[i]}</strong><span class="qty">${count}개</span>${i<2?'<i class="flowLink" aria-hidden="true"></i>':''}</h2>
+  ${count?`<div class="peerResults" tabindex="0" role="group" aria-label="${courseNames[i]} 연결 기준">
+   ${rows.map(r=>peerCard(m.code,r,m.focus)).join('')}
+   ${more?`<button class="peerMore" data-peer-more="${i}" aria-expanded="${!!expanded}">${expanded?'접기':'나머지 '+(count-3)+'개 펼치기'}${ic('arr')}</button>`:''}
+  </div>`:`<div class="peerMissing"><strong>다른 기준이 없습니다</strong>${courseNames[i]}에는 ${m.focus?'‘'+esc(names[m.focus])+'’ 기능을':'같은 사고 기능을'} 공유하는 다른 기준이 없습니다.</div>`}
+ </section>`
+}
+function peerSource(m){
+ const {code:c,focus,skills,counts,total}=m;
+ const selected=focus?[focus]:skills;
+ const chip=(id,title,n)=>`<button class="peerChip" data-peer-filter="${id||'all'}" aria-pressed="${id===focus||skills.length===1}">${id?`<small>${id}</small>`:''}${esc(title)}<b>${n}</b></button>`;
+ const label=skills.length>1?'사고 기능별로 보기':'연결된 사고 기능';
+ const filters=skills.length?`<div class="peerChips" role="group" aria-label="${label}">
+  <span class="filterName">${ic('f')}${label}</span>
+  ${skills.length>1?chip('','전체',total):''}
+  ${skills.map(id=>chip(id,names[id],counts[id])).join('')}
+  ${selected.length===1?`<button class="inline" data-flow="${selected[0]}">${esc(names[selected[0]])} 심화 보기${ic('arr')}</button>`:''}
+ </div>`:'';
+ return `<section class="peerOrigin lev${levelIndex(c)}" aria-label="선택한 성취기준">
+ <div class="peerMeta"><span class="peerCode code">${dot}${c}</span><strong>${esc(names[c])}</strong><small>${esc(grade(c))}</small>
+ <button class="inline" data-search="s">${ic('search')}다른 기준 찾기</button>${readerLink(c)}</div>
+ <p>${marked(c,peerParts(c,selected))}</p>
+ </section>${filters}`
+}
+function peerEmpty(m){
+ const assigned=raw(m.code).some(p=>p[1]);
+ const excluded=assigned&&!prefs.example&&raw(m.code).some(p=>p[1]&&p[4]==='example');
+ const title=!assigned?'사고 기능을 지정하지 않은 기준입니다':excluded?'수업 적용 예를 제외하면 연결된 기준이 없습니다':'같은 사고 기능을 공유하는 다른 기준이 없습니다';
+ const desc=!assigned?'듣기와 말하기에 대한 관심과 흥미를 다루는 기준입니다. 연결망과 해설에서 구절별 풀이를 읽을 수 있습니다.':excluded?'수업 적용 예를 포함하면 연결된 사고 기능과 다른 기준을 볼 수 있습니다.':'도감에서 이 기능을 다른 기준에 연결하지 않았습니다.';
+ return `<div class="peerBlank"><h2>${title}</h2><p>${desc}</p>${excluded?'<button class="tool" data-peer-examples>수업 적용 예 포함하기</button>':`<button class="tool" data-standard-map="${m.code}">${ic('s')}구절 풀이 보기</button>`}</div>`
+}
+function renderPeers(refocus=false){
+ const entry=navStack[idx],m=peersFor(current,entry.skill,S,relationMap);
+ entry.skill=m.focus;
+ const prev=navStack[idx-1];
+ $('#peerBack').innerHTML=ic('back')+(prev?.m==='peers'?'이전 기준으로':prev?.m==='flow'?'심화 보기로':'지도로 돌아가기');
+ $('#peerSource').innerHTML=peerSource(m);
+ const info=m.skills.length>1&&!m.focus?'여러 기능을 공유하는 기준은 한 번만 셉니다.':'학년군·과목 순으로 정리했습니다.';
+ $('#peerInfo').innerHTML=`<strong>다른 성취기준 ${m.shown}개</strong>${m.shown?`<span>${info}</span>`:''}
+ ${prefs.school==='전체'?'':'<span>모든 학교급을 함께 표시합니다.</span>'}
+ ${prefs.example||!m.skills.length?'':'<button class="inline" data-peer-examples>수업 적용 예 포함하기</button>'}
+ ${m.shown?`<span class="explain">${ic('compare')}기준을 누르면 두 원문과 풀이를 비교합니다.</span>`:''}`;
+ $('#peerJumps').innerHTML=m.skills.length?m.sizes.map((n,i)=>`<button class="peerJump lev${i}" data-peer-jump="${i}">${dot}${schoolNames[i]} ${n}${ic('arr')}</button>`).join(''):'';
+ peerGrid.innerHTML=m.skills.length?m.groups.map((rows,i)=>peerColumn(m,rows,i,entry.expanded?.[i])).join(''):peerEmpty(m);
+ document.title=current+' '+names[current]+' · 같은 사고 기능 | 문해력 도감';
+ if(!refocus){
+  $('#peerTitle').focus({preventScroll:true});
+  peerPane.scrollTop=entry.paneTop||0;
+  window.scrollTo({top:smallFlow()?entry.top||0:0,behavior:'instant'});
+  peerGrid.querySelectorAll('.peerResults').forEach((el,i)=>el.scrollTop=entry.offsets?.[i]||0)
+ }else{
+  const btn=peerPane.querySelector('[data-peer-filter="'+(m.focus||'all')+'"]')||peerPane.querySelector('.peerChip');
+  btn?.focus({preventScroll:true})
+ }
+}
+function rememberPeers(){
+ if(mode!=='peers'||!shell.isConnected||!navStack[idx])return;
+ const entry=navStack[idx];
+ entry.top=window.scrollY;entry.paneTop=peerPane.scrollTop;
+ entry.offsets=Array.from(peerGrid.querySelectorAll('.peerResults'),el=>el.scrollTop)
+}
+function openPeers(c){
+ if(!S[c])return;
+ if(mode==='peers'&&current===c){closeModal();renderPeers();return}
+ moveTo(c,'peers')
+}
+function exitPeers(){
+ if(idx>0)recall(idx-1);else moveTo('','atlas')
+}
+function comparePeers(other,skill){
+ const source=current,shared=common(source,other,'f');
+ if(!shared.length)return;
+ const selected=shared.includes(skill)?skill:shared[0];
+ const overlap=common(source,other,'j').filter(j=>parent(j)===selected);
+ const getJudgments=c=>related(c,'j').filter(j=>parent(j)===selected);
+ const header=(c,cap)=>`<div class="peerPair lev${levelIndex(c)}">
+  <div class="peerPairTitle"><strong>${cap} · ${c}</strong>${esc(grade(c))}${readerLink(c,true)}</div>
+  <h3>${esc(names[c])}</h3><p>${marked(c,parts(c,selected))}</p></div>`;
+ const explain=c=>`<div class="peerPair lev${levelIndex(c)}">
+  <div class="peerPairTitle"><strong>${c}</strong>${esc(names[selected])}</div>
+  ${parts(c,selected).map(p=>`<p class="peerPhrase">${p[4]==='example'?'수업 적용 예 · ':''}“${esc(p[0])}”</p><p>${esc(p[2])}</p>`).join('')}
+  <div class="judgments">${getJudgments(c).map(j=>`<span class="${overlap.includes(j)?'both':''}">${overlap.includes(j)?'공통 · ':''}${esc(names[j])}</span>`).join('')}</div>
+ </div>`;
+ const buttons=shared.map(id=>`<button class="peerChip" data-peer-path="${id}" data-other="${other}" aria-pressed="${id===selected}"><small>${id}</small>${esc(names[id])}</button>`).join('');
+ $('#peerCompareBody').innerHTML=`<div class="peerPairGrid">${header(source,'선택')+header(other,'비교')}</div>
+  <div class="peerPaths" role="group" aria-label="공통 사고 기능">${buttons}
+   <button class="inline" data-flow="${selected}">학교급별 심화 보기${ic('arr')}</button></div>
+  <div class="peerPairGrid">${explain(source)+explain(other)}</div>
+  ${overlap.length?`<p class="peerCompareNote">공통 세부 판단　${overlap.map(id=>esc(names[id])).join(' · ')}</p>`:''}
+  <div class="peerExtras"><button class="inline" data-standard-map="${other}">${ic('net')}${other} 연결망과 해설</button>
+   <button class="cmp" data-peers="${other}">${other}에서 이어 보기${ic('arr')}</button></div>`;
+ if(!peerCompare.open){peerCompare.showModal();peerCompare.scrollTop=0}
+ else peerCompare.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
+
 function alignPicks(){
  for(const box of flowGrid.querySelectorAll('.flowList')){
   const selected=box.querySelector('[aria-pressed="true"]');
@@ -330,7 +443,7 @@ function setupMap(g){
  g.lines.forEach((e,i)=>e.el=g.paths[i]);
  const count=g.nodes.size-Fs.length,rel=g.lines.filter(e=>e.kind==='relation').length;
  $('#legend').innerHTML=`<span class="total">성취기준 <b>${count}</b></span>${levelLegend(g.nodes.keys())}<span class="f">사고 기능 <b>36</b></span><div class="edgeKey"><span class="nline">기준과 기능 <b>${g.edges.size-rel}</b></span>${rel?'<span class="nline relation">기능 간 <b>'+rel+'</b></span>':''}</div>`;
- $('#plot').setAttribute('aria-label',`성취기준 ${count}개와 사고 기능 36개, 전체 연결 ${g.edges.size}개. 점을 선택하면 주변이 강조되고 선을 누르면 연결 근거를 볼 수 있습니다.`);
+ $('#plot').setAttribute('aria-label',`성취기준 ${count}개와 사고 기능 36개, 전체 연결 ${g.edges.size}개. 성취기준을 선택하면 같은 사고 기능을 쓰는 다른 기준이, 사고 기능을 선택하면 학교급별 심화 예시가 펼쳐집니다. 선을 누르면 연결 근거를 볼 수 있습니다.`);
  g.spot=null;g.hover=null;
  mapLight(null)
 }
@@ -358,7 +471,9 @@ function mapLight(id){
  if(id&&focus&&popup.hidden&&!drag){
   const f=F[id],numF=[...focus.near].filter(t=>F[t]).length;
   const summary=f?'성취기준 '+(focus.degree-numF)+'개 · 관련 기능 '+numF+'개':focus.degree?'연결 기능 '+focus.degree+'개 · '+[...focus.near].map(t=>names[t]).join(', '):'현재 표시된 기능 연결이 없습니다.';
-  peek.innerHTML=`<small class="${levClass(id)}">${f?'':dot}${id}　·　${f?db.cat[id[0]]:(levelIndex(id)===2?'고등 · ':'')+grade(id)}</small><b>${esc(names[id])}</b><p>${esc(summary)}</p>${f?countLine(distribution(focus.near)):''}`;
+  const others=f?null:peersFor(id,'',S,relationMap);
+  const next=f?countLine(distribution(focus.near)):others?.shown?`<p class="peerTip">같은 기능을 공유하는 다른 기준 ${others.shown}개</p>${countLine(others.sizes,true)}`:'';
+  peek.innerHTML=`<small class="${levClass(id)}">${f?'':dot}${id}　·　${f?db.cat[id[0]]:(levelIndex(id)===2?'고등 · ':'')+grade(id)}</small><b>${esc(names[id])}</b><p>${esc(summary)}</p>${next}`;
   peek.hidden=false;
   const x=focus.x*view.zoom+view.tx,y=focus.y*view.zoom+view.ty,dy=focus.d*.7+11;
   peek.style.left=Math.max(7,Math.min(view.w-peek.offsetWidth-8,x-peek.offsetWidth/2))+'px';
@@ -577,7 +692,7 @@ root.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!popup.hidden){popup.hidden=true;e.stopImmediatePropagation()}
 });
 function draw(){
- if(!shell.isConnected||mode==='flow')return;
+ if(!shell.isConnected||mode==='flow'||mode==='peers')return;
  peek.hidden=true;mapText.innerHTML='';
  popup.hidden=true;if(!plot.clientWidth)return;
  const g=graphCache=graph();coords(g);
@@ -707,7 +822,8 @@ function showFlowEvidence(c){
  showFlowDialog(c+' · '+names[c],`<div class="lev${i}"><div class="bar caption"><span>${grade(c)} · 교육과정 PDF ${v.page}쪽</span>${readerLink(c)}</div>
  <p class="statement">${marked(c,ps)}</p><h3>${esc(names[current])} · 구절 풀이</h3>${text}
  <h3>학생의 반응에서 살필 점</h3><p>${esc(v.review.evidence)}</p><p>${esc(v.review.caution)}</p>
- <button class="cmp" data-standard-map="${c}">${ic('net')}이 기준의 다른 연결 보기</button></div>`)
+ <button class="cmp" data-peers="${c}">${ic('s')}같은 사고 기능의 다른 기준 보기</button>
+ <button class="inline peerLink" data-standard-map="${c}">${ic('net')}이 기준의 연결망과 해설</button></div>`)
 }
 function openFlow(id){
  if(!F[id])return;
@@ -771,7 +887,7 @@ function results(){
  if(q){
   const score=([x,c,n,txt])=>x.toLowerCase()===query.value.trim().toLowerCase()||c===q||n===q?6:n.startsWith(q)?5:c.startsWith(q)?4:n.includes(q)?3:txt.includes(q)||norm(x+names[x]).includes(q)?2:0;
   xs=xs.map(row=>[row[0],score(row)]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).map(v=>v[0]);
- }else xs=kind==='all'?['D3.5','D3.8','D2','9국02-06','6국02-01','6국02-05','G1','D4']:xs.map(r=>r[0]);
+ }else xs=kind==='all'?['6국01-04','D3.5','D3.8','D2','9국02-06','6국02-01','6국02-05','G1','D4']:xs.map(r=>r[0]);
  $('#kinds').innerHTML=Object.entries({all:'전체',...labels}).map(([t,v])=>`<button class="chip ${kind===t?'on':''}" data-kind="${t}" aria-pressed="${kind===t}">${v}</button>`).join('');
  const box=$('#results');
  box.innerHTML=`<p class="caption">${kind==='all'&&!q?'추천 출발점':xs.length+'개 항목'}</p>`+(xs.length?xs.map(x=>`<button class="searchitem ${types[x]}${levClass(x)}" data-id="${x}">${badge(types[x],x)}<span><span class="code">${x}</span><strong>${esc(names[x])}</strong><small>${S[x]?grade(x)+' · '+esc(S[x].statement):F[x]?db.cat[x[0]]+' · '+F[x].title:names[parent(x)]+' · 연결 기준 '+refs(x).length+'개'}</small></span>${ic('arr')}</button>`).join(''):'<p class="blank">일치하는 항목이 없습니다. 코드나 짧은 낱말로 찾아보세요.</p>');
@@ -799,7 +915,7 @@ function pair(a,b){
  ${ranges(c).map(p=>`<p class="why"><b>${p[4]?'수업 적용 예 · ':''}${esc(p[0])}</b>　${esc(p[2])}</p>`).join('')}
  <h3>이 기준에서 살필 점</h3><p>${esc(S[c].review.evidence)}</p>
  <h3>이쪽에만 연결된 판단</h3>${related(c,'j').some(j=>!js.includes(j))?tags(related(c,'j').filter(j=>!js.includes(j))):'<p class="why">별도의 판단이 없습니다.</p>'}
- <button class="inline" data-id="${c}">${ic('local')}이 기준의 연결 보기${ic('arr')}</button></div>`;
+ <button class="inline" data-standard-map="${c}">${ic('local')}이 기준의 연결 보기${ic('arr')}</button></div>`;
  compare.innerHTML=`<div class="dhead"><h2>성취기준 비교</h2><button data-close class="icon" aria-label="닫기">${ic('x')}</button></div><div class="dbody">
  <div class="shared"><h3>공통 사고 기능 ${fs.length}개 · 공통 세부 판단 ${js.length}개</h3>${tags([...fs,...js])}
  <p>${js.length?'같은 세부 판단을 연결한 구절을 표시했습니다.':fs.length?'같은 기능을 지정한 구절입니다. 공통으로 지정된 세부 판단은 없습니다.':'두 기준에 공통으로 지정된 사고 기능이 없습니다.'}${prefs.example?' 수업 적용 예는 황토색으로 표시합니다.':' 수업 적용 예는 제외했습니다.'}</p></div>
@@ -884,12 +1000,15 @@ function wide(value){
 $('#wide').onclick=()=>wide(!shell.classList.contains('wide'));
 function render(){
  setFilter(false);
- shell.classList.toggle('inFlow',mode==='flow');
+ const reading=mode==='flow'||mode==='peers';
+ shell.classList.toggle('inFlow',reading);
  flowPane.hidden=mode!=='flow';
- if(mode==='flow'){
+ peerPane.hidden=mode!=='peers';
+ if(reading){
   peek.hidden=true;popup.hidden=true;
   shell.classList.remove('atlas','idle','wide');
-  renderFlow();return
+  if(mode==='peers')renderPeers();else renderFlow();
+  return
  }
  shell.classList.toggle('atlas',mode==='atlas');
  shell.classList.toggle('idle',mode==='atlas'&&!current);
@@ -903,7 +1022,7 @@ function render(){
 }
 function urlFor(x,m){
  if(!x)return '#map';
- const prefix={atlas:'all/',flow:'flow/',global:'functions/',local:''};
+ const prefix={atlas:'all/',flow:'flow/',peers:'peers/',global:'functions/',local:''};
  return '#map/'+prefix[m]+encodeURIComponent(x)
 }
 function siteHistory(push=false){
@@ -911,7 +1030,8 @@ function siteHistory(push=false){
 }
 function moveTo(x,m='local',s=defaultSection(x)){
  if(!known(x)&&!(m==='atlas'&&x===''))return;
- if(m==='flow'&&!F[x])m='local';
+ if((m==='flow'&&!F[x])||(m==='peers'&&!S[x]))m='local';
+ rememberPeers();
  closeModal();
  if(m==='atlas'&&J[x]){m='local';s=defaultSection(x)}
  if(navStack[idx]?.x===x&&mode===m&&section===s){draw();detail.scrollTop=0;return}
@@ -955,9 +1075,33 @@ root.addEventListener('click',e=>{
  if('clear'in d){moveTo('','atlas');return}
  if(d.flow){openFlow(d.flow);return}
  if(d.standardMap){moveTo(d.standardMap,'atlas');return}
+ if(d.peers){openPeers(d.peers);return}
+ if(el.id==='peerBack'){exitPeers();return}
+ if(el.id==='peerMap'){moveTo(current,'atlas');return}
+ if(d.peerFilter||'peerExamples'in d){
+  const entry=navStack[idx];
+  if('peerExamples'in d){prefs.example=true;index()}
+  else entry.skill=d.peerFilter==='all'?'':d.peerFilter;
+  entry.paneTop=entry.top=0;entry.expanded={};entry.offsets=[];renderPeers(true);return
+ }
+ if(d.peerCompare){comparePeers(d.peerCompare,navStack[idx].skill);return}
+ if(d.peerPath){comparePeers(d.other,d.peerPath);return}
+ if(d.peerJump!==undefined){
+  const target=$('#peerSchool'+d.peerJump);target.scrollIntoView({block:'start'});target.focus({preventScroll:true});return
+ }
+ if(d.peerMore!==undefined){
+  const column=el.closest('.peerColumn'),on=column.classList.toggle('expanded');
+  (navStack[idx].expanded??={})[d.peerMore]=on;
+  el.setAttribute('aria-expanded',String(on));
+  el.innerHTML=(on?'접기':'나머지 '+(column.querySelectorAll('.peerCard').length-3)+'개 펼치기')+ic('arr');
+  if(!on)column.querySelector('h2').scrollIntoView({block:'start'});
+  else if(e.detail===0)column.querySelectorAll('.peerCard')[3].focus();
+  return
+ }
  if(d.node){
   if(performance.now()<ignoreUntil)return;
   if(F[d.node]){openFlow(d.node);return}
+  if(S[d.node]){openPeers(d.node);return}
   if(d.node===current){if(shell.classList.contains('wide'))wide(false);if(mode==='global'||mode==='atlas')toggleMode('local');else if(mobile())$('#detail').scrollIntoView({block:'start'});else detail.scrollTop=0;return}
   if(mode==='atlas')wide(false);
   moveTo(d.node,mode);
@@ -966,6 +1110,7 @@ root.addEventListener('click',e=>{
  if(d.id){
   popup.hidden=true;
   if(F[d.id]){openFlow(d.id);return}
+  if(S[d.id]){openPeers(d.id);return}
   if(mode==='atlas'&&!J[d.id]&&!el.closest('#help')){
    wide(false);moveTo(d.id,'atlas')
   }else{wide(false);moveTo(d.id)}
@@ -989,6 +1134,7 @@ root.addEventListener('click',e=>{
 function keydown(e){
  if(root.querySelector('dialog[open]')||e.isComposing||e.defaultPrevented)return;
  if(e.key==='Escape'&&mode==='flow'){exitFlow();return}
+ if(e.key==='Escape'&&mode==='peers'){exitPeers();return}
  if(e.key==='Escape'){if(!filter.hidden){setFilter(false);$('#filterBtn').focus()}else if(shell.classList.contains('wide'))wide(false);else if(mode==='atlas'&&current)moveTo('','atlas')}
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.composedPath()[0]?.matches?.('input,select,textarea')){e.preventDefault();showSearch('all')}
 }
@@ -998,10 +1144,10 @@ function show(path,position,focus){
  if(!shell.isConnected)root.append(shell);
  closeModal();wide(false);
  const [part,arg]=path.split('/');
- const type={all:'atlas',flow:'flow',functions:'global'};
+ const type={all:'atlas',flow:'flow',peers:'peers',functions:'global'};
  let m=Object.hasOwn(type,part)?type[part]:'local', x=arg||part;
  if(!known(x)){m='atlas';x=''}
- else if((m==='flow'||m==='global')&&!F[x]||m==='atlas'&&J[x])m='local';
+ else if(((m==='flow'||m==='global')&&!F[x])||(m==='atlas'&&J[x])||(m==='peers'&&!S[x]))m='local';
  const previous=navStack[position];
  if(previous&&previous.x===x&&previous.m===m){
   idx=position
@@ -1012,7 +1158,7 @@ function show(path,position,focus){
  }
  current=x;mode=m;section=navStack[idx].s;page=0;
  siteHistory();render();
- if(focus&&mode!=='flow')plot.focus({preventScroll:true})
+ if(focus&&mode!=='flow'&&mode!=='peers')plot.focus({preventScroll:true})
 }
 function hide(){
  closeModal();drag=null;
@@ -1022,5 +1168,5 @@ function hide(){
 new ResizeObserver(()=>{
  if(shell.isConnected&&(!view||view.w!==plot.clientWidth||view.h!==plot.clientHeight))draw()
 }).observe(plot);
-return {show,hide,keydown,search:()=>showSearch('all'),help:()=>$('#help').showModal()};
+return {show,hide,keydown,rememberPeers,search:()=>showSearch('all'),help:()=>$('#help').showModal()};
 }

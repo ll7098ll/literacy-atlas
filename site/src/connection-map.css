@@ -470,3 +470,135 @@ button.levelRow:hover .skillTitle{text-decoration:underline;text-underline-offse
  #flowOverview button.emptyJump{color:#627575;font-weight:400}
  #flowOverview .emptyJump .mapDot{background:white;border:1px solid var(--solid)}
 }
+
+/* A standard is the starting point. Keep the source and filters above the three scrollable lists. */
+#peers{height:calc(100dvh - var(--head));overflow:auto;padding:0 clamp(19px,3.15vw,64px);background-color:#f6f9f8;background-image:radial-gradient(#c4d2cd70 .75px,transparent .95px);background-size:21px 21px}
+.peerPage{height:100%;display:flex;flex-direction:column;padding-bottom:21px}
+.peerPage>div{flex:none}
+#peerTitle{font-size:clamp(20px,1.82vw,27px);letter-spacing:-.05em;line-height:1.35;outline:none}
+#peerSource{background:white;border-radius:15px;border:1px solid #dbe5e1;box-shadow:0 2px 4px #23423c05;overflow:hidden}
+.peerOrigin{padding:15px 21px 14px;border-left:4px solid var(--solid)}
+.peerMeta,.peerChips,.peerChip,.peerCode,.peerF,.peerCardHead,.peerFoot,.peerExtras,#peerInfo,.peerJump,.peerPairTitle,.peerPaths{display:flex;align-items:center}
+.peerMeta{gap:10px;flex-wrap:wrap;line-height:1.4}
+.peerMeta strong{font-size:18px;letter-spacing:-.035em}
+.peerMeta small{font-size:13px;color:#5c706f}
+.peerCode{gap:7px;color:var(--tone);background:var(--soft);padding:4px 9px;border-radius:6px;font-size:14px;font-weight:700;white-space:nowrap}
+.peerCode .mapDot{width:8px;height:8px}
+.peerOrigin p{font-size:16.5px;line-height:1.72;margin:8px 0 0;color:#243e40}
+.peerOrigin mark,.peerCard mark,.peerPair mark{background:var(--soft);color:var(--tone);font-weight:680;padding:1px 0;border-radius:3px}
+.peerOrigin mark.alt,.peerCard mark.alt,.peerPair mark.alt{background:#fff0cf;color:#865100}
+.peerMeta .inline,.peerPairTitle .book{margin-left:auto;font-size:13px}
+.peerMeta .book,.peerPairTitle .book{color:var(--teal);font-weight:650;white-space:nowrap;gap:2px;padding:3px 1px}
+.peerChips{flex-wrap:wrap;gap:7px 8px;padding:11px 20px;border-top:1px solid #e5ebe9;background:#fbfcfc}
+.peerChips .filterName{display:inline-flex;gap:7px;align-items:center;font-size:13.5px;font-weight:670;color:#5d5771;margin-right:5px}
+.filterName svg{width:17px;color:var(--skill)}
+.peerChip{gap:7px;line-height:1.5;font-size:14px;font-weight:630;padding:6px 12px;background:white;border:1px solid #dedce9;border-radius:9px;color:#554672}
+.peerChip small{font-size:12px;font-weight:670;letter-spacing:0;color:#736491}
+.peerChip b{font-variant-numeric:tabular-nums;font-size:13px;font-weight:640;color:#765cad;margin-left:1px}
+.peerChip:hover{background:#f0ecfa;border-color:#b7a8dc}
+.peerChip[aria-pressed=true]{color:white;background:#694aa3;border-color:#694aa3;box-shadow:0 1px 3px #43266825}
+.peerChip[aria-pressed=true] b,.peerChip[aria-pressed=true] small{color:#eeeaff}
+.peerChips .inline{font-size:13px;margin-left:auto}
+.peerChips .inline svg{width:13px}
+#peerInfo{gap:9px 18px;margin:14px 2px 16px;font-size:13px;color:#607570;flex-wrap:wrap}
+#peerInfo strong{font-size:14px;color:#34524c}
+#peerInfo .explain{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+#peerInfo svg{width:15px;height:15px}
+#peerJumps{display:none}
+#peerGrid{min-height:230px;flex:1;align-items:stretch}
+.peerColumn{min-width:0;min-height:0;display:flex;flex-direction:column}
+.peerColumn .flowStep{flex:none}
+.peerResults{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;border:1px solid #dce5e3;border-top:3px solid var(--solid);border-radius:13px;background:white;box-shadow:0 1px 3px #1e453f06}
+.peerResults:focus-visible{outline-offset:3px}
+.peerCard{display:block;width:100%;text-align:left;padding:16px 18px;background:white;line-height:1.55}
+.peerCard+.peerCard{border-top:1px solid #e4ebe9}
+.peerCard:is(:hover,:focus-visible){background:color-mix(in srgb,var(--soft) 36%,white);outline-offset:-3px}
+.peerCardHead{gap:9px;font-size:15px;line-height:1.38;align-items:baseline}
+.peerCardHead .code{flex:none;color:var(--tone);font-weight:720;font-size:13px;white-space:nowrap}
+.peerCardHead strong{font-size:15.5px;letter-spacing:-.035em}
+.peerCardHead svg{align-self:center;margin-left:auto;width:15px;height:15px;color:#81948e}
+.peerClause{display:block;margin:7px 0 10px;font-size:14.5px;color:#435454;line-height:1.7}
+.peerFoot{gap:5px;flex-wrap:wrap}
+.peerF{display:inline-flex;gap:4px;padding:3px 7px;border-radius:5px;line-height:1.45;background:#f1eefb;font-size:12.5px;font-weight:620;color:#644a96}
+.peerF svg{width:13px;height:13px}.peerF em{font-weight:500;font-style:normal;color:#8d5719}
+.peerFoot small{font-size:12px;color:#617471;margin-left:auto}
+.peerMissing{padding:27px 18px;text-align:center;color:#687e78;background:#ffffffc9;border:1px dashed #ccd9d4;border-radius:13px;font-size:14px;line-height:1.65}
+.peerMissing strong{display:block;color:#48645f;font-size:15px;margin-bottom:4px}
+.peerBlank{grid-column:1/-1;align-self:start;text-align:center;padding:30px 18px;background:#ffffffd9;border:1px dashed #cdded9;border-radius:15px}
+.peerBlank h2{font-size:19px}.peerBlank p{font-size:15px;margin:9px 0 15px;color:#5a706d}.peerBlank .tool{margin:auto}
+.peerMore{display:none}
+.peerLink{margin-top:15px}
+#peerCompare{width:min(900px,94vw)}
+#peerCompare .dhead h2{font-size:20px}
+#peerCompareBody{padding:19px 24px 23px}
+.peerPairGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.peerPair{padding:16px 17px 18px;border:1px solid var(--fade);background:linear-gradient(to bottom,color-mix(in srgb,var(--soft) 45%,white),white);border-top:3px solid var(--solid);border-radius:12px}
+.peerPairTitle{gap:9px;font-size:13px;flex-wrap:wrap;color:#627671}.peerPairTitle strong{font-size:14px;color:var(--tone)}
+.peerPair h3{font-size:17px;margin:9px 0 4px}.peerPair p{font-size:15px;line-height:1.74}
+.peerPair .peerPhrase{color:var(--tone);font-weight:650;font-size:14px;margin:13px 0 5px}
+.peerPair .peerPhrase:first-child{margin-top:0}
+.peerPair .judgments{color:#495d5a;font-size:13px;display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.peerPair .judgments span{background:#f1f5f4;border-radius:5px;padding:3px 7px}
+.peerPair .judgments .both{background:#f0ebfb;color:#604699;font-weight:630}
+.peerPaths{gap:7px;flex-wrap:wrap;margin:18px 0 12px}
+.peerPaths .inline{margin-left:auto;font-size:13px}
+.peerCompareNote{font-size:13px;color:#516962;margin:9px 1px 0}
+.peerExtras{margin-top:21px;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.peerExtras .cmp{flex:none;gap:6px;font-size:14px;padding:10px 15px;width:auto;margin:0;min-height:40px}
+.peerExtras .inline{font-size:14px}
+.peerExtras .cmp svg{width:16px}
+#mapPeek .peerTip{margin-top:8px;color:#c7ddd9;font-weight:620}
+#mapPeek .peerTip+.schoolNums{padding:2px 0 0;margin:0;border:0}
+@media(min-width:831px) and (min-height:545px){
+ #peerCompareBody{padding-bottom:0}
+ .peerExtras{position:sticky;bottom:0;background:white;border-top:1px solid var(--line);margin:14px -24px 0;padding:12px 24px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .peerColumn{animation:unfold .25s ease-out both;animation-delay:calc(var(--i)*.05s)}
+}
+@media(min-width:831px) and (max-width:1080px){
+ #peers{padding-inline:18px}.peerCard{padding:13px}.peerCardHead{flex-wrap:wrap;gap:5px 8px}
+ .peerCardHead strong{order:3;flex-basis:100%}.peerFoot small{font-size:11.5px}.peerChip{padding:5px 9px}
+}
+@media(min-width:831px) and (max-height:765px){
+ .peerPage{padding-block:11px 14px}.peerPage .flowHead{margin-bottom:11px}
+ .peerOrigin{padding-block:11px}.peerOrigin p{margin-top:5px;font-size:16px}
+ .peerChips{padding-block:9px}#peerInfo{margin-block:10px 12px}
+ .peerColumn .flowStep{margin-bottom:9px}.peerCard{padding-block:13px}
+}
+@media(max-width:830px){
+ #peers{height:auto;min-height:calc(100dvh - var(--head));padding:0 clamp(13px,4vw,28px);overflow:visible}
+ .peerPage{height:auto;display:block}.peerPage .flowHead{margin-bottom:13px;row-gap:11px}
+ #peerTitle{font-size:clamp(17px,4.7vw,20px)}
+ .peerOrigin{padding:13px 14px;border-left-width:3px}
+ .peerMeta{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;gap:6px 9px}
+ .peerMeta small{grid-area:1/2/2/4;font-size:12px}
+ .peerMeta strong{grid-area:2/1/3/3;font-size:16px;min-width:0}
+ .peerMeta .inline{display:none}.peerMeta .book{grid-area:2/3;font-size:12px;justify-self:end}
+ .peerCode{font-size:13px;padding:4px 7px}
+ .peerOrigin p{font-size:14px;margin-top:5px}
+ .peerChips{gap:6px;padding:10px 12px}
+ .peerChips .filterName{display:none}.peerChip{font-size:13px;padding:6px 9px;gap:6px}.peerChip small{display:none}
+ .peerChips .inline{font-size:12px}#peerInfo{gap:4px 8px;font-size:12px;line-height:1.55;margin:11px 2px}
+ #peerInfo strong{font-size:13px}#peerInfo .explain{display:none}
+ #peerJumps:not(:empty){display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:17px}
+ .peerJump{justify-content:center;background:var(--soft);color:var(--tone);border-radius:8px;gap:6px;font-size:13px;font-weight:670;padding:8px 1px}
+ .peerJump svg{width:13px;height:13px;transform:rotate(90deg)}.peerJump .mapDot{width:7px;height:7px}
+ .peerResults{overflow:visible;border-radius:11px}.peerCard{padding:13px 14px;border-radius:10px}
+ .peerCardHead strong{font-size:15px}.peerClause{font-size:14px;margin:6px 0 8px}
+ .peerColumn:not(.expanded) .peerCard:nth-child(n+4){display:none}
+ .peerMore{display:flex;width:100%;justify-content:center;gap:6px;padding:12px;align-items:center;font-size:13px;color:var(--tone);font-weight:650;border-top:1px solid #e1eae6}
+ .peerMore svg{width:15px;transform:rotate(90deg)}.expanded .peerMore svg{transform:rotate(-90deg)}
+ .peerColumn .flowStep{scroll-margin-top:calc(var(--head) + 8px)}
+ .peerMissing{padding:15px}.peerMissing strong{font-size:14px}
+ .peerBlank{padding:22px 14px}.peerBlank h2{font-size:16px}.peerBlank p{font-size:14px}
+ #peerCompare .dhead{padding:12px 15px}#peerCompare .dhead h2{font-size:18px}#peerCompareBody{padding:14px}
+ .peerPairGrid{grid-template-columns:1fr;gap:10px}.peerPair{padding:13px 14px}
+ .peerPair h3{font-size:16px;margin-top:7px}.peerPair p{font-size:14px}
+ .peerPaths{margin-top:14px}.peerPaths .inline{margin-left:0}
+ .peerExtras{flex-direction:column-reverse;gap:14px}.peerExtras .cmp{justify-content:center;width:100%}
+}
+@media(max-width:375px){
+ .peerCardHead{flex-wrap:wrap;row-gap:4px}.peerCardHead strong{order:3;flex-basis:100%}.peerJump .mapDot{display:none}
+ .peerFoot small{font-size:11.5px}.peerMeta small{font-size:11px}.peerMeta .book svg{display:none}.peerPage .flowBack{font-size:13px}.peerPage .flowHead .tool{padding-inline:7px;font-size:12px}
+}
