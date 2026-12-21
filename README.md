@@ -12,6 +12,7 @@
 [![Thinking](https://img.shields.io/badge/사고_기능-36_기능_·_215_판단-AA611E?style=flat-square)](https://ll7098ll.github.io/literacy-atlas/#functions)
 [![Build](https://img.shields.io/badge/Build-Node_22_Zero--Deps-162B34?style=flat-square&logo=node.js&logoColor=white)](./docs/maintenance.md)
 [![Deploy](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0A6057?style=flat-square)](./LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0A6057?style=flat-square&logo=githubpages&logoColor=white)](https://ll7098ll.github.io/literacy-atlas/)
 
 **[🌐 문해력 도감 열기](https://ll7098ll.github.io/literacy-atlas/) · [🏷️ v2.0.0 정식 릴리스](https://github.com/ll7098ll/literacy-atlas/releases/tag/v2.0.0) · [📦 오프라인 ZIP 다운로드](https://github.com/ll7098ll/literacy-atlas/releases/download/v2.0.0/literacy-atlas-v2.0.0.zip)**
@@ -229,3 +230,9 @@ literacy-atlas/
 | 기준별 서술 방향과 검토 항목 | [집필 계획](16-성취기준-해설-집필계획.md) · [257개 기준별 집필 점검표](16-부록-성취기준별-집필점검표.md) |
 | 원고 편집과 검증 | [데이터 구조, 편집 예시와 검사 방법](docs/maintenance.md) |
 | 웹사이트 갱신과 문제 해결 | [GitHub Pages 배포와 복구](docs/deployment.md) · [배포 기록](https://github.com/ll7098ll/literacy-atlas/actions/workflows/pages.yml) |
+
+---
+
+## 📄 라이선스
+
+저장소 소스 코드와 자체 문서는 [MIT 라이선스](./LICENSE)를 따릅니다. 교육과정 원문·교과서 인용·참고 문헌 등 외부 자료의 권리는 각 출처와 원저작자에게 있습니다.
